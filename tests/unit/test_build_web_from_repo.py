@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from owner_build_studio import decks, import_all, repo_import
+from owner_build_studio import data_report, decks, import_all, repo_import
 from owner_build_studio.store import StudioStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,11 +86,18 @@ def test_tam_starter_deck_keeps_the_cards_that_are_not_owned(tmp_path: Path) -> 
         importers.import_inventory_workbook(store, book)
         catalog.import_scryfall_oracle(store, cards)
         owned = store.connection.execute("SELECT count(*) FROM inventory").fetchone()[0]
+        before = data_report.data_report(store)
         found = decks.resolve_repo_baseline_cards(store, "repo:tam_current", [TAM])
         assert sum(card.quantity for card in found) == 100
         assert import_all._seed_repo_deck(store, TAM)["cards"] == 100
         # Listing a card in a deck does not make it part of the collection.
         assert store.connection.execute("SELECT count(*) FROM inventory").fetchone()[0] == owned
+        assert store.count("card") > owned
+        after = data_report.data_report(store)
+        assert after["collection"] == before["collection"]
+        assert after["collection"]["identities"] == owned
+        assert after["rulings"] == before["rulings"]
+        assert after["roles"] == before["roles"]
     finally:
         store.close()
 
@@ -130,3 +137,12 @@ def test_unclear_origin_is_refused(arguments: list[str], monkeypatch: pytest.Mon
     with pytest.raises(SystemExit) as stopped:
         _build_web().main()
     assert stopped.value.code == 2
+
+
+def test_private_text_is_refused_in_the_database_and_the_data_files() -> None:
+    build_web = _build_web()
+    build_web._refuse_private_text("fine", b"\x00\xffcard text, press@example.org")
+    address = "someone" + "@" + "gmail.com"
+    for content in (b"\x00\xff /home/" + b"someone/x", address.encode()):
+        with pytest.raises(SystemExit):
+            build_web._refuse_private_text("bad", content)

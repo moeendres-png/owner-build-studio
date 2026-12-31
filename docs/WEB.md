@@ -13,7 +13,8 @@ Keep this order: the sign-in then stands before anything of the Studio is online
 
 1. Cloudflare **Workers & Pages → Create application**: publish an empty template ("Hello World") with
    exactly the name `owner-build-studio`.
-2. Open the Worker, tab **Access → Protect this Worker behind Access → All traffic**, policy
+2. If the account has never used Zero Trust: open **Zero Trust** once, choose a team name and the free
+   plan. Then open the Worker, tab **Access → Protect this Worker behind Access → All traffic**, policy
    **Cloudflare account**, then **Apply Access**
    ([guide](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)). Nobody else may
    be a member of the account.
@@ -47,7 +48,7 @@ If the page only shows "Sign-in check is not set up", the two variables of step 
 
 - seeds a fresh store from `data/` and today's Scryfall card file, with the starter decks of Chulane and Tam;
 - removes storage locations and refuses drafts, marks, notes and price tables;
-- scans the package for private e-mail addresses and local user paths, and keeps every file below 25 MB;
+- scans the package, the database and the data files for private e-mail addresses and local user paths, and keeps every file below 25 MB;
 - packs the 7 pages with English first and German to switch on, and the slow first answers ready-made.
 
 The Owner's own database on the PC is never read.

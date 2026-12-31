@@ -95,16 +95,23 @@ def role_fingerprint_digest(parts: Mapping[str, object]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+# A saved deck may hold cards the Owner does not own; they have a ``card`` row but no inventory.
+_OWNED = "card_id IN (SELECT card_id FROM inventory)"
+
+
 def _collection(db: sqlite3.Connection) -> dict[str, object]:
-    identities = _scalar(db, "SELECT COUNT(*) FROM card")
+    identities = _scalar(db, f"SELECT COUNT(*) FROM card WHERE {_OWNED}")
     inventory = _scalar(db, "SELECT COUNT(*) FROM inventory")
     return {
         "identities": identities,
         "with_oracle_id": _share(
-            _scalar(db, "SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL"), identities
+            _scalar(db, f"SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL AND {_OWNED}"),
+            identities,
         ),
         "with_scryfall_facts": _share(
-            _scalar(db, "SELECT COUNT(*) FROM card_fact WHERE fact_source = 'scryfall'"),
+            _scalar(
+                db, f"SELECT COUNT(*) FROM card_fact WHERE fact_source = 'scryfall' AND {_OWNED}"
+            ),
             identities,
         ),
         "inventory_rows": inventory,
@@ -307,11 +314,13 @@ def _source_status(db: sqlite3.Connection, today: date) -> dict[str, object]:
 
 
 def _roles(db: sqlite3.Connection) -> dict[str, object]:
-    with_oracle = _scalar(db, "SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL")
+    with_oracle = _scalar(
+        db, f"SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL AND {_OWNED}"
+    )
     with_claim = _scalar(
         db,
         "SELECT COUNT(DISTINCT f.oracle_id) FROM card_fact f "
-        "JOIN card_role_claim c ON c.oracle_id = f.oracle_id",
+        f"JOIN card_role_claim c ON c.oracle_id = f.oracle_id WHERE f.{_OWNED}",
     )
     origins: dict[str, dict[str, int]] = {}
     for row in db.execute(
@@ -323,13 +332,13 @@ def _roles(db: sqlite3.Connection) -> dict[str, object]:
         db,
         "SELECT COUNT(DISTINCT f.oracle_id) FROM card_fact f "
         "JOIN card_role_claim c ON c.oracle_id = f.oracle_id "
-        "WHERE c.role_origin IN (?, ?)",
+        f"WHERE c.role_origin IN (?, ?) AND f.{_OWNED}",
         (ORIGIN_TAGGER, ORIGIN_CROSSWALK),
     )
     per_role = _counter(
         db,
         "SELECT r.role, COUNT(DISTINCT r.oracle_id) FROM card_role r "
-        "JOIN card_fact f ON f.oracle_id = r.oracle_id GROUP BY r.role",
+        f"JOIN card_fact f ON f.oracle_id = r.oracle_id WHERE f.{_OWNED} GROUP BY r.role",
     )
     decks = _scalar(db, "SELECT COUNT(*) FROM corpus_deck")
     fp_parts = role_fingerprint(db)
@@ -353,11 +362,13 @@ def _rulings(db: sqlite3.Connection) -> dict[str, object]:
     that carry an oracle id) has at least one ruling. A card without a row has no ruling
     published or was never imported — the two read apart only in ``rulings_for_card``."""
     total = _scalar(db, "SELECT COUNT(*) FROM card_ruling")
-    with_oracle = _scalar(db, "SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL")
+    with_oracle = _scalar(
+        db, f"SELECT COUNT(*) FROM card_fact WHERE oracle_id IS NOT NULL AND {_OWNED}"
+    )
     covered = _scalar(
         db,
         "SELECT COUNT(DISTINCT f.card_id) FROM card_fact f "
-        "JOIN card_ruling r ON r.oracle_id = f.oracle_id",
+        f"JOIN card_ruling r ON r.oracle_id = f.oracle_id WHERE f.{_OWNED}",
     )
     span = db.execute("SELECT MIN(published_at), MAX(published_at) FROM card_ruling").fetchone()
     return {
@@ -479,6 +490,7 @@ def _observations(db: sqlite3.Connection) -> dict[str, object]:
 
 
 def _marks_and_games(db: sqlite3.Connection) -> dict[str, object]:
+    """Marks count against every known card, because a card that is not owned can be marked too."""
     identities = _scalar(db, "SELECT COUNT(*) FROM card")
     return {
         "marks": {

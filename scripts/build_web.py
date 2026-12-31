@@ -346,6 +346,18 @@ def _contains_location(value: object, markers: list[str]) -> str | None:
     return None
 
 
+def _refuse_private_text(name: str, content: bytes) -> None:
+    """Refuse a user name in a path or a private e-mail address; quick byte checks come first."""
+    if (b"/home/" in content or b"/Users/" in content) and (
+        m := _USERNAME_PATH_RE.search(content.decode("utf-8", errors="ignore"))
+    ):
+        raise SystemExit(f"Username path leak in {name}: {m.group(0)!r}")
+    if b"@" in content and (
+        m := _PRIVATE_EMAIL_RE.search(content.decode("utf-8", errors="ignore"))
+    ):
+        raise SystemExit(f"Private email leak in {name}: {m.group(0)!r}")
+
+
 def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[str, ...]) -> None:
     """Fail closed if storage locations, private emails, username paths, or >= 25 MB files exist."""
     with contextlib.closing(sqlite3.connect(database)) as db:
@@ -357,6 +369,11 @@ def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[
     for marker in markers:
         if marker.encode("utf-8") in raw_db:
             raise SystemExit(f"Storage location marker found in web SQLite store: {marker!r}")
+
+    # The archives in the package are compressed, so their content is checked at its source.
+    _refuse_private_text("the web store", raw_db)
+    for name, content in data_files().items():
+        _refuse_private_text(name, content)
 
     fest = folder / "fest"
     if fest.is_dir():
@@ -387,11 +404,7 @@ def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[
             raise SystemExit(f"Oversized bundle asset (>= 25 MB): {path.relative_to(folder)}")
         if path.suffix in {".bin", ".wasm", ".zip", ".woff2", ".gz", ".png", ".jpg"}:
             continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        if ("/home/" in text or "/Users/" in text) and (m := _USERNAME_PATH_RE.search(text)):
-            raise SystemExit(f"Username path leak in {path.relative_to(folder)}: {m.group(0)!r}")
-        if "@" in text and (m := _PRIVATE_EMAIL_RE.search(text)):
-            raise SystemExit(f"Private email leak in {path.relative_to(folder)}: {m.group(0)!r}")
+        _refuse_private_text(str(path.relative_to(folder)), path.read_bytes())
 
 
 def refuse_private_state(database: Path, *, allow_prices: bool = False) -> None:

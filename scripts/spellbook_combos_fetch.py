@@ -31,8 +31,7 @@ Network access happens only with ``--allow-network``; without it and without ``-
 script exits non-zero before it opens the store or a connection. The download is capped
 (``--max-download-mb``, a declared ``Content-Length`` above the cap is refused before the body is
 read) and the unpacked stream is read incrementally and capped (``--max-unpacked-mb``); neither
-the compressed nor the unpacked document is held in memory (pattern of
-``scripts/data_wave1/_common.py``).
+the compressed nor the unpacked document is held in memory.
 
 On HTTP 403/429 (or any HTTP error) the script stops and reports the status —
 no retries, no workarounds. The store must hold the repository data
