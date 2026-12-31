@@ -18,15 +18,6 @@ from pathlib import Path
 OWNER_DATA_ENV = "OWNER_BUILD_STUDIO_OWNER_DATA"
 LEGACY_OWNER_DATA_ENV = "COMMANDER_LAB_OWNER_DATA"
 
-# Relative paths (POSIX, from the project root). A trailing slash means "everything below".
-OWNER_DATA_PATHS: tuple[str, ...] = (
-    "data/collections/current/",
-    "data/collections/current_deck_allocations.json",
-    "data/collections/phase7_optimization_pool.json",
-    "data/canonical_import/",
-    "data/sync/current_sources.json",
-)
-
 
 def owner_data_root() -> Path | None:
     """The private folder named by ``OWNER_BUILD_STUDIO_OWNER_DATA`` (or legacy fallback), or None."""
