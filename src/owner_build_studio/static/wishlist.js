@@ -439,8 +439,8 @@ const StudioWishlist = (() => {
       ));
     } else {
       lines.push(copy(
-        "No Cardmarket price guide imported. In a terminal, run: python -m commander_lab.studio import-cardmarket-priceguide.",
-        "Kein Cardmarket-Preisführer importiert. Import im Terminal: python -m commander_lab.studio import-cardmarket-priceguide."
+        "No Cardmarket price guide imported. In a terminal, run: python -m owner_build_studio import-cardmarket-priceguide.",
+        "Kein Cardmarket-Preisführer importiert. Import im Terminal: python -m owner_build_studio import-cardmarket-priceguide."
       ));
     }
     const snap = answer && answer.snapshot;
@@ -453,8 +453,8 @@ const StudioWishlist = (() => {
           `Näherung aus Scryfall (Cardmarket-Preisführer, kein Filter Deutschland/Excellent), Stand ${snap.bulk_date} (${snap.date_basis}), importiert ${snap.imported_at}${snapStaleText}. ${answer.notice} Regel: ${answer.rule}.`
         )
       : copy(
-          "No Scryfall snapshot imported, so no estimate is available. In a terminal, run: python -m commander_lab.studio import-tam-prices <Scryfall bulk file>.",
-          "Kein Scryfall-Schnappschuss importiert: keine Näherung. Import im Terminal: python -m commander_lab.studio import-tam-prices <Scryfall-Bulk-Datei>."
+          "No Scryfall snapshot imported, so no estimate is available. In a terminal, run: python -m owner_build_studio import-tam-prices <Scryfall bulk file>.",
+          "Kein Scryfall-Schnappschuss importiert: keine Näherung. Import im Terminal: python -m owner_build_studio import-tam-prices <Scryfall-Bulk-Datei>."
         ));
     lines.push(`${sourceCopy((answer && answer.cardmarket_notice) || "")}`);
     return lines.filter(Boolean);

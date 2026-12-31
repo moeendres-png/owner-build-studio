@@ -1,6 +1,5 @@
 """Evidence source registry and research coverage specification for Commander Studio.
 
-See docs/research/SOURCE_INVENTORY_AND_GAP_MATRIX.md and Issue #1185 (P0 Deliverable 1).
 Defines the machine-readable inventory of external evidence sources, their strict
 evidence layers, licensing terms, rate limits, bias characteristics, and coverage status.
 """
@@ -405,7 +404,6 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         reference_urls=(
             "local:data/research/chulane_corpus/README.md",
             "https://archidekt.com/terms",
-            "docs/STUDIO_DECKBUILDER.md",
         ),
         publisher="Commander Studio repository archive (harvested from EDHREC and Archidekt)",
         retrieved_at_utc=None,
@@ -517,7 +515,7 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         direct_url="local:data/cards/xmage_card_facts.json",
         reference_urls=(
             "https://github.com/magefree/mage",
-            "src/commander_lab/deck_readiness.py",
+            "src/owner_build_studio/table_readiness.py",
         ),
         publisher="XMage Project / Commander Lab",
         retrieved_at_utc="2026-11-12T13:04:32Z",
@@ -565,7 +563,7 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         reference_urls=(
             "https://scryfall.com/docs/api/bulk-data",
             "https://scryfall.com/docs/tagger-tags",
-            "src/commander_lab/studio/roles.py",
+            "src/owner_build_studio/roles.py",
         ),
         publisher="Scryfall, LLC / Scryfall Tagger Community",
         retrieved_at_utc=None,

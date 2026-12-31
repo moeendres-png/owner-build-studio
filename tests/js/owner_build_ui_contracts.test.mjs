@@ -85,9 +85,8 @@ test("zero PLAY/SIM/nur_pc links or removed SIM scripts remain in static/ or web
       const re = new RegExp(`(?<![A-Za-z0-9_.-])${script.replace(".", "\\.")}(?![A-Za-z0-9_.-])`);
       assert.equal(re.test(text), false, `${file} still references removed ${script}`);
     }
-    if (file.startsWith(WEB)) {
-      assert.equal(text.includes("commander_lab"), false, `${file} still references commander_lab`);
-    }
+    // \b keeps identifiers such as commander_label allowed; terminal hints must name this package.
+    assert.equal(/commander[_-]lab\b/.test(text), false, `${file} still references commander_lab`);
   }
   const staticNames = (await readdir(STATIC));
   for (const script of REMOVED_SIM_SCRIPTS) {
