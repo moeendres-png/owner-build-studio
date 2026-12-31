@@ -1,6 +1,5 @@
 """Evidence source registry and research coverage specification for Commander Studio.
 
-See docs/research/SOURCE_INVENTORY_AND_GAP_MATRIX.md and Issue #1185 (P0 Deliverable 1).
 Defines the machine-readable inventory of external evidence sources, their strict
 evidence layers, licensing terms, rate limits, bias characteristics, and coverage status.
 """
@@ -405,7 +404,6 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         reference_urls=(
             "local:data/research/chulane_corpus/README.md",
             "https://archidekt.com/terms",
-            "docs/STUDIO_DECKBUILDER.md",
         ),
         publisher="Commander Studio repository archive (harvested from EDHREC and Archidekt)",
         retrieved_at_utc=None,

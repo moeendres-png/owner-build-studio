@@ -65,7 +65,7 @@ def test_source_register_names_only_files_of_this_repository() -> None:
         (source.source_id, url)
         for source in sources.list_sources()
         for url in source.reference_urls
-        if url.startswith("src/") and not (REPO_ROOT / url).is_file()
+        if url.startswith(("src/", "docs/")) and not (REPO_ROOT / url).is_file()
     ]
     assert not missing, f"Source register names missing files: {missing}"
 

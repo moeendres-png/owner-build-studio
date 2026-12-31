@@ -86,7 +86,7 @@ test("zero PLAY/SIM/nur_pc links or removed SIM scripts remain in static/ or web
       assert.equal(re.test(text), false, `${file} still references removed ${script}`);
     }
     // \b keeps identifiers such as commander_label allowed; terminal hints must name this package.
-    assert.equal(/commander_lab\b/.test(text), false, `${file} still references commander_lab`);
+    assert.equal(/commander[_-]lab\b/.test(text), false, `${file} still references commander_lab`);
   }
   const staticNames = (await readdir(STATIC));
   for (const script of REMOVED_SIM_SCRIPTS) {

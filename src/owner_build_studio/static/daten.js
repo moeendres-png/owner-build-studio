@@ -410,9 +410,9 @@ function renderLayersAndRecipes(commander, layersPayload) {
   ]);
 
   const recipes = [
-    [copy("Data report (CLI)", "Datenbericht (CLI)"), "commander-lab studio data-report"],
-    [copy("Refresh Scryfall bulk data", "Scryfall-Bulkdaten aktualisieren"), "commander-lab studio import-scryfall --file <oracle-cards.jsonl>"],
-    [copy("Check role audit", "Rollen-Abgleich prüfen"), "commander-lab studio roles-audit"],
+    [copy("Data report (CLI)", "Datenbericht (CLI)"), "python -m owner_build_studio data-report"],
+    [copy("Refresh Scryfall bulk data", "Scryfall-Bulkdaten aktualisieren"), "python -m owner_build_studio import-scryfall <oracle-cards.jsonl>"],
+    [copy("Check role names", "Rollennamen prüfen"), "python -m owner_build_studio check-role-labels <file>"],
   ];
 
   host.replaceChildren(...[
