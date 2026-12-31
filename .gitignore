@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Test & lint caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local runtime & SQLite databases (Owner live PC DB stays local-only)
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+
+# Node & Cloudflare web build artifacts
+node_modules/
+dist-web/
+.wrangler/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
