@@ -6,10 +6,12 @@ import importlib
 import json
 import sqlite3
 import sys
+import threading
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
+import anyio.to_thread
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +24,9 @@ def test_the_usual_commander_uses_the_prepared_audit(
     for minutes in the browser."""
     from owner_build_studio import corpus_audit
 
+    # Importing the backend replaces both for the single-threaded browser; restore them afterwards.
+    monkeypatch.setattr(threading.Thread, "start", threading.Thread.start)
+    monkeypatch.setattr(anyio.to_thread, "run_sync", anyio.to_thread.run_sync)
     monkeypatch.syspath_prepend(str(ROOT / "web"))
     monkeypatch.delitem(sys.modules, "backend", raising=False)
     backend = importlib.import_module("backend")
