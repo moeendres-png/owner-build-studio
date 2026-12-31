@@ -278,7 +278,7 @@
       },
       "double_counting_risk": "Same player entering sequential tournaments with minor card swaps.",
       "license_terms": "EDHTop16 terms: API as-is, no excessive automated requests, no redistribution without permission, no documented rate limit; TopDeck.gg API v2 requires Owner API key, attribution with link, no scraping outside API, no storing player names.",
-      "allowed_retrieval_method": "EDHTop16: unclear (no documented rate limit, no automated retrieval built); TopDeck.gg: API v2 only with an Owner key (5/50/100 req/min by tier, attribution required, omit player names). Owner decision #1557 point 3: no TopDeck API key is created while no cEDH reference is wanted, so no TopDeck retrieval (scripts/collect_topdeck_decks.py stays closed without a key).",
+      "allowed_retrieval_method": "EDHTop16: unclear (no documented rate limit, no automated retrieval built); TopDeck.gg: API v2 only with an Owner key (5/50/100 req/min by tier, attribution required, omit player names). Owner decision #1557 point 3: no TopDeck API key is created while no cEDH reference is wanted, so no TopDeck retrieval (the collector stays in commander-playtest-lab, closed without a key).",
       "reproducibility": "DYNAMIC_EPHEMERAL_WEB",
       "bias_risks": [
         "Extreme selection bias: cEDH optimizes for turn 2-3 wins and fast mana incompatible with casual play",

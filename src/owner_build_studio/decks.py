@@ -870,7 +870,10 @@ def resolve_repo_baseline_cards(
     *,
     decks_dir: Path | None = None,
 ) -> list[RevisionCard]:
-    """Load a checked-in ``repo:<stem>`` text decklist into ``RevisionCard`` rows (in-collection pool)."""
+    """Load a checked-in ``repo:<stem>`` text decklist into ``RevisionCard`` rows.
+
+    Cards the Owner does not have are kept: Tam's reference list is mostly unowned, and dropping
+    them would pass a fragment off as the deck."""
     if not baseline_id.startswith("repo:"):
         raise KeyError(baseline_id)
     stem = baseline_id[len("repo:") :].strip()
@@ -904,7 +907,7 @@ def resolve_repo_baseline_cards(
                 parts = s.split(" ", 1)
                 cmd_lines.append(_strip_decklist_decorators(parts[1] if parts[0].isdigit() else s))
         commander_names = cmd_lines
-    parsed = parse_decklist_text(store, commander_names, text)
+    parsed = parse_decklist_text(store, commander_names, text, include_unowned=True)
     return [
         RevisionCard(str(item["card_id"]), int(item["quantity"]), str(item["zone"]))
         for item in parsed["cards"]  # type: ignore[attr-defined]

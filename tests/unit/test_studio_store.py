@@ -1655,3 +1655,36 @@ def test_schema_ddl_failure_rolls_back_and_reopen_needs_no_write_lock(
         )
     finally:
         conn.close()
+
+
+def test_import_tam_drive_cli_end_to_end(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from scripts import import_tam_drive as tam_cli
+
+    tam91_dir = tmp_path / "tam91"
+    tam381_dir = tmp_path / "tam381"
+    edhrec_dir = tmp_path / "edhrec78"
+    _make_tam91_fixture(tam91_dir)
+    _make_tam381_fixture(tam381_dir)
+    _make_edhrec78_fixture(edhrec_dir)
+
+    db_dir = tmp_path / "studio_data"
+    rc = tam_cli.main(
+        [
+            "--db",
+            str(db_dir),
+            "--tam91-dir",
+            str(tam91_dir),
+            "--tam381-dir",
+            str(tam381_dir),
+            "--edhrec78-dir",
+            str(edhrec_dir),
+        ]
+    )
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["tam_91"]["decks_ratio"] == "2/2"
+    assert payload["tam_381"]["decks_imported_ratio"] == "3/4"
+    assert payload["tam_381"]["rejected_not_paper_legal_ratio"] == "1/4"
+    assert payload["edhrec_78"]["views_ratio"] == "2/2"
