@@ -65,3 +65,26 @@ summary { cursor: pointer; color: #006456 }
 @media (min-width: 100rem) {
   body { max-width: 96rem }
 }
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.lang-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .9rem;
+}
+.lang-pick select {
+  width: auto;
+  padding: .35rem .55rem;
+}
+@media (max-width: 420px) {
+  body { padding: .75rem }
+  .filters { flex-direction: column }
+  .filters label { width: 100% }
+}

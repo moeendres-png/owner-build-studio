@@ -32,17 +32,14 @@ jobs:
 
       - name: Ruff lint and format check
         run: |
-          ruff check src tests
-          ruff format --check src tests
+          ruff check src tests scripts web/backend.py
+          ruff format --check src tests scripts web/backend.py
 
       - name: Unit tests
         run: python -m pytest -q tests/unit
 
-      - name: JavaScript tests (if present)
-        run: |
-          if ls tests/js/*.test.mjs >/dev/null 2>&1; then
-            node --test tests/js/*.test.mjs
-          fi
+      - name: JavaScript tests
+        run: node --test tests/js/*.test.mjs
 
       - name: Privacy and 25 MB asset size guard
         run: |
@@ -53,7 +50,7 @@ jobs:
           root = Path(".")
           oversized = []
           for p in root.rglob("*"):
-              if ".git" in p.parts or not p.is_file():
+              if ".git" in p.parts or "dist-web" in p.parts or not p.is_file():
                   continue
               sz = p.stat().st_size
               if sz >= 25 * 1024 * 1024:
@@ -63,11 +60,12 @@ jobs:
           path_re = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
           email_re = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}", re.I)
           leaks = []
-          for base in [root / "src", root / "tests", root / "data"]:
+          for base in [root / "src", root / "tests", root / "scripts", root / "web", root / "data", root / "docs", root / "site_worker.js", root / "wrangler.jsonc"]:
               if not base.exists():
                   continue
-              for p in base.rglob("*"):
-                  if not p.is_file() or p.suffix in {".woff2", ".png", ".jpg", ".bin", ".gz"}:
+              files = [base] if base.is_file() else [p for p in base.rglob("*") if p.is_file()]
+              for p in files:
+                  if p.suffix in {".woff2", ".png", ".jpg", ".bin", ".gz"}:
                       continue
                   try:
                       txt = p.read_text(encoding="utf-8")

@@ -109,15 +109,10 @@ async function openDeckDetail(item) {
       id: "deck-detail-copy-builder",
       class: "primary",
     }, copy("Open a copy in the deck builder", "Als Kopie im Deckbau öffnen"));
-    const playBtn = h("button", {
-      type: "button",
-      id: "deck-detail-start-game",
-    }, copy("Start a game with this deck", "Partie mit diesem Deck starten"));
     const closeBtn = h("button", { type: "button", onclick: closeModal }, copy("Close", "Schließen"));
 
     const setBusy = (busy) => {
       copyBtn.disabled = busy;
-      playBtn.disabled = busy;
     };
 
     const ensureCopy = async () => {
@@ -154,31 +149,6 @@ async function openDeckDetail(item) {
       }
     });
 
-    playBtn.addEventListener("click", async () => {
-      setBusy(true);
-      try {
-        let revisionId = detail.origin === "saved" ? detail.revision_id : "";
-        let msg = "";
-        if (revisionId) {
-          msg = copy(`Selected “${detail.name}” for seat 1. Check the opponents and seed before starting the game.`, `„${detail.name}“ für Sitz 1 vorausgewählt. Prüfe Gegner und Seed und starte die Partie.`);
-        } else {
-          const copied = await ensureCopy();
-          revisionId = copied.revision_id;
-          msg = buildCopyToast(
-            copied,
-            copy("Selected for seat 1. Check the opponents and seed before starting the game.", "Für die neue Partie auf Sitz 1 vorausgewählt. Prüfe Gegner und Seed und starte die Partie.")
-          );
-        }
-        rememberPendingToast(msg);
-        StudioUI.toast(msg);
-        location.href = `spielen.html?revision=${encodeURIComponent(revisionId)}`;
-      } catch (error) {
-        StudioUI.toast(copy("Could not set up the game: ", "Partie konnte nicht vorbereitet werden: ") + deckBrowserError(error), "error");
-      } finally {
-        setBusy(false);
-      }
-    });
-
     box.replaceChildren(...kids(
       h("h2", {}, detail.name),
       h("p", { class: "note" },
@@ -190,7 +160,7 @@ async function openDeckDetail(item) {
       detail.url ? h("p", {}, h("a", { href: detail.url, target: "_blank", rel: "noopener" }, copy("Open source link ↗", "Quelladresse öffnen ↗"))) : null,
       statusNote,
       tbl,
-      h("div", { class: "actions" }, copyBtn, playBtn, closeBtn)
+      h("div", { class: "actions" }, copyBtn, closeBtn)
     ));
   } catch (error) {
     if (mine !== detailTicket) return;

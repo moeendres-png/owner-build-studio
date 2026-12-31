@@ -1,0 +1,11 @@
+{
+  "name": "Owner Build Studio",
+  "short_name": "Build Studio",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1916",
+  "theme_color": "#0e1916",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

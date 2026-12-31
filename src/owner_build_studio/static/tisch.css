@@ -169,4 +169,18 @@ div.hcard:hover{transform:translateY(-18px) rotate(0);z-index:2}
  #hand-cards{flex-wrap:wrap;gap:var(--sp-2);padding:0;--card:min(29vw,170px)}
  .hcard{margin:0;transform:none}
 }
-@keyframes sheet-in{from{transform:translateY(40px);opacity:0}}
+@media (max-width:420px){
+  #table-main{padding:var(--sp-3) var(--sp-2) var(--sp-5)}
+  #stage{padding-top:64px;gap:var(--sp-2)}
+  #commander-title{font-size:clamp(42px,15vw,76px)}
+  #commander-epithet{font-size:var(--fs-m)}
+  .stage-deck{flex-direction:column;align-items:stretch}
+  .stage-deck label{width:100%}
+  .stage-actions,.stage-deck,#table-tools{gap:var(--sp-1)}
+  #arrange button{font-size:var(--fs-s);padding:0 4px}
+  #lens.open{grid-template-columns:minmax(0,112px) minmax(0,1fr);padding:var(--sp-3)}
+  #lens-card{grid-template-columns:minmax(0,112px) minmax(0,1fr);column-gap:var(--sp-2)}
+  .lens-face{--card:112px}
+  #drawer-cards{grid-template-columns:repeat(2,minmax(0,1fr));--card:140px}
+ }
+ @keyframes sheet-in{from{transform:translateY(40px);opacity:0}}

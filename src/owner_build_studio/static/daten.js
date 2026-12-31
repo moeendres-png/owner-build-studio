@@ -115,12 +115,9 @@ function kvTable(pairs) {
 
 function renderBridge(report) {
   const host = $("data-bridge");
-  const bq = report.bridge_qualification || {};
-  const stateCode = bq.status || bq.state || "UNKNOWN";
-  const badgeCls = stateCode === "ALIGNED_WITH_SEALED_EPOCH" || stateCode === "SEALED" ? "good" : "warn";
   const notMeasured = Array.isArray(report.not_measured_here) ? report.not_measured_here : [];
   host.replaceChildren(...[
-    h("h2", {}, copy("System & bridge status", "System- & Bridge-Status")),
+    h("h2", {}, copy("System & studio status", "System- & Studio-Status")),
     h("p", { class: "muted" }, copy(
       report.privacy || "Counts only: no card names, deck URLs, or notes.",
       "Nur Zählungen: keine Kartennamen (außer den zugehörigen Commander-Namen), keine Deck-Adressen und keine Notizen."
@@ -128,8 +125,7 @@ function renderBridge(report) {
     kvTable([
       [copy("Report schema", "Berichts-Schema"), report.schema || "–"],
       [copy("Generated on", "Erstellt am"), report.generated_on || "–"],
-      [copy("Bridge qualification", "Bridge-Qualifikation"), h("span", { class: `badge ${badgeCls}` }, String(stateCode))],
-      [copy("Bridge note", "Bridge-Hinweis"), bq.reason || bq.note || "–"],
+      [copy("Scope", "Umfang"), copy("Owner BUILD Studio (standalone, no engine runtime)", "Owner-BUILD-Studio (eigenständig, ohne Engine-Laufzeit)")],
     ]),
     notMeasured.length
       ? h("p", { class: "rule" }, copy("Not measured here: ", "Hier bewusst nicht gemessen: ") +

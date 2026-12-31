@@ -285,7 +285,7 @@ const StudioWorkbench = (() => {
     [workbenchGerman ? "Deck entwerfen" : "Shape the deck", ["list", "plan", "packages", "recommend", "cut"]],
     [workbenchGerman ? "Prüfen" : "Check the list", ["state", "numbers", "check", "facts"]],
     [workbenchGerman ? "Vergleichen" : "Compare evidence", ["evidence", "compare", "similar", "diff"]],
-    [workbenchGerman ? "Vorbereiten" : "Prepare to play", ["modules", "primer", "tokens", "sim"]],
+    [workbenchGerman ? "Vorbereiten" : "Prepare to play", ["modules", "primer", "tokens"]],
   ];
 
   function routeGroups(views, query) {
@@ -389,7 +389,7 @@ const StudioWorkbench = (() => {
         onclick: () => goToView(key)}, workbenchGerman ? de : en);
       route = h("nav", {id: "wb-route", "aria-label": workbenchGerman ? "Deck-Navigation" : "Deck navigation"},
         link("pool", "Cards", "Karten"), link("list", "Deck", "Deck"), link("plan", "Plan", "Plan"),
-        link("numbers", "Metrics", "Zahlen"), link("check", "Check", "Prüfen"), link("sim", "Simulate", "Simulation"),
+        link("numbers", "Metrics", "Zahlen"), link("check", "Check", "Prüfen"),
         h("span", {id: "wb-current", role: "status"}),
         h("button", {type: "button", id: "wb-tools-open", "aria-haspopup": "dialog", onclick: showTools},
           h("span", {"aria-hidden": "true"}, "▦ "), workbenchGerman ? "Werkzeuge" : "All tools"));
@@ -436,7 +436,6 @@ const StudioWorkbench = (() => {
     }));
     list.push(
       { id: "save", group: "Deck", label: (workbenchGerman ? "Als Stand speichern" : "Save revision"), hint: (workbenchGerman ? "Entwurf als neuen Stand sichern" : "Save draft as a new revision"), keys: (workbenchGerman ? "Strg S" : "Ctrl S"), icon: "⤓", run: () => clickButton("save") },
-      { id: "play", group: "Deck", label: (workbenchGerman ? "Mit diesem Stand eine Partie spielen" : "Play with this revision"), hint: (workbenchGerman ? "Partien öffnen" : "Open Games"), icon: "▶", run: () => clickButton("play-state") },
       { id: "history", group: "Deck", label: (workbenchGerman ? "Verlauf öffnen" : "Open history"), hint: (workbenchGerman ? "Gespeicherte Stände" : "Saved revisions"), icon: "↺", run: () => clickButton("history") },
       { id: "export", group: "Deck", label: "Export", hint: (workbenchGerman ? "Deckliste ausgeben" : "Export deck list"), icon: "⇪", run: () => clickButton("export") },
       { id: "labels", group: "Deck", label: (workbenchGerman ? "Archetyp-Marken bearbeiten" : "Edit archetype labels"), hint: (workbenchGerman ? "Marken" : "Labels"), icon: "#", run: () => clickButton("deck-labels") },

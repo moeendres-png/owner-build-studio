@@ -1,0 +1,15 @@
+{
+  // Local check only: `npx wrangler dev`. Deployment & Access setup: docs/WEB.md (Owner-only).
+  "name": "owner-build-studio",
+  "main": "site_worker.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-web",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  }
+}

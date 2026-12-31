@@ -12,20 +12,29 @@ const ALLOWED = Object.freeze({
 });
 const PAGE_SIZE = 50;
 
+function isGerman() {
+  if (typeof StudioLocale !== 'undefined') return StudioLocale.language === 'de';
+  return typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'de';
+}
+
+function t(en, de) {
+  return isGerman() ? de : en;
+}
+
 function parseRows(text, deck) {
-  if (typeof text !== 'string' || !ALLOWED[deck]) throw new Error('Unbekannte Quelldatei.');
+  if (typeof text !== 'string' || !ALLOWED[deck]) throw new Error(t('Unknown source file.', 'Unbekannte Quelldatei.'));
   const lines = text.split('\n');
   if (lines[lines.length - 1] === '') lines.pop();
-  if (!lines.length) throw new Error('Die Datei enthält keine Datensätze.');
+  if (!lines.length) throw new Error(t('The file contains no records.', 'Die Datei enthält keine Datensätze.'));
   const seen = new Set();
   return lines.map((line, index) => {
     let row;
-    try { row = JSON.parse(line); } catch { throw new Error(`Ungültiges JSON in Zeile ${index + 1}.`); }
+    try { row = JSON.parse(line); } catch { throw new Error(t(`Invalid JSON on line ${index + 1}.`, `Ungültiges JSON in Zeile ${index + 1}.`)); }
     if (!row || typeof row !== 'object' || Array.isArray(row) || row.deck !== deck) {
-      throw new Error(`Deck oder Datensatz in Zeile ${index + 1} ist ungültig.`);
+      throw new Error(t(`Invalid deck or record on line ${index + 1}.`, `Deck oder Datensatz in Zeile ${index + 1} ist ungültig.`));
     }
     if (typeof row.oracle_id !== 'string' || !row.oracle_id || seen.has(row.oracle_id)) {
-      throw new Error(`Oracle-ID in Zeile ${index + 1} fehlt oder ist doppelt.`);
+      throw new Error(t(`Missing or duplicate Oracle ID on line ${index + 1}.`, `Oracle-ID in Zeile ${index + 1} fehlt oder ist doppelt.`));
     }
     seen.add(row.oracle_id);
     return row;
@@ -33,7 +42,9 @@ function parseRows(text, deck) {
 }
 
 function reviewLabel(row) {
-  return row.status === 'HOLD' ? 'HOLD' : row.review === 'reviewed' ? 'Gegengeprüft' : 'Einzelurteil';
+  if (row.status === 'HOLD') return 'HOLD';
+  if (row.review === 'reviewed') return t('Cross-checked', 'Gegengeprüft');
+  return t('Single judgement', 'Einzelurteil');
 }
 
 function filterRows(rows, { query = '', role = 'all', review = 'all' } = {}) {
@@ -42,8 +53,8 @@ function filterRows(rows, { query = '', role = 'all', review = 'all' } = {}) {
     if (role !== 'all' && row.role !== role) return false;
     if (review === 'scored' ? row.review !== 'single' || row.h_working == null :
         review === 'hold' ? row.status !== 'HOLD' : review !== 'all' && row.review !== review) return false;
-    // An exact displayed label must not match unrelated prose such as “with offensive”.
-    if (q === 'h offen') return row.h_working == null;
+    // An exact displayed label must not match unrelated prose such as "with offensive".
+    if (q === 'h offen' || q === 'h open') return row.h_working == null;
     return !q || reviewLabel(row).toLocaleLowerCase().includes(q) ||
       Object.values(row).some((value) => String(value ?? '').toLocaleLowerCase().includes(q));
   });
@@ -61,11 +72,11 @@ const JOINED = 'd58a00ea41dda214ba56c2e0ec6230ae1fffc46dbaa022a9ba8f6df4c5e0069a
 async function verify(bytes, digest) {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   const actual = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
-  if (actual !== digest) throw new Error('SHA-256 stimmt nicht mit dem freigegebenen Snapshot überein.');
+  if (actual !== digest) throw new Error(t('SHA-256 does not match the approved snapshot.', 'SHA-256 stimmt nicht mit dem freigegebenen Snapshot überein.'));
 }
 
 async function verifiedText(file, digest) {
-  if (!file || file.size > 3 * 1024 * 1024) throw new Error('Datei fehlt oder ist zu groß.');
+  if (!file || file.size > 3 * 1024 * 1024) throw new Error(t('File is missing or too large.', 'Datei fehlt oder ist zu groß.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
     await verify(bytes, digest);
@@ -73,13 +84,13 @@ async function verifiedText(file, digest) {
   } finally { bytes.fill(0); }
 }
 
-const key = row => row.deck + ":" + row.oracle_id;
+const key = row => row.deck + ':' + row.oracle_id;
 
 // Exact binary concatenation of the public, pinned JSONL members in this
 // order. Never accept names, paths, metadata or scores from a manifest.
 const BUNDLE_SIZE = 3375510;
 async function readBundle(file) {
-  if (file.size !== BUNDLE_SIZE) throw new Error('Unvollständige Kartendatei.');
+  if (file.size !== BUNDLE_SIZE) throw new Error(t('Incomplete card file.', 'Unvollständige Kartendatei.'));
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
     await verify(bytes, '0599ab7f33eb4e138f42bf11eabaa8bc1722feb4ee3257520ae14afdfcad229f');
@@ -104,7 +115,7 @@ async function readSelection(files) {
   if (decks.length !== 1 || files.length !== sources.size ||
       !(files.length === 1 || (files.length === 3 && sources.has('judgments.jsonl') &&
         sources.has('judgments.delta.jsonl')))) {
-    throw new Error('Genau eine Deckdatei und optional beide Ergänzungen auswählen.');
+    throw new Error(t('Select exactly one deck file and optionally both overlay files.', 'Genau eine Deckdatei und optional beide Ergänzungen auswählen.'));
   }
   const [deck, info] = decks[0];
   const base = parseRows(await verifiedText(sources.get(info.filename), info.sha256), deck);
@@ -122,7 +133,7 @@ function overlayRows(base, changes) {
   return base.map(row => {
     const replacement = overlay.get(key(row));
     if (!replacement) return row;
-    if (row.review !== 'single' || row.name !== replacement.name) throw new Error('Abweichende Kartenidentität.');
+    if (row.review !== 'single' || row.name !== replacement.name) throw new Error(t('Mismatched card identity.', 'Abweichende Kartenidentität.'));
     return replacement;
   });
 }
@@ -156,6 +167,14 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 
 if (typeof document !== 'undefined') {
+  const languageSelect = document.getElementById('curated-language');
+  if (languageSelect && typeof StudioLocale !== 'undefined') {
+    languageSelect.value = StudioLocale.language;
+    languageSelect.addEventListener('change', () => {
+      StudioLocale.selectLanguage(languageSelect.value);
+    });
+  }
+
   const input = document.getElementById('source-file');
   const status = document.getElementById('status');
   const viewer = document.getElementById('viewer');
@@ -185,7 +204,7 @@ if (typeof document !== 'undefined') {
     resumeCanonical = false;
   }
 
-  function clear(message = 'Keine Datei geöffnet.') {
+  function clear(message = t('No file opened.', 'Keine Datei geöffnet.')) {
     generation += 1;
     bundle = null;
     switcher.hidden = true;
@@ -200,7 +219,7 @@ if (typeof document !== 'undefined') {
     viewer.hidden = true;
     pageStatus.textContent = '';
     resetFilters.hidden = true;
-    roleFilter.replaceChildren(new Option('Alle Rollen', 'all'));
+    roleFilter.replaceChildren(new Option(t('All roles', 'Alle Rollen'), 'all'));
     search.value = '';
     reviewFilter.value = 'all';
     status.textContent = message;
@@ -218,15 +237,15 @@ if (typeof document !== 'undefined') {
     const title = document.createElement('h3');
     title.textContent = row.name;
     const context = document.createElement('p');
-    const status = reviewLabel(row);
-    context.textContent = [row.h_working == null ? 'H offen' : 'H ' + row.h_working,
-      status, row.status ? 'Partial V2' : 'RC2', row.role].join(' · ');
+    const rowStatus = reviewLabel(row);
+    context.textContent = [row.h_working == null ? t('H open', 'H offen') : 'H ' + row.h_working,
+      rowStatus, row.status ? 'Partial V2' : 'RC2', row.role].join(' · ');
     const reason = document.createElement('p');
     reason.textContent = row.reason;
     article.append(title, context, reason);
     if (row.limitations || row.condition) {
       const note = document.createElement('p');
-      note.textContent = 'Bedingung: ' + (row.limitations || row.condition);
+      note.textContent = t('Condition: ', 'Bedingung: ') + (row.limitations || row.condition);
       article.append(note);
     }
     const button = document.createElement('button');
@@ -248,12 +267,12 @@ if (typeof document !== 'undefined') {
       article.append(jump);
       const details = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = 'Quelldetails';
+      summary.textContent = t('Source details', 'Quelldetails');
       const dl = document.createElement('dl');
       dl.className = 'fields';
-      for (const [key, value] of Object.entries(row)) {
+      for (const [fieldKey, value] of Object.entries(row)) {
         const dt = document.createElement('dt');
-        dt.textContent = key;
+        dt.textContent = fieldKey;
         const dd = document.createElement('dd');
         dd.textContent = appendValue(value);
         dl.append(dt, dd);
@@ -265,18 +284,21 @@ if (typeof document !== 'undefined') {
   }
 
   function updateComparison() {
-    count.textContent = 'Vergleich · ' + selected.size + ' von 4 Karten ausgewählt';
+    count.textContent = t(
+      'Comparison · ' + selected.size + ' of 4 cards selected',
+      'Vergleich · ' + selected.size + ' von 4 Karten ausgewählt'
+    );
     compare.replaceChildren(...Array.from(selected, row => record(row, true)));
     const ids = new Set(Array.from(selected, row => row.oracle_id));
     for (const button of viewer.querySelectorAll('button[data-id]')) {
       const active = ids.has(button.dataset.id);
-      button.textContent = active ? 'Aus Vergleich entfernen' : 'Vergleichen';
+      button.textContent = active ? t('Remove from comparison', 'Aus Vergleich entfernen') : t('Compare', 'Vergleichen');
       button.setAttribute('aria-label', button.textContent + ': ' + button.parentElement.querySelector('h3').textContent);
       button.disabled = !active && ids.size === 4;
       const jump = button.parentElement.querySelector('.jump-compare');
       if (jump) {
         jump.hidden = !active;
-        jump.textContent = active ? `Zum Vergleich (${ids.size})` : '';
+        jump.textContent = active ? t(`Jump to comparison (${ids.size})`, `Zum Vergleich (${ids.size})`) : '';
       }
     }
   }
@@ -295,14 +317,20 @@ if (typeof document !== 'undefined') {
     updateComparison();
     resetFilters.hidden = filtered.length !== 0;
     pageStatus.textContent = filtered.length === 0
-      ? '0 Treffer mit diesen Filtern in dieser Datei. Das ist keine Aussage über Spielhäufigkeit oder Stärke.'
-      : `${filtered.length} passende Einzeldatensätze · Seite ${page + 1} von ${pages}`;
+      ? t(
+        '0 matches with these filters in this file. This does not measure play rate or card strength.',
+        '0 Treffer mit diesen Filtern in dieser Datei. Das ist keine Aussage über Spielhäufigkeit oder Stärke.'
+      )
+      : t(
+        `${filtered.length} matching records · Page ${page + 1} of ${pages}`,
+        `${filtered.length} passende Einzeldatensätze · Seite ${page + 1} von ${pages}`
+      );
     for (const id of ['previous', 'previous-bottom']) document.getElementById(id).disabled = page <= 0;
     for (const id of ['next', 'next-bottom']) document.getElementById(id).disabled = page >= pages - 1;
   }
 
   async function load(files, fragment = '', canonical = false) {
-    clear('Dateien werden lokal geprüft …');
+    clear(t('Verifying files locally …', 'Dateien werden lokal geprüft …'));
     const current = generation;
     if (!files.length) return clear();
     try {
@@ -319,12 +347,12 @@ if (typeof document !== 'undefined') {
         for (const row of idea.rows) selected.add(row);
       }
       show(both ? loaded[idea ? idea.deck : 'tam'] : loaded, both || files.length === 3);
-      if (idea && !idea.rows.length) status.textContent += ' · Beispielpaar nicht eindeutig verfügbar.';
+      if (idea && !idea.rows.length) status.textContent += t(' · Example pair not uniquely available.', ' · Beispielpaar nicht eindeutig verfügbar.');
       if (canonical) canonicalVerified = true;
     } catch (error) {
       if (current === generation) {
         if (canonical) discardCanonical();
-        clear(`Datei nicht geöffnet: ${error.message}`);
+        clear(t(`File not opened: ${error.message}`, `Datei nicht geöffnet: ${error.message}`));
       }
     }
   }
@@ -332,12 +360,20 @@ if (typeof document !== 'undefined') {
   function show(loaded, revised) {
     rows = loaded;
     const roles = [...new Set(rows.map(row => row.role).filter(value => typeof value === 'string'))].sort((a, b) => a.localeCompare(b));
-    roleFilter.replaceChildren(new Option('Alle Rollen', 'all'), ...roles.map(role => new Option(role, role)));
+    roleFilter.replaceChildren(new Option(t('All roles', 'Alle Rollen'), 'all'), ...roles.map(role => new Option(role, role)));
     viewer.hidden = false;
     const counts = coverage(rows);
-    const version = revised ? 'RC2 + Partial V2' : 'RC2 · ohne Nachprüfung V2';
-    status.textContent = `${rows[0].deck} · ${version} · ${counts.reviewed}/${rows.length} gegengeprüft · ${rows.length - counts.reviewed} Einzelurteile (davon ${counts.hold} HOLD)`;
-    const labels = { all: 'Alle', reviewed: 'Gegengeprüft', scored: 'Einzelurteil mit H', hold: 'H offen' };
+    const version = revised ? 'RC2 + Partial V2' : t('RC2 · without V2 re-check', 'RC2 · ohne Nachprüfung V2');
+    status.textContent = t(
+      `${rows[0].deck} · ${version} · ${counts.reviewed}/${rows.length} cross-checked · ${rows.length - counts.reviewed} single judgements (${counts.hold} HOLD)`,
+      `${rows[0].deck} · ${version} · ${counts.reviewed}/${rows.length} gegengeprüft · ${rows.length - counts.reviewed} Einzelurteile (davon ${counts.hold} HOLD)`
+    );
+    const labels = {
+      all: t('All', 'Alle'),
+      reviewed: t('Cross-checked', 'Gegengeprüft'),
+      scored: t('Single judgement with H', 'Einzelurteil mit H'),
+      hold: t('H open', 'H offen'),
+    };
     for (const [value, label] of Object.entries(labels)) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -400,7 +436,7 @@ if (typeof document !== 'undefined') {
     const keepCanonical = event.persisted && canonicalVerified;
     if (!keepCanonical) discardCanonical();
     resumeCanonical = keepCanonical;
-    clear('Ansicht geschlossen; Vergleich geleert.');
+    clear(t('View closed; comparison cleared.', 'Ansicht geschlossen; Vergleich geleert.'));
     input.value = '';
   });
   window.addEventListener('pageshow', event => {
@@ -421,7 +457,7 @@ if (typeof document !== 'undefined') {
       } finally { bytes.fill(0); }
     } catch {
       discardCanonical();
-      clear('Mitgelieferte Daten fehlen oder sind ungültig. Bitte lokal eine geprüfte Kartendatei auswählen.');
+      clear(t('Bundled data is missing or invalid. Please select a verified card file locally.', 'Mitgelieferte Daten fehlen oder sind ungültig. Bitte lokal eine geprüfte Kartendatei auswählen.'));
     }
   }
 

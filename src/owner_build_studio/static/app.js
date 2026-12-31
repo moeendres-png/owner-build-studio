@@ -70,34 +70,6 @@ function h(tag, props, ...children) {
   }
   return el;
 }
-// One row of "Aufgezeichnete Einzelpartien" (SIMULATE).
-function recordedGameRow(g) {
-  const hdr = g.header || {};
-  const res = g.result || {};
-  const tx = (english, german) => (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english);
-  let end = tx("cancelled", "abgebrochen");
-  if (g.running) {
-    end = tx("running", "läuft");
-  } else if (res.status === "finished") {
-    const winners = ((res.winner_seats || []).map((s) => s + 1)).join(", ");
-    end = tx(`Winner seat ${winners || "none"}`, `Sieger Sitz ${winners || "keiner"}`);
-  } else if (res.failure_class || (res.failure_message && res.failure_message !== "abgebrochen")) {
-    const label = StudioUI.mapFailureReason ? StudioUI.mapFailureReason(res.failure_class || res.failure_message) : tx("Error", "Fehler");
-    end = tx(`failed (${label})`, `fehlgeschlagen (${label})`);
-  }
-  const jarShort = hdr.bridge_jar_sha256 ? String(hdr.bridge_jar_sha256).slice(0, 12) : "–";
-  const jarTitle = [hdr.bridge_jar_sha256 ? `SHA-256: ${hdr.bridge_jar_sha256}` : null, hdr.bridge_qualification_state ? tx("State: ", "Stand: ") + hdr.bridge_qualification_state : null].filter(Boolean).join(" · ");
-  // The cohort comes from the server (game log header); a game a human played, or one whose
-  // origin is unknown, carries its mark and is never listed as a simulation (#1662).
-  const cohortMark = StudioCohort.mark(g, tx("en", "de"));
-  return h("tr", {},
-    h("td", {}, h("code", {}, g.game_id), cohortMark && " ", cohortMark && h("span", { class: cohortMark.cohort === StudioCohort.PLAYED ? "pill good" : "pill warn", title: cohortMark.title }, cohortMark.text)),
-    h("td", { class: "num" }, hdr.seed == null ? "–" : StudioUI.num(hdr.seed, 0)),
-    h("td", { class: "num" }, StudioUI.num(g.frames ?? 0, 0)),
-    h("td", {}, h("code", { title: jarTitle }, jarShort)),
-    h("td", {}, end),
-    h("td", {}, h("a", { href: `partie.html?partie=${encodeURIComponent(g.game_id)}` }, tx("View →", "Ansehen →"))));
-}
 const api = StudioUI.request;
 const toast = (text) => StudioUI.toast(text);
 function buildCopy(english, german) {
@@ -1152,7 +1124,6 @@ function renderHeaderContent() {
   pill.textContent = state.issues.some(issue => issue.checkUnavailable) ? buildCopy("Data check unavailable", "Datenprüfung nicht verfügbar") : errors ? `${errors}${buildCopy(errors === 1 ? " error" : " errors", " Fehler")}` : warnings ? `${warnings}${buildCopy(warnings === 1 ? " notice" : " notices", " Hinweise")}` : buildCopy("No issues found in the data check", "Keine Auffälligkeiten in der Datenprüfung");
   pill.className = "pill " + (errors ? "bad" : warnings ? "warn" : "good");
   $("save").disabled = !state.dirty;
-  renderPlayButton();
   renderAutoDeckNote();
   if (typeof StudioDeckHud !== "undefined") StudioDeckHud.render(hudDeps());
   if (typeof StudioWorkbench !== "undefined") StudioWorkbench.applyIdentity(state.commanderIds.map((id) => state.byId.get(id)));
@@ -1173,18 +1144,6 @@ function renderAutoDeckNote() {
   box.replaceChildren(
     h("span", {}, `${buildCopy("Studio created this deck automatically. No deck existed for ", "Automatisch angelegt, nicht von dir: Für ")}${StudioCommander.shortName(COMMANDER)}${buildCopy(", so “", " gab es noch kein Deck, darum ist „")}${deck.name}${buildCopy("” was saved with only the commander (", "“ jetzt gespeichert (nur der Commander, ")}${StudioUI.num(deckTotal(), 0)} / 100).`),
     h("button", { type: "button", class: "ghost", onclick: () => { state.autoDeck = null; renderAutoDeckNote(); } }, buildCopy("Dismiss", "Verstanden")));
-}
-// The Partien page takes the saved revision, never the draft: an unsaved draft says so on the
-// button instead of silently playing an older state.
-function playAddress(revisionId) {
-  return `spielen.html?revision=${encodeURIComponent(revisionId)}`;
-}
-function renderPlayButton() {
-  const button = $("play-state");
-  const unsaved = state.dirty || !state.baseRevision;
-  button.textContent = unsaved ? buildCopy("Save a revision before playing", "Erst als Stand speichern, dann spielen") : buildCopy("Play with this revision", "Mit diesem Stand eine Partie spielen");
-  button.classList.toggle("warn", unsaved);
-  button.disabled = false;
 }
 function deckCards() {
   return [...state.list.keys()].map((id) => state.byId.get(id)).filter(Boolean);
@@ -2189,50 +2148,13 @@ function buildIssueText(issue) {
   return match ? `${sentence} [Module: ${match[2]}]` : sentence;
 }
 
-const ENGINE_STATUS = { PASS: ["good", buildCopy("passed", "bestanden")], FAIL: ["bad", buildCopy("failed", "nicht bestanden")], UNKNOWN: ["warn", buildCopy("not checked", "nicht geprüft")] };
-async function runEngineCheck() {
-  const seq = state.changeSeq, gen = state.listGen;
-  const busy = state.engineCheck = { busy: true };
-  renderDeck();
-  try {
-    const result = await api("/api/engine-check", "POST", { cards: entries(), owned_only: !state.includeUnowned, include_unowned: Boolean(state.includeUnowned) });
-    if (state.engineCheck !== busy) return; // another variant was loaded meanwhile
-    state.engineCheck = { result, seq, gen };
-  } catch (error) { if (state.engineCheck !== busy) return; state.engineCheck = null; fail(error); }
-  renderDeck();
-}
-function renderEngineCheck(body) {
-  const check = state.engineCheck;
-  const box = h("section", { id: "engine-check" }, h("h3", {}, buildCopy("Engine check", "Prüfung durch die Engine")));
-  body.append(box);
-  box.append(h("button", { type: "button", id: "engine-check-run", disabled: !!(check && check.busy), onclick: runEngineCheck }, check && check.busy ? buildCopy("Checking …", "Wird geprüft ...") : buildCopy("Check against engine card list", "Gegen die Engine-Kartenliste prüfen")));
-  if (!check || check.busy) {
-    box.append(h("p", { class: "note" }, buildCopy("Checks the same deck requirements as the game launcher, compares the deck with the stored engine card list, and checks for Java and the bridge file. It does not query the live engine or start a game. The engine imports the deck only when a game starts.", "Prüft vor einer Partie, was der Spielstarter prüft, und gleicht das Deck mit der gespeicherten Kartenliste der Engine ab (keine Live-Abfrage der Engine; Java und Bridge-Datei werden auf Vorhandensein geprüft). Den Deck-Import selbst macht die Engine erst beim Spielstart. Es wird keine Partie gestartet.")));
-    return;
-  }
-  const result = check.result;
-  const [tone, word] = ENGINE_STATUS[result.status] || ["warn", buildCopy("not checked", "nicht geprüft")];
-  box.append(h("p", { class: "pill " + tone, id: "engine-check-status" }, result.status === "UNKNOWN" ? buildServerText(result.headline) : `${word}: ${buildServerText(result.headline)}`));
-  if (check.seq !== state.changeSeq || check.gen !== state.listGen) box.append(h("p", { class: "note", id: "engine-check-stale" }, buildCopy("The deck changed after this check. Run it again.", "Das Deck wurde seit dieser Prüfung geändert. Bitte noch einmal prüfen.")));
-  if (!result.engine_ready) box.append(h("p", { class: "note" }, `The engine is not set up on this computer. A deck without reported issues has not been verified. ${buildServerText(result.engine_reason)}`));
-  const construction = result.construction;
-  if (result.precondition_failures.length) box.append(h("div", { class: "issue error", id: "engine-check-preconditions" }, h("b", {}, "Prerequisite not met"), h("div", {}, result.precondition_failures.map(buildServerText).join(" ")), h("div", {}, "The game launcher cannot check this deck until this is resolved.")));
-  if (construction.status === "FAIL") box.append(h("div", { class: "issue error" }, h("b", {}, "Deck construction"), h("div", {}, buildServerText(construction.text))));
-  else if (construction.status === "NOT_CHECKED") { if (!result.precondition_failures.length) box.append(h("div", { class: "issue warning" }, h("b", {}, "Deck construction not checked"), h("div", {}, buildServerText(construction.text)))); }
-  else box.append(h("p", {}, "Deck construction (checksum, singleton, color identity): no issues found."));
-  if (!result.cards_consulted) box.append(h("div", { class: "issue warning" }, h("b", {}, buildCopy("Engine card list unavailable", "Kartenliste der Engine nicht lesbar")), h("div", {}, buildCopy("It is unknown which cards the engine cannot load.", "Welche Karten die Engine nicht laden kann, ist unbekannt."))));
-  if (result.unsupported_by_engine.length) box.append(h("div", { class: "issue error" }, h("b", {}, buildCopy("The engine cannot load these cards", "Die Engine kann diese Karten nicht laden")), h("div", {}, result.unsupported_by_engine.join(", "))));
-  if (result.unknown_to_pilots.length) box.append(h("div", { class: "issue error" }, h("b", {}, buildCopy("The AI pilot’s card knowledge is missing these cards", "Dem Kartenwissen der Spieler-KI fehlen diese Karten")), h("div", {}, result.unknown_to_pilots.join(", "))));
-  box.append(h("p", { class: "note" }, buildServerText(result.meaning)));
-}
 function renderCheck(body) {
   body.append(h("h3", {}, buildCopy("Data check (stored facts)", "Datenprüfung (gespeicherte Fakten)")));
   if (!state.issues.length) { body.append(h("p", {}, buildCopy("No issues found in the data check.", "Die Datenprüfung findet nichts."))); }
   for (const issue of state.issues) {
     body.append(h("div", { class: "issue " + issue.severity }, h("b", {}, ISSUE_NAMES[issue.code] || issue.code), h("div", {}, buildIssueText(issue))));
   }
-  body.append(h("p", { class: "note" }, buildCopy("This check uses stored card data: 100 cards, commander, color identity, singleton rule, legality, ownership, and available copies. Only the rules engine’s check is authoritative for play.", "Diese Prüfung liest gespeicherte Kartendaten: 100 Karten, Commander, Farbidentität, Einzelkarten-Regel, Legalität, Besitz und freie Kopien. Verbindlich für das Spiel ist erst die Prüfung durch die Regel-Engine.")));
-  renderEngineCheck(body);
+  body.append(h("p", { class: "note" }, buildCopy("This check uses stored card data: 100 cards, commander, color identity, singleton rule, legality, ownership, and available copies. Export the deck as a plain text list to play or simulate it in Commander Playtest Lab.", "Diese Prüfung liest gespeicherte Kartendaten: 100 Karten, Commander, Farbidentität, Einzelkarten-Regel, Legalität, Besitz und freie Kopien. Exportiere das Deck als Textliste, um es im Commander Playtest Lab zu spielen oder zu simulieren.")));
   // deckCards() intentionally omits unresolved IDs for card displays,
   // but readiness must account for every distinct ID in the draft.
   const currentCards = [...new Set([...state.commanderIds, ...state.list.keys()])].map((id) =>
@@ -2681,701 +2603,6 @@ function batchCompletedStatus(b, classes) {
   return batchCopy(`Completed (0 failures in the final results; ${StudioUI.num(replay.failed, 0)} ${replay.failed === 1 ? "game" : "games"} only after replaying a failure)`, `Abgeschlossen (0 Fehlschläge in den Endergebnissen; ${StudioUI.num(replay.failed, 0)} ${replay.failed === 1 ? "Partie" : "Partien"} erst nach Fehlschlag wiederholt)`);
 }
 // END batch-interim
-// Only ordinary-batch output changes on its poll. The sibling paired replay section
-// stays mounted, including an open native seat or result picker.
-function refreshBatchSimulations({ refreshOutcomes = false } = {}) {
-  const slot = $("batch-simulations-slot");
-  if (!slot) { renderDeck(); return; }
-  const updated = document.createDocumentFragment();
-  renderBatchSimulations(updated);
-  slot.replaceChildren(updated);
-  if (refreshOutcomes) refreshCardOutcomes();
-}
-function pollBatch(batchId, delayMs = 1200) {
-  if (state.batchPollTimer) clearTimeout(state.batchPollTimer);
-  const timer = setTimeout(async () => {
-    if (state.batchPollTimer !== timer) return;
-    state.batchPollTimer = null;
-    try {
-      const batch = await api("/api/simulations/batch/" + encodeURIComponent(batchId));
-      if (state.activeBatch && state.activeBatch.batch_id && state.activeBatch.batch_id !== batchId) return;
-      state.activeBatch = batch;
-      if (state.activeBatch && state.activeBatch.batch_id === batchId) delete state.activeBatch.pollError;
-      if (batch.status === "completed" || batch.status === "cancelled" || batch.status === "failed" || batch.status === "interrupted") {
-        const [sims, recordedGames] = await Promise.all([
-          api("/api/simulations?" + StudioCommander.query).catch(() => []),
-          api("/api/games").catch(() => []),
-        ]);
-        state.simulations = sims || [];
-        state.recordedGames = recordedGames || [];
-        if (state.tab === "sim") refreshBatchSimulations({ refreshOutcomes: true });
-      } else {
-        pollBatch(batchId, 1200);
-        if (state.tab === "sim") refreshBatchSimulations();
-      }
-    } catch (err) {
-      if (state.activeBatch && state.activeBatch.batch_id === batchId) {
-        state.activeBatch.pollError = fail(err, true) || (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? "Verbindung unterbrochen" : "Connection lost");
-        const isRunningBatch = state.activeBatch.status === "running" || state.activeBatch.status === "pending";
-        const isClientError = Boolean(err && Number(err.status) >= 400 && Number(err.status) < 500);
-        if (isRunningBatch && !isClientError) {
-          const nextDelay = Math.min(15000, Math.max(2400, delayMs * 2));
-          pollBatch(batchId, nextDelay);
-        }
-        if (state.tab === "sim") refreshBatchSimulations();
-      }
-    }
-  }, delayMs);
-  state.batchPollTimer = timer;
-}
-function openPairedWithPreset(baseRef, variantRef) {
-  if (!baseRef || !variantRef || baseRef === variantRef) return;
-  state.pairedPreset = { baseRef, variantRef };
-  state.tab = "sim";
-  renderDeck();
-}
-function pairedDeps() {
-  return {
-    h,
-    api,
-    entries,
-    fail,
-    toast,
-    openCard,
-    goBuild: () => { state.tab = "list"; renderDeck(); },
-    poolCardById: (id) => state.byId.get(id),
-    commander: COMMANDER,
-    commanderQuery: StudioCommander.query,
-    decks: () => state.decks,
-    currentDeckId: () => state.deckId,
-    currentRevision: () => state.baseRevision,
-    pairedPreset: () => state.pairedPreset,
-    clearPairedPreset: () => { state.pairedPreset = null; },
-    activePaired: () => state.activePaired,
-    setActivePaired: (v) => { state.activePaired = v; },
-    pairedHistory: () => state.pairedHistory,
-    readinessAudit: () => state.readinessAudit,
-    setReadinessAudit: (v) => { state.readinessAudit = v; },
-    pollPaired,
-    rerender: () => { if (state.tab === "sim") renderDeck(); },
-    token: () => state.renderToken,
-    isCurrent: (tok) => tok === state.renderToken && state.tab === "sim",
-  };
-}
-function pollPaired(seriesId) {
-  if (state.pairedPollTimer) clearTimeout(state.pairedPollTimer);
-  const timer = state.pairedPollTimer = setTimeout(async () => {
-    try {
-      const job = await api("/api/simulations/paired/" + encodeURIComponent(seriesId));
-      state.activePaired = job;
-      if (job.status === "completed" || job.status === "cancelled" || job.status === "failed") {
-        const [pairedList, recordedGames] = await Promise.all([
-          api("/api/simulations/paired").catch(() => []),
-          api("/api/games").catch(() => []),
-        ]);
-        state.pairedHistory = pairedList || [];
-        state.recordedGames = recordedGames || [];
-        if (state.tab === "sim") {
-          if (typeof refreshPairedSlots === "function" && document.getElementById("paired-monitor-slot")) {
-            refreshPairedSlots(pairedDeps());
-          } else {
-            renderDeck();
-          }
-        }
-      } else {
-        pollPaired(seriesId);
-        if (state.tab === "sim") {
-          if (typeof refreshPairedSlots === "function" && document.getElementById("paired-monitor-slot")) {
-            refreshPairedSlots(pairedDeps());
-          } else {
-            renderDeck();
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Poll paired error:", err);
-      // try again, unless a newer poll is armed or the series no longer exists
-      if (state.pairedPollTimer !== timer || err?.status === 404 || state.activePaired?.series_id !== seriesId) return;
-      state.activePaired.pollError = true;
-      pollPaired(seriesId);
-      if (state.tab === "sim") refreshPairedSlots(pairedDeps());
-    }
-  }, 1200);
-}
-// BEGIN batch-table (#1858): pure table-size options and duration note helpers, no DOM; tests slice this block.
-// German unless the page's locale says English; every page that loads this file has one.
-function batchTableCopy(english, german) {
-  return typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english;
-}
-const BATCH_MIN_SEATS = 2;
-const BATCH_MAX_SEATS = 8;
-const BATCH_RELEASED_SEATS = 8;
-const BATCH_DEFAULT_SEATS = 4;
-const BATCH_MEASURED_GAMES_PER_HOUR = 541.2;
-const BATCH_SINGLE_GAME_REFERENCE_7_8 = {
-  7: [87.0, 46.1, 102.3, 955, 1343, 9760, 6, 6, 114.4, 140.9, 8, 8, 1231, 883],
-  8: [98.8, 65.7, 121.9, 945, 1006, 10314, 6, 6, 143.8, 189.0, 8, 8, 1255, 1255],
-};
-
-function batchTableOptions() {
-  const sizes = [];
-  for (let seats = BATCH_MIN_SEATS; seats <= BATCH_MAX_SEATS; seats += 1) {
-    sizes.push({
-      seats,
-      locked: seats > BATCH_RELEASED_SEATS,
-      label: batchTableCopy(`${seats} seats${seats > BATCH_RELEASED_SEATS ? " (not released)" : ""}`, `${seats} Sitze${seats > BATCH_RELEASED_SEATS ? " (nicht freigegeben)" : ""}`),
-    });
-  }
-  return sizes;
-}
-
-function batchSingleGameReferenceText(tableSeats) {
-  const ref = BATCH_SINGLE_GAME_REFERENCE_7_8[Number(tableSeats)];
-  if (ref === undefined) return "";
-  const [wall, low, high, rss, rssMax, decisions, games, planned, secondWall, secondMax, secondGames, secondPlanned, batchA, batchB] = ref;
-  return batchTableCopy(` Note for ${StudioUI.num(tableSeats, 0)} seats: one game took a median of ${StudioUI.num(wall, 1)} s (${StudioUI.num(low, 1)} to ${StudioUI.num(high, 1)} s) at about ${StudioUI.num(decisions, 0)} decisions; peak engine memory (RSS) median ${StudioUI.num(rss, 0)} MiB, at most ${StudioUI.num(rssMax, 0)} MiB (n = ${StudioUI.num(games, 0)}/${StudioUI.num(planned, 0)} games; feasibility run #1672 in a cloud container, one JVM per game, SIMULATED_RESULT, not an Owner PC value). Second measurement (gates #1672, two tables in parallel, other load): median ${StudioUI.num(secondWall, 1)} s, up to ${StudioUI.num(secondMax, 1)} s (n = ${StudioUI.num(secondGames, 0)}/${StudioUI.num(secondPlanned, 0)} games); peak memory of a JVM with 8 games ${StudioUI.num(batchA, 0)} and ${StudioUI.num(batchB, 0)} MiB (2 runs). At 16 games per JVM (Studio default) memory is unknown (n = 0): choose few workers and check free memory (one JVM per worker with up to 3 GB heap).`, ` Hinweis ${StudioUI.num(tableSeats, 0)} Sitze: eine Partie dauerte im Median ${StudioUI.num(wall, 1)} s (${StudioUI.num(low, 1)} bis ${StudioUI.num(high, 1)} s) bei etwa ${StudioUI.num(decisions, 0)} Entscheidungen, Spitzen-Speicher der Engine (RSS) im Median ${StudioUI.num(rss, 0)} MiB, höchstens ${StudioUI.num(rssMax, 0)} MiB (n = ${StudioUI.num(games, 0)}/${StudioUI.num(planned, 0)} Partien; Machbarkeitsversuch #1672 im Cloud-Container, eine JVM je Partie, SIMULATED_RESULT, kein Owner-PC-Wert). Zweite Messung (Gates #1672, zwei Tische parallel, Fremdlast): Median ${StudioUI.num(secondWall, 1)} s, bis ${StudioUI.num(secondMax, 1)} s (n = ${StudioUI.num(secondGames, 0)}/${StudioUI.num(secondPlanned, 0)} Partien); Spitzen-Speicher einer JVM mit 8 Partien ${StudioUI.num(batchA, 0)} und ${StudioUI.num(batchB, 0)} MiB (2 Läufe). Bei 16 Partien je JVM (Studio-Standard) ist der Speicher unbekannt (n = 0): wenige Worker wählen und den freien Arbeitsspeicher prüfen (je Worker eine JVM mit bis zu 3 GB Heap).`);
-}
-
-function batchDurationNote(gamesCount, tableSize) {
-  const seats = Number(tableSize);
-  const games = Math.max(0, Number(gamesCount) || 0);
-  if (seats === 4) {
-    const estimate = games > 0
-      ? batchTableCopy(`at least ~${StudioUI.num(Math.round(games * (3600.0 / BATCH_MEASURED_GAMES_PER_HOUR)) / 60.0, 1)} min for ${StudioUI.num(games, 0)} games`, `mindestens ~${StudioUI.num(Math.round(games * (3600.0 / BATCH_MEASURED_GAMES_PER_HOUR)) / 60.0, 1)} min für ${StudioUI.num(games, 0)} Partien`)
-      : batchTableCopy("unknown (n = 0 games)", "unbekannt (n = 0 Partien)");
-    return batchTableCopy(`Duration: ${estimate} (measured four-seat batch series: 541 games/h with 6 workers and 8 games per JVM, #1251; SIMULATED_RESULT). The playgroup reference applies to 4 seats only.`, `Dauer: ${estimate} (gemessene 4-Sitze-Batch-Serie: 541 Partien/h mit 6 Workern und 8 Partien je JVM, #1251; SIMULATED_RESULT). Die Playgroup-Referenz gilt nur für 4 Sitze.`);
-  }
-  const seatText = Number.isFinite(seats) ? StudioUI.num(seats, 0) : batchTableCopy("unknown", "unbekannt");
-  return batchTableCopy(`Duration: unknown (n = 0 games). No batch throughput is measured for a table with ${seatText} seats (SIMULATED_RESULT); the measured 541 games/h (#1251) and the playgroup reference apply to 4 seats only.${batchSingleGameReferenceText(seats)}`, `Dauer: unbekannt (n = 0 Partien). Für einen Tisch mit ${seatText} Sitzen ist kein Batch-Durchsatz gemessen (SIMULATED_RESULT); die gemessenen 541 Partien/h (#1251) und die Playgroup-Referenz gelten nur für 4 Sitze.${batchSingleGameReferenceText(seats)}`);
-}
-// END batch-table
-
-function cardOutcomesDeps() {
-  return {
-    h,
-    api,
-    deckId: state.deckId,
-    baseRevision: state.baseRevision,
-    dirty: state.dirty,
-    openCard: (name) => {
-      const card = Array.from(state.byId.values()).find((c) => c.name === name);
-      if (card) {
-        openCard(card);
-      } else {
-        toast(typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? `„${name}“ ist im aktuellen Deck-Katalog nicht geladen.` : `“${name}” is not loaded in the current deck catalog.`);
-      }
-    },
-  };
-}
-
-const pendingCardOutcomes = new WeakMap();
-async function refreshCardOutcomes() {
-  const slot = $("card-outcomes-slot");
-  if (!slot || !state.deckId || typeof renderCardOutcomes !== "function") return;
-  // Stage independently: the old results stay visible on a failed read, and a
-  // superseded request can't write into either the old or the newly mounted view.
-  const next = h("div", { id: slot.id });
-  const deps = cardOutcomesDeps();
-  pendingCardOutcomes.set(slot, next);
-  let loaded = false;
-  try {
-    loaded = await renderCardOutcomes(next, deps);
-  } finally {
-    if (pendingCardOutcomes.get(slot) === next) {
-      pendingCardOutcomes.delete(slot);
-      if (loaded && slot === $("card-outcomes-slot") && state.tab === "sim" &&
-          deps.deckId === state.deckId && deps.baseRevision === state.baseRevision && deps.dirty === state.dirty) {
-        slot.replaceWith(next);
-      }
-    }
-  }
-}
-
-// Advisory only: this checks the shared XMage command, not the deck or a real run.
-// Keep it outside the polled batch slot so monitoring never triggers extra checks.
-function renderBatchEngineHint(body) {
-  const status = h("span", { role: "status" });
-  let latest = 0;
-  const tx = (english, german) => (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english);
-  async function check() {
-    if (!status.isConnected || state.tab !== "sim") return;
-    const token = ++latest;
-    status.textContent = tx("Checking XMage …", "XMage wird geprüft …");
-    let ready;
-    try {
-      ready = (await api("/api/table"))?.engine?.ready;
-    } catch {
-      // A failed read is not proof of a missing engine.
-    }
-    if (!status.isConnected || state.tab !== "sim" || token !== latest) return;
-    status.textContent = ready === false
-      ? tx("XMage is missing or not set up: no series can be started. Check the local engine setup.", "XMage fehlt oder ist nicht eingerichtet: kein Serienstart möglich. Lokale Engine-Einrichtung prüfen.")
-      : ready === true
-        ? tx("XMage configuration found. Runtime not checked.", "XMage-Konfiguration erkannt. Laufzeit nicht geprüft.")
-        : tx("XMage status unknown. The server checks the engine at start.", "XMage-Status unbekannt. Beim Start prüft der Server die Engine.");
-  }
-  body.append(h("div", { id: "batch-engine-hint", class: "actions" }, status,
-    h("button", { type: "button", onclick: check }, tx("Check XMage again", "XMage erneut prüfen"))));
-  check();
-}
-
-function renderSimulations(body) {
-  const tx = (english, german) => (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english);
-  body.append(h("div", { class: "actions" }, h("a", { class: "nav", href: "simulieren.html" }, tx("Start and watch series at the table →", "Serien am Tisch starten und ansehen →")), h("a", { class: "nav", href: "spielen.html" }, tx("Play a single game →", "Einzelpartie spielen →"))));
-
-  // Mission Control (Bold-UX S1): the stage for every series running right now; it polls
-  // on its own while this view is mounted and stops when the view is left.
-  const missionSlot = h("div", { id: "mission-control-slot" });
-  body.append(missionSlot);
-  if (typeof renderMissionControl === "function") {
-    renderMissionControl(missionSlot, { h, api, fail, toast });
-  }
-
-  if (typeof renderPairedComparisonSection === "function") {
-    renderPairedComparisonSection(body, pairedDeps());
-  }
-
-  const outcomesSlot = h("div", { id: "card-outcomes-slot" });
-  body.append(outcomesSlot);
-  if (typeof renderCardOutcomes === "function") {
-    renderCardOutcomes(outcomesSlot, cardOutcomesDeps());
-  }
-
-  renderBatchEngineHint(body);
-  const batchSlot = h("div", { id: "batch-simulations-slot" });
-  body.append(batchSlot);
-  renderBatchSimulations(batchSlot);
-}
-
-function renderBatchSimulations(body) {
-// German unless the page's locale says English
-const tx = (english, german) => (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english);
-const txServer = (text) => (text && tx(true, false) && StudioUI.englishError ? StudioUI.englishError(text) : text);
-  // Batch simulation launcher & live monitor
-  const bBox = h("div", { class: "sim-box" },
-    h("h3", { class: "mt-0" }, tx("Start a new simulation series", "Neue Simulationsserie starten")),
-    h("p", { class: "note" }, tx("Plays several complete games (2 to 8 seats, SIMULATED_RESULT) one after another in process-isolated runs with deterministic seeds. Computes the win rate with its denominator and a 95% Wilson confidence interval.", "Spielt mehrere vollständige Partien (2 bis 8 Sitze, SIMULATED_RESULT) nacheinander in prozessisolierten Durchläufen mit deterministischen Seeds. Berechnet Siegrate mit Nenner und 95%-Wilson-Konfidenzintervall."))
-  );
-
-  const curRev = state.baseRevision || (state.deckId ? `rev@${state.deckId}/main/current` : "rev@deck/main/current");
-  const revInput = h("input", { type: "text", value: curRev, class: "rev-input", title: tx("Deck revision", "Deck-Revision") });
-  const podSelect = h("select", {},
-    h("option", { value: "precon" }, tx("Precon (opponents depend on table size)", "Precon (Gegner je nach Tischgröße)")),
-    h("option", { value: "mixed" }, tx("Mixed (opponents depend on table size)", "Mixed (Gegner je nach Tischgröße)")),
-    h("option", { value: "optimized" }, tx("Optimized (opponents depend on table size)", "Optimized (Gegner je nach Tischgröße)"))
-  );
-  const initialSeats = state.batchTableSize || BATCH_DEFAULT_SEATS;
-  const tableSelect = h("select", { id: "batch-table-size-select" },
-    batchTableOptions().map((opt) => h("option", { value: String(opt.seats), selected: opt.seats === initialSeats }, opt.label))
-  );
-  tableSelect.value = String(initialSeats);
-  const countSelect = h("select", {},
-    h("option", { value: "5" }, tx("5 games", "5 Partien")),
-    h("option", { value: "10", selected: true }, tx("10 games", "10 Partien")),
-    h("option", { value: "20" }, tx("20 games", "20 Partien")),
-    h("option", { value: "30" }, tx("30 games", "30 Partien")),
-    h("option", { value: "50" }, tx("50 games", "50 Partien"))
-  );
-  const seedInput = h("input", { type: "number", value: "1000", class: "seed-input" });
-
-  const startBtn = h("button", { type: "submit", class: "primary" }, tx("Start series", "Serie starten"));
-  const currentSeats = () => Math.max(BATCH_MIN_SEATS, Math.min(BATCH_MAX_SEATS, parseInt(tableSelect.value, 10) || BATCH_DEFAULT_SEATS));
-  const lockNote = h("p", { class: "note note-compact", id: "batch-table-lock-note" });
-  const durationNote = h("p", { class: "note", id: "batch-duration-note" });
-  const syncBatchFormState = () => {
-    const seats = currentSeats();
-    const games = parseInt(countSelect.value, 10) || 10;
-    const locked = seats > BATCH_RELEASED_SEATS;
-    startBtn.disabled = locked;
-    lockNote.textContent = locked
-      ? tx(`${StudioUI.num(seats, 0)} seats are not released for SIMULATE (released up to ${StudioUI.num(BATCH_RELEASED_SEATS, 0)} seats): the server refuses the start.`, `${StudioUI.num(seats, 0)} Sitze sind für SIMULATE nicht freigegeben (Freigabe bis ${StudioUI.num(BATCH_RELEASED_SEATS, 0)} Sitze): der Server lehnt den Start ab.`)
-      : "";
-    lockNote.hidden = !locked;
-    durationNote.textContent = batchDurationNote(games, seats);
-  };
-  tableSelect.addEventListener("change", () => {
-    state.batchTableSize = currentSeats();
-    syncBatchFormState();
-  });
-  countSelect.addEventListener("change", syncBatchFormState);
-  syncBatchFormState();
-
-  const form = h("form", {
-    class: "sim-form",
-    onsubmit: async (e) => {
-      e.preventDefault();
-      const selectedSeats = currentSeats();
-      if (selectedSeats > BATCH_RELEASED_SEATS) {
-        syncBatchFormState();
-        return;
-      }
-      state.batchStartError = null;
-      startBtn.disabled = true;
-      try {
-        const res = await api("/api/simulations/batch", "POST", {
-          revision_id: revInput.value.trim(),
-          pod: podSelect.value,
-          table_size: selectedSeats,
-          games_count: parseInt(countSelect.value, 10),
-          base_seed: parseInt(seedInput.value, 10),
-        });
-        state.activeBatch = {
-          batch_id: res.batch_id,
-          status: res.status,
-          pod: podSelect.value,
-          table_size: selectedSeats,
-          games_planned: parseInt(countSelect.value, 10),
-          games_completed: 0,
-          games_failed: 0,
-          games: [],
-        };
-        pollBatch(res.batch_id);
-        renderDeck();
-      } catch (err) {
-        state.batchStartError = err;
-        fail(err);
-        syncBatchFormState();
-        renderDeck();
-      }
-    }
-  },
-    h("label", {}, "Revision", revInput),
-    h("label", {}, tx("Opponent table (pod)", "Gegnertisch (Pod)"), podSelect),
-    h("label", {}, tx("Table size", "Tischgröße"), tableSelect),
-    h("label", {}, tx("Count", "Anzahl"), countSelect),
-    h("label", {}, tx("Base seed", "Basis-Seed"), seedInput),
-    startBtn
-  );
-  bBox.append(form, lockNote, durationNote);
-  if (state.batchStartError) {
-    bBox.append(StudioUI.renderErrorCard(
-      StudioUI.classifyError(state.batchStartError, { context: "batch" }),
-      { retry: () => startBtn.click(), build: () => { state.tab = "list"; renderDeck(); } }
-    ));
-  }
-
-  if (state.activeBatch) {
-    // declared again here: the tests slice this block on its own
-    const tx = (english, german) => (typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english);
-    const txServer = (text) => (text && tx(true, false) && StudioUI.englishError ? StudioUI.englishError(text) : text);
-    const b = state.activeBatch;
-    const isRunning = b.status === "running" || b.status === "pending";
-    const completed = Number(b.games_completed) || 0;
-    const classes = batchResultClasses(b);
-    const failedCount = classes.failed || 0;
-    const classLines = batchClassLines(b);
-    const allFailed = !isRunning && b.status !== "cancelled" && b.status !== "interrupted" && completed === 0 && (failedCount > 0 || b.status === "failed");
-    const statusText = isRunning
-      ? tx("Running...", "Läuft...")
-      : allFailed
-        ? tx("Failed", "Fehlgeschlagen")
-        : b.status === "completed"
-          ? batchCompletedStatus(b, classes)
-          : b.status === "cancelled"
-            ? (completed > 0 ? tx("Stopped (partial result)", "Gestoppt (Teilergebnis)") : tx("Cancelled", "Abgebrochen"))
-            : b.status === "interrupted"
-              ? (completed > 0
-                ? buildCopy("Interrupted (partial result)", "Unterbrochen (Teilergebnis)")
-                : buildCopy("Interrupted", "Unterbrochen"))
-              : tx("Failed", "Fehlgeschlagen");
-    const badgeCls = isRunning ? "warn" : (b.status === "completed" && !allFailed) ? ((batchReplayInfo(b) || {}).failed > 0 ? "warn" : "good") : b.status === "cancelled" || b.status === "interrupted" ? "warn" : "bad";
-    const pct = b.games_planned > 0 ? Math.round((b.games_completed / b.games_planned) * 100) : 0;
-
-    const batchSeats = b.table_size !== null && b.table_size !== undefined && Number.isInteger(Number(b.table_size)) ? Number(b.table_size) : null;
-    const outsideSeats = b.outside_qualified_seat_range === true
-      || (b.summary && b.summary.outside_qualified_seat_range === true)
-      || (b.bridge_qualification && b.bridge_qualification.outside_qualified_seat_range === true)
-      || (batchSeats !== null && batchSeats >= 2 && batchSeats !== 4);
-
-    const monitor = h("div", { class: "sim-monitor" },
-      h("div", { class: "sim-monitor-head" },
-        h("b", {}, tx(`Series “${b.pod}”: ${StudioUI.num(b.games_completed, 0)} of ${StudioUI.num(b.games_planned, 0)} games completed (${StudioUI.num(pct, 0)}%)`, `Serie „${b.pod}“: ${StudioUI.num(b.games_completed, 0)} von ${StudioUI.num(b.games_planned, 0)} Partien abgeschlossen (${StudioUI.num(pct, 0)} %)`)),
-        h("span", { class: `pill ${badgeCls}` }, statusText),
-        h("span", { class: "pill" }, "SIMULATED_RESULT"),
-        outsideSeats
-          ? h("span", { class: "pill warn" }, tx(`${batchSeats !== null ? `${StudioUI.num(batchSeats, 0)}-seat table` : "Non-4-seat table"} · outside 4-seat sealed qualification`, `${batchSeats !== null ? `${StudioUI.num(batchSeats, 0)}-Sitz-Tisch` : "Kein 4-Sitz-Tisch"} · außerhalb der 4-Sitz-Qualifikation`))
-          : null
-      ),
-      // the bar follows the games the engine has played (plus failed ones); the headline counts finished results
-      h("progress", { value: b.games_played !== null && b.games_played !== undefined && Number.isFinite(Number(b.games_played)) ? Math.min(b.games_planned, Number(b.games_played) + Number(b.games_failed || 0) + Number(b.games_cancelled || 0)) : b.games_completed, max: b.games_planned, title: tx("Progress bar: games played plus failed games", "Fortschrittsbalken: gespielte plus gescheiterte Partien") }),
-      h("p", { class: "note note-compact" }, seriesPlayedText(b.games_played, b.games_planned, b.games_completed, false, isRunning))
-    );
-    const replayInfo = batchReplayInfo(b);
-    if (replayInfo) {
-      monitor.append(h("p", { class: "note note-compact", id: "sim-replayed" },
-        h("span", { class: `pill pill-inline ${replayInfo.cls}`.trim(), title: replayInfo.title }, replayInfo.text)));
-    }
-
-    const renderPlacementsBlock = (pm) => {
-      if (!pm || !Array.isArray(pm.by_seat) || !pm.by_seat.length) return null;
-      const plTx = (en, de) => (typeof StudioLocale !== "undefined" && StudioLocale.language === "de" ? de : en);
-      const rankCols = Object.keys(pm.by_seat[0].ranks || {}).sort((a, b) => Number(a) - Number(b));
-      const provenance = pm.provenance === "abgeleitet aus Spielverlauf (winner_seats + players[].lost), keine Engine-Platzierungsmeldung"
-        ? plTx("derived from the game log (winner_seats + players[].lost), not engine-reported placement", "abgeleitet aus Spielverlauf (winner_seats + players[].lost), keine Engine-Platzierungsmeldung")
-        : pm.provenance || "MODELED";
-      return h("div", { class: "placements-block mt-2", "data-data-class": pm.data_class || "MODELED" },
-        h("h5", {}, plTx("Placement distribution (", "Platzierungsverteilung ("), h("span", { class: "pill warn" }, plTx("MODELED · derived from the game log", "MODELED · aus dem Spielverlauf abgeleitet")), ")"),
-        h("div", { class: "table-wrap" }, h("table", {},
-          h("thead", {}, h("tr", {},
-            h("th", {}, plTx("Seat", "Sitz")),
-            ...rankCols.map((rk) => h("th", { class: "num" }, plTx(`Rank ${rk}`, `Platz ${rk}`))),
-            h("th", { class: "num" }, plTx("Unknown", "Unbekannt")),
-            h("th", { class: "num" }, plTx("Average placement", "Mittlere Platzierung")))),
-          h("tbody", {}, pm.by_seat.map((seatRow) => {
-            const ranksMap = seatRow.ranks || {};
-            const nGames = seatRow.games;
-            const countCell = (count, showPercentage) => {
-              if (!Number.isInteger(count) || count < 0 || !Number.isInteger(nGames) || nGames < 0) return "–";
-              const pct = showPercentage && nGames > 0 ? ` (${StudioUI.num((100 * count) / nGames, 0)} %)` : "";
-              return `${StudioUI.num(count, 0)}/${StudioUI.num(nGames, 0)}${pct}`;
-            };
-            return h("tr", {},
-              h("td", {}, `${plTx("Seat", "Sitz")} ${StudioUI.num(seatRow.seat, 0)}${seatRow.label ? ` (${seatRow.label})` : ""}`),
-              ...rankCols.map((rk) => h("td", { class: "num" }, countCell(ranksMap[rk], true))),
-              h("td", { class: "num" }, countCell(seatRow.unknown, false)),
-              h("td", { class: "num" }, seatRow.mean_placement !== null && seatRow.mean_placement !== undefined ? StudioUI.num(seatRow.mean_placement, 2) : "–"));
-          })))),
-        h("p", { class: "note note-compact" }, plTx(`Source: ${provenance} (not used in the Tier List).`, `Quelle: ${provenance} (nicht in der Tierliste verwendet).`)));
-    };
-
-    // #1828: interim of the finished games while the series runs, the partial result after a stop
-    const interim = batchInterimTexts(b);
-    if (interim) {
-      monitor.append(h("div", { class: "sim-summary sim-interim", id: "sim-interim" },
-        h("h4", {}, interim.title),
-        h("p", { id: "sim-interim-rate" }, interim.headline),
-        interim.drawsText ? h("p", { class: "note note-compact", id: "sim-interim-draws" }, interim.drawsText) : null,
-        interim.rest ? h("p", { class: "note note-compact" }, interim.rest) : null,
-        interim.seats.length
-          ? h("div", { class: "table-wrap" }, h("table", { class: "mt-2" },
-              h("thead", {}, h("tr", {}, h("th", {}, tx("Seat", "Sitz")), h("th", { class: "num" }, tx("Wins / games", "Siege / Partien")), h("th", { class: "num" }, tx("Win rate", "Siegrate")))),
-              h("tbody", {}, interim.seats.map((seat) => h("tr", {}, h("td", {}, seat.seat), h("td", { class: "num" }, seat.count), h("td", { class: "num" }, seat.rate))))))
-          : null,
-        !b.summary ? renderPlacementsBlock(interim.placements) : null,
-        interim.tempo ? h("p", { class: "note note-compact", id: "sim-interim-pace" }, interim.tempo) : null,
-        h("p", { class: "note note-compact", id: "sim-interim-chunk" }, interim.chunk),
-        h("p", { class: "note note-compact", id: "sim-interim-caveat" }, interim.caveat),
-        h("p", { class: "note note-compact", id: "sim-interim-origin" }, interim.originText)
-      ));
-    }
-
-    if (b.bridge_qualification && b.bridge_qualification.status === "BRIDGE_AHEAD_OF_QUALIFICATION") {
-      monitor.append(h("div", { class: "mt-2" }, h("span", { class: "pill warn pill-inline", title: [tx("Raw code: BRIDGE_AHEAD_OF_QUALIFICATION", "Rohcode: BRIDGE_AHEAD_OF_QUALIFICATION"), txServer(b.bridge_qualification.reason)].filter(Boolean).join(" · ") }, tx("Bridge: engine state not qualified yet · not covered by the sealed epoch", "Bridge: Engine-Stand noch nicht qualifiziert · nicht durch versiegelte Epoche abgedeckt"))));
-    }
-
-    if (isRunning) {
-      const cancelBtn = h("button", {
-        type: "button",
-        class: "danger mt-2",
-        onclick: async () => {
-          cancelBtn.disabled = true;
-          try {
-            await api("/api/simulations/batch/" + encodeURIComponent(b.batch_id) + "/cancel", "POST");
-            pollBatch(b.batch_id);
-          } catch (err) {
-            cancelBtn.disabled = false;
-            fail(err);
-          }
-        }
-      }, tx("Cancel series", "Serie abbrechen"));
-      monitor.append(cancelBtn);
-    }
-
-    const rawFailures = batchFailureRows(b);
-    const failCountNonCancelled = rawFailures.reduce((n, f) => n + f.count, 0);
-    const failText = rawFailures.length
-      ? rawFailures.map((f) => `${StudioUI.num(f.count, 0)} × ${StudioUI.mapFailureReason(f.reason)}`).join(", ")
-      : (failedCount > 0 && b.status !== "cancelled" ? tx(`${StudioUI.num(failedCount, 0)} failed`, `${StudioUI.num(failedCount, 0)} fehlgeschlagen`) : "");
-    const rawFailTitle = rawFailures.map((f) => `${f.count} × ${f.reason}`).join(", ");
-
-    if (b.summary) {
-      const s = b.summary;
-      const ci = s.confidence_interval_95 || {};
-      const decidedN = batchDecided(s);
-      const hasCi = decidedN !== null && decidedN > 0 && ci.lower_percent !== null && ci.lower_percent !== undefined && ci.upper_percent !== null && ci.upper_percent !== undefined;
-      const qualStates = s.bridge_qualification_states || (b.bridge_qualification && b.bridge_qualification.status ? [b.bridge_qualification.status] : []);
-      const nonAlignedStates = qualStates.filter((st) => st && st !== "ALIGNED_WITH_SEALED_EPOCH");
-      const bridgeSuffix = nonAlignedStates.length ? ` · ${nonAlignedStates.join(", ")}` : "";
-      const bridgeSha = s.bridge_jar_sha256 || b.bridge_jar_sha256 || null;
-      const epochLabel = (s.covered_by_sealed_epoch && !outsideSeats)
-        ? tx("sealed", "versiegelt")
-        : outsideSeats
-          ? tx(
-              `not sealed (outside 4-seat qualification${batchSeats !== null ? ` · ${StudioUI.num(batchSeats, 0)} seats` : ""}${bridgeSuffix})`,
-              `nicht versiegelt (außerhalb der 4-Sitz-Qualifikation${batchSeats !== null ? ` · ${StudioUI.num(batchSeats, 0)} Sitze` : ""}${bridgeSuffix})`,
-            )
-          : (qualStates.join(", ") || tx("not sealed", "nicht versiegelt"));
-      const sumBox = h("div", { class: "sim-summary" },
-        h("div", { class: "sim-monitor-head" },
-          h("h4", {}, batchSummaryTitle(b)),
-          h("span", { class: "pill" }, "SIMULATED_RESULT")),
-        b.status === "cancelled" && !b.interim_summary
-          ? h("p", { class: "note note-compact", id: "sim-stopped-saved-note" },
-              tx(`Partial result: ${StudioUI.num(s.games_completed ?? 0, 0)} of ${StudioUI.num(b.games_planned ?? s.games_planned ?? 0, 0)} games (unplanned stop · wider CI, not saved as a completed run).`, `Teilergebnis: ${StudioUI.num(s.games_completed ?? 0, 0)} von ${StudioUI.num(b.games_planned ?? s.games_planned ?? 0, 0)} Partien (ungeplanter Stopp · breiteres CI, nicht als abgeschlossener Lauf gespeichert).`))
-          : null,
-        h("div", { class: "sim-grid" },
-          h("div", {}, h("span", { class: "muted" }, tx("Wins: ", "Siege: ")), h("b", {}, decidedN === null ? tx("unknown", "unbekannt") : decidedN === 0 ? tx("– (0 with a winner)", "– (0 mit Sieger)") : `${StudioUI.numFlex(s.wins_fractional, 1)} / ${StudioUI.num(decidedN, 0)}`)),
-          !(interim && interim.drawsText) ? h("div", { id: "sim-drawn" }, classLines.drawn) : null,
-          h("div", {}, h("span", { class: "muted" }, tx("Win rate: ", "Siegrate: ")), h("b", {}, s.win_rate !== null && decidedN !== null && decidedN > 0 ? `${StudioUI.num(s.win_rate_percent, 1)} %` : "–")),
-          h("div", {}, h("span", { class: "muted" }, tx("95% CI (Wilson): ", "95 %-CI (Wilson): ")), h("b", {}, hasCi ? `[${StudioUI.num(ci.lower_percent, 1)} %, ${StudioUI.num(ci.upper_percent, 1)} %]` : "–")),
-          h("div", {}, h("span", { class: "muted" }, tx("Avg. rounds: ", "Ø Runden: ")), h("b", {}, s.mean_rounds == null ? "–" : StudioUI.numFlex(s.mean_rounds, 1))),
-          h("div", {}, h("span", { class: "muted" }, "Bridge-JAR: "), h("code", { title: bridgeSha || "" }, bridgeSha ? String(bridgeSha).slice(0, 12) : "–")),
-          h("div", {}, h("span", { class: "muted" }, tx("Epoch: ", "Epoche: ")), h("b", {}, epochLabel))
-        ),
-        renderPlacementsBlock(s.placements_modeled),
-        (failCountNonCancelled > 0 || (failedCount > 0 && b.status !== "cancelled"))
-          ? h("div", { class: "sim-failures", title: rawFailTitle },
-              h("strong", {}, tx(`${StudioUI.num(failCountNonCancelled || failedCount, 0)} failed: `, `${StudioUI.num(failCountNonCancelled || failedCount, 0)} fehlgeschlagen: `)),
-              h("span", {}, failText))
-          : null,
-        !(interim && interim.rest) && classLines.aborted ? h("p", { class: "note note-compact", id: "sim-aborted" }, classLines.aborted) : null,
-        b.run_id ? h("p", { class: "note note-compact" }, tx(`Saved permanently in the store under ID: `, `Dauerhaft im Store hinterlegt unter ID: `), h("code", {}, b.run_id)) : null
-      );
-      monitor.append(sumBox);
-    }
-
-    if (allFailed || b.status === "failed" || b.pollError) {
-      const errInput = b.pollError
-        ? { error: b.pollError }
-        : {
-            failure_class: rawFailures[0] ? rawFailures[0].reason : (b.error ? "" : "BRIDGE_TIMEOUT"),
-            error: txServer(b.error) || failText,
-            stdout: rawFailTitle ? tx("Failure classes: ", "Fehlerklassen: ") + `${rawFailTitle}${b.error ? `\n${b.error}` : ""}` : (b.error || ""),
-          };
-      monitor.append(StudioUI.renderErrorCard(
-        StudioUI.classifyError(errInput, { context: b.pollError ? "network" : "batch" }),
-        {
-          retry: () => (b.pollError ? pollBatch(b.batch_id) : startBtn.click()),
-          build: () => { state.tab = "list"; renderDeck(); },
-        }
-      ));
-    }
-
-    const latestGames = batchLatestGames(b.games);
-    if (latestGames.length) {
-      const bTable = h("div", { class: "table-wrap" }, h("table", { class: "mt-2" },
-        h("thead", {}, h("tr", {}, h("th", {}, tx("Game", "Partie")), h("th", { class: "num" }, "Seed"), h("th", { class: "num" }, tx("Rounds", "Runden")), h("th", {}, tx("Result", "Ergebnis")), h("th", {}, ""))),
-        h("tbody", {}, latestGames.map((g) => {
-          const outcome = batchGameOutcome(g);
-          return h("tr", {},
-            h("td", {}, h("code", {}, g.game_id)),
-            h("td", { class: "num" }, StudioUI.num(g.seed, 0)),
-            h("td", { class: "num" }, g.rounds ? StudioUI.num(g.rounds, 0) : "–"),
-            h("td", {}, outcome),
-            h("td", {}, h("a", { href: `partie.html?partie=${encodeURIComponent(g.game_id)}` }, tx("Open replay →", "Replay öffnen →")))
-          );
-        }))
-      ));
-      monitor.append(bTable);
-    }
-
-    bBox.append(monitor);
-  }
-
-  body.append(bBox);
-  if (state.recordedGames && state.recordedGames.length) {
-    const gTable = h("div", { class: "table-wrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, tx("Game", "Partie")), h("th", { class: "num" }, "Seed"), h("th", { class: "num" }, tx("Decisions", "Entscheidungen")), h("th", {}, "Bridge-JAR"), h("th", {}, tx("Status / winner", "Status / Sieger")), h("th", {}, ""))),
-      h("tbody", {}, state.recordedGames.slice(0, 15).map(recordedGameRow))));
-    body.append(h("h3", {}, tx("Recorded single games", "Aufgezeichnete Einzelpartien")), gTable);
-  }
-  if (!state.simulations || !state.simulations.length) {
-    body.append(h("p", { class: "muted" }, tx("No batch simulation runs saved in the store.", "Keine Batch-Simulationsläufe im Store hinterlegt.")));
-    return;
-  }
-  const byPod = new Map();
-  for (const run of state.simulations) {
-    const pod = String(run.pod || tx("unknown", "unbekannt"));
-    const pKey = podRowKey(run);
-    const table = run.opponent_set_hash ? `${(run.opponent_ids || []).join(", ")} · ${run.table_size ?? "?"} ${tx("seats", "Sitze")}` : null;
-    if (!byPod.has(pKey)) byPod.set(pKey, { pod, table, known: Boolean(run.opponent_set_hash), runs: 0, planned: 0, completed: 0, runList: [], roundsNum: 0, roundsDen: 0, allSealed: true, anyOutsideSeats: false, states: new Set(), drawsHidden: false });
-    const agg = byPod.get(pKey);
-    agg.runs += 1;
-    agg.planned += Number(run.games_planned || 0);
-    const gc = Number(run.games_completed || 0);
-    agg.completed += gc;
-    agg.runList.push(run);
-    if (run.mean_rounds != null && gc > 0) { agg.roundsNum += Number(run.mean_rounds) * gc; agg.roundsDen += gc; }
-    const runSeats = run.table_size !== null && run.table_size !== undefined && Number.isInteger(Number(run.table_size)) ? Number(run.table_size) : null;
-    const runOutsideSeats = run.outside_qualified_seat_range === true || (runSeats !== null && runSeats >= 2 && runSeats !== 4);
-    if (runOutsideSeats) agg.anyOutsideSeats = true;
-    if (!run.covered_by_sealed_epoch || runOutsideSeats) agg.allSealed = false;
-    agg.states.add(String(run.bridge_qualification_state || "UNKNOWN"));
-  }
-  const podRows = [...byPod.values()].sort((a, b) => a.pod.localeCompare(b.pod, "de") || Number(b.known) - Number(a.known) || String(a.table || "").localeCompare(String(b.table || ""), "de")).map((agg) => {
-    const fig = podWinFigure(agg.runList);
-    agg.wins = fig.wins;
-    agg.drawsHidden = fig.drawsHidden;
-    const wr = fig.base > 0 ? `${StudioUI.num((100 * fig.wins) / fig.base, 1)} %${agg.drawsHidden ? " *" : ""}${podWinBaseText(fig, agg.completed)}` : tx("unknown", "unbekannt");
-    const mr = agg.roundsDen > 0 ? StudioUI.numFlex(agg.roundsNum / agg.roundsDen, 1) : tx("unknown", "unbekannt");
-    const nonAlignedPodStates = [...agg.states].filter((st) => st && st !== "ALIGNED_WITH_SEALED_EPOCH");
-    const podBridgeSuffix = nonAlignedPodStates.length ? ` · ${nonAlignedPodStates.join(", ")}` : "";
-    const ep = agg.allSealed
-      ? tx("sealed", "versiegelt")
-      : agg.anyOutsideSeats
-        ? tx(`not sealed (outside 4-seat qualification${podBridgeSuffix})`, `nicht versiegelt (außerhalb 4-Sitz-Qualifikation${podBridgeSuffix})`)
-        : (agg.states.has("BRIDGE_AHEAD_OF_QUALIFICATION") ? tx("engine state not qualified yet (BRIDGE_AHEAD_OF_QUALIFICATION)", "Engine-Stand noch nicht qualifiziert (BRIDGE_AHEAD_OF_QUALIFICATION)") : [...agg.states].join(", "));
-    const mix = runsProvenanceMix(agg.runList);
-    return h("tr", {},
-      h("td", {}, h("b", {}, agg.pod), " · ", agg.known ? agg.table : unknownOpponentsCaveat(agg.runs),
-        mix.length ? h("div", { class: "pill warn" }, tx(`Mixed provenance: ${mix.join(", ")} not the same in all runs`, `Gemischte Herkunft: ${mix.join(", ")} nicht in allen Läufen gleich`)) : null),
-      h("td", { class: "num" }, StudioUI.num(agg.runs, 0)),
-      h("td", { class: "num" }, `${StudioUI.num(agg.completed, 0)} / ${StudioUI.num(agg.planned, 0)}`),
-      h("td", { class: "num" }, StudioUI.numFlex(agg.wins, 1)),
-      h("td", { class: "num" }, wr),
-      h("td", { class: "num" }, mr),
-      h("td", {}, ep));
-  });
-  const podMatrixTable = h("div", { class: "table-wrap" }, h("table", { id: "pod-matchup-matrix" },
-    h("thead", {}, h("tr", {}, h("th", {}, tx("Pod / table", "Pod / Tisch")), h("th", { class: "num" }, tx("Runs", "Läufe")), h("th", { class: "num" }, tx("Games (n / N)", "Spiele (n / N)")), h("th", { class: "num" }, tx("Wins", "Siege")), h("th", { class: "num" }, tx("Win rate", "Siegrate")), h("th", { class: "num" }, tx("Avg. rounds", "Ø Runden")), h("th", {}, tx("Epoch state", "Epochen-Stand")))),
-    h("tbody", {}, podRows)));
-  body.append(...kids(h("h3", {}, tx("Pod matchup overview (aggregated per table)", "Pod-Matchup-Übersicht (aggregiert je Tisch)")), podMatrixTable,
-    [...byPod.values()].some((agg) => agg.drawsHidden) ? h("p", { class: "note", id: "pod-draws-note" }, RUN_DRAWS_NOTE_POD) : null,
-    h("p", { class: "note" }, tx("One row per pod, opponent set and table size: runs against different tables are never added together. Runs without a saved opponent set (before #1688) are in a row of their own, “Opponent set unknown”: this is not a cohort, those runs may have played against different opponents; runs before #1658 may have played against a substitute table.", "Eine Zeile je Pod, Gegnersatz und Tischgröße: Läufe gegen verschiedene Tische werden nie zusammengezählt. Läufe ohne gespeicherten Gegnersatz (vor #1688) stehen in einer eigenen Zeile „Gegnersatz unbekannt“: das ist keine Kohorte, ihre Läufe können gegen verschiedene Gegner gespielt haben; Läufe vor #1658 spielten möglicherweise gegen einen Ersatz-Tisch."))));
-  const runTable = h("div", { class: "table-wrap" }, h("table", {},
-    h("thead", {}, h("tr", {}, h("th", {}, "Pod"), h("th", {}, tx("Engine pin", "Engine-Pin")), h("th", {}, "Bridge-JAR"), h("th", {}, tx("Epoch", "Epoche")), h("th", {}, "Pilot"), h("th", { class: "num" }, tx("Games", "Spiele")), h("th", { class: "num" }, tx("Wins", "Siege")), h("th", { class: "num" }, tx("Win rate", "Siegrate")), h("th", { class: "num" }, tx("Avg. rounds", "Ø Runden")))),
-    h("tbody", {}, state.simulations.map((run) => {
-      const runSeats = run.table_size !== null && run.table_size !== undefined && Number.isInteger(Number(run.table_size)) ? Number(run.table_size) : null;
-      const runOutsideSeats = run.outside_qualified_seat_range === true || (runSeats !== null && runSeats >= 2 && runSeats !== 4);
-      const runBridgeState = run.bridge_qualification_state && run.bridge_qualification_state !== "ALIGNED_WITH_SEALED_EPOCH"
-        ? ` · ${run.bridge_qualification_state}`
-        : "";
-      const runEpoch = (run.covered_by_sealed_epoch && !runOutsideSeats)
-        ? tx("sealed", "versiegelt")
-        : runOutsideSeats
-          ? tx(
-              `not sealed (outside 4-seat qualification${runSeats !== null ? ` · ${StudioUI.num(runSeats, 0)} seats` : ""}${runBridgeState})`,
-              `nicht versiegelt (außerhalb 4-Sitz-Qualifikation${runSeats !== null ? ` · ${StudioUI.num(runSeats, 0)} Sitze` : ""}${runBridgeState})`,
-            )
-          : (run.bridge_qualification_state || tx("unknown", "unbekannt"));
-      return h("tr", {},
-        h("td", {}, h("b", {}, run.pod)),
-        h("td", {}, h("code", {}, run.engine_pin)),
-        h("td", {}, h("code", { title: run.bridge_jar_sha256 || "" }, run.bridge_jar_sha256 ? String(run.bridge_jar_sha256).slice(0, 12) : "–")),
-        h("td", {}, runEpoch),
-        h("td", {}, run.pilot_policy),
-        h("td", { class: "num" }, `${StudioUI.num(run.games_completed, 0)}/${StudioUI.num(run.games_planned, 0)}`),
-        h("td", { class: "num" }, StudioUI.numFlex(run.wins_fractional, 1)),
-        h("td", { class: "num" }, run.win_rate === null ? tx("unknown", "unbekannt") : `${StudioUI.num(100 * run.win_rate, 1)} %${runHasHiddenDraws(run) ? " *" : ""}${runWinBaseText(run)}`),
-        h("td", { class: "num" }, run.mean_rounds == null ? tx("unknown", "unbekannt") : StudioUI.numFlex(run.mean_rounds, 1)));
-    }))));
-  body.append(...kids(h("h3", {}, tx("Simulation runs (saved)", "Simulationsläufe (gespeichert)")), runTable,
-    state.simulations.some(runHasHiddenDraws) ? h("p", { class: "note", id: "run-draws-note" }, RUN_DRAWS_NOTE_RUN) : null,
-    h("p", { class: "note" }, tx("Results of real XMage rules core games, bound to deck, engine pin, bridge JAR, pilot policy and seeds. Runs with BRIDGE_AHEAD_OF_QUALIFICATION or UNKNOWN are not covered by the sealed epoch. No evidence of win rates at a real table. Exact time a card stayed in hand: unknown (not measured).", "Ergebnisse aus echten XMage-Regelkern-Spielen, gebunden an Deck, Engine-Pin, Bridge-JAR, Pilot-Policy und Seeds. Läufe mit BRIDGE_AHEAD_OF_QUALIFICATION oder UNKNOWN sind nicht von der versiegelten Epoche abgedeckt. Kein Beleg für reale Tisch-Siegraten. Exakte Handverweildauer: unbekannt (nicht gemessen)."))));
-  for (const run of state.simulations) {
-    const inDeckCards = (run.cards || []).filter((c) => !c.card_id || qty(c.card_id) > 0 || state.commanderIds.includes(c.card_id));
-    if (!inDeckCards.length) continue;
-    const cTable = h("div", { class: "table-wrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, h("th", {}, tx("Card", "Karte")), h("th", { class: "num" }, tx("Games offered", "Spiele angeboten")), h("th", { class: "num" }, tx("Games cast", "Spiele gewirkt")), h("th", { class: "num" }, tx("stayed unplayed", "ungespielt geblieben")), h("th", { class: "num" }, tx("1st cast round (censored, n/N)", "1. Wirk-Runde (zensiert, n/N)")))),
-      h("tbody", {}, inDeckCards.slice(0, 25).map((c) => h("tr", {},
-        h("td", { class: "name", onclick: () => { const card = c.card_id ? state.byId.get(c.card_id) : null; if (card) openCard(card); } }, c.card_name),
-        h("td", { class: "num" }, `${StudioUI.num(c.games_offered, 0)}/${StudioUI.num(c.games_completed, 0)}`),
-        h("td", { class: "num" }, `${StudioUI.num(c.games_cast_after_offer, 0)}/${StudioUI.num(c.games_offered, 0)}`),
-        h("td", { class: "num" }, StudioUI.num(c.games_rotted, 0)),
-        h("td", { class: "num" }, formatCensoredFirstCastRound(c)))))));
-    body.append(h("h3", {}, tx(`Card offers in pod “${run.pod}” (${StudioUI.num(run.games_completed, 0)} games)`, `Karten-Angebote im Pod „${run.pod}“ (${StudioUI.num(run.games_completed, 0)} Spiele)`)), cTable);
-  }
-}
 function formatCensoredFirstCastRound(c, english = typeof StudioLocale !== "undefined" && StudioLocale.language !== "de") {
   const unknown = english ? "unknown" : "unbekannt";
   if (!c) return unknown;
@@ -3409,10 +2636,8 @@ function unknownOpponentsCaveat(runs) {
 }
 function renderDeck() {
   recheckTamAbilityScope();
-  // SIMULATE shares the BUILD HTML entry point, but is outside the workspace
-  // localization scope. Mark its pane before rendering any shared UI copy.
   if (document.documentElement?.dataset) {
-    document.documentElement.dataset.studioPane = state.tab === "sim" ? "simulate" : "build";
+    document.documentElement.dataset.studioPane = "build";
   }
   state.renderToken = (state.renderToken || 0) + 1;
   const tabs = [
@@ -3432,14 +2657,11 @@ function renderDeck() {
     ["modules", "Module"],
     ["primer", "Primer"],
     ["cut", buildCopy("Cuts", "Kürzen")],
-    ["sim", "Simulation"],
   ];
   // Two groups keep tabs readable: looking at the deck (Analyse) and working on it (Arbeiten).
-  const workTabs = new Set(["compare", "similar", "diff", "modules", "primer", "cut", "sim"]);
+  const workTabs = new Set(["compare", "similar", "diff", "modules", "primer", "cut"]);
   const tabButton = ([key, label]) => h("button", { type: "button", class: "chip" + (state.tab === key ? " on" : ""), "aria-pressed": state.tab === key, dataset: { tab: key }, onclick: () => { state.tab = key; renderDeck(); } }, label);
   const tabGroup = (name, items) => h("div", { class: "tab-group", role: "group", "aria-label": name }, h("span", { class: "tab-group-label" }, name), ...items.map(tabButton));
-  // The calm form: one select per group (the group holding the open view shows it, the other waits as a secondary select).
-  // The buttons above stay for the Analysieren rail, the [ ] keys and the command mode.
   const tabSelect = (name, items) => {
     const here = items.some(([key]) => key === state.tab);
     return h("select", { class: "tab-select" + (here ? " on" : " tab-secondary"), "aria-label": name, title: `${name}${buildCopy(": choose view", ": Ansicht wählen")}`, onchange: (event) => {
@@ -3459,8 +2681,7 @@ function renderDeck() {
     tabGroup(buildCopy("Build", "Arbeiten"), workTabItems));
   if (typeof StudioWorkbench !== "undefined") StudioWorkbench.decorateTabs($("deck-tabs"));
   const body = $("deck-body");
-  if (state.tab === "sim" && (typeof StudioLocale === "undefined" || StudioLocale.language === "de")) body.setAttribute("lang", "de");
-  else body.removeAttribute("lang");
+  body.removeAttribute("lang");
   const restoreStack = state.tab === "list" && typeof StudioDeckHud !== "undefined"
     ? StudioDeckHud.captureStackFocus?.(body, state) : null;
   body.replaceChildren();
@@ -3484,13 +2705,13 @@ function renderDeck() {
       unownedShown: () => Boolean(state.includeUnowned),
       showUnowned: () => setUnownedPool(true),
       openTamNote,
-      canTest: () => Boolean(state.dirty && state.baseRevision),
-      saveAndTest,
+      canTest: () => false,
+      saveAndTest: () => {},
       token: () => state.renderToken,
       isCurrent: (tok) => tok === state.renderToken && state.tab === "recommend",
     };
   };
-  ({
+  const renderers = {
     list: renderList,
     state: renderOverview,
     numbers: renderNumbers,
@@ -3507,8 +2728,8 @@ function renderDeck() {
     modules: renderModules,
     primer: renderPrimer,
     cut: renderCut,
-    sim: renderSimulations,
-  })[state.tab](body);
+  };
+  (renderers[state.tab] || renderList)(body);
   restoreStack?.();
 }
 function renderTokens(body) {
@@ -5511,11 +4732,7 @@ async function loadBranchNow(token, deckId, branchName, seqAtStart) {
   bindTamAbilityDeck(draft.draft && draft.draft.base_revision_id !== branch.revision_id ? [] : cards);
   if (typeof StudioChulaneDiagnostics !== "undefined") bindChulaneDiagnosticsList(cards);
   loadFailed = false; failedTarget = null;
-  const playNotesRaw = await api("/api/decks/" + encodeURIComponent(state.deckId) + "/play-notes?revision_id=" + encodeURIComponent(state.baseRevision || "")).catch(() => []);
-  if (token !== loadSeq) return false;
-  state.playNotes = Array.isArray(playNotesRaw)
-    ? playNotesRaw
-    : (playNotesRaw && Array.isArray(playNotesRaw.notes) ? playNotesRaw.notes : []);
+  state.playNotes = [];
   rememberVariant();
   renderDeckSelects();
   renderSaveState();
@@ -5751,14 +4968,6 @@ function saveRevision(branch = state.branch, saved = null) {
     },
   });
 }
-// The edited list against the revision it started from, in paired games; saving comes first,
-// because games run on saved revisions only.
-function saveAndTest() {
-  const { deckId, branch, baseRevision } = state;
-  saveRevision(branch, () => {
-    if (state.deckId === deckId && state.branch === branch && !state.dirty) openPairedWithPreset(baseRevision, state.baseRevision);
-  });
-}
 function openNewBranchModal() {
   openInputModal({
     title: buildCopy("Create a new variant", "Neue Variante anlegen"),
@@ -5816,49 +5025,9 @@ async function showHistory() {
         h("td", {}, StudioUI.displayDeckNote?.(row.note) || row.note),
         h("td", {}, h("div", { class: "actions" },
           h("button", { type: "button", class: "small", onclick: event => openRevision(row, event.currentTarget) }, buildCopy("Load", "Laden")),
-          h("button", { type: "button", class: "small", onclick: () => { state.diffBaseRev = row.revision_id; state.tab = "diff"; closeModal(); renderDeck(); } }, buildCopy("Compare", "Vergleichen")),
-          h("button", {
-            type: "button",
-            class: "small",
-            disabled: !historyBaseRev || row.revision_id === historyBaseRev,
-            title: !historyBaseRev || row.revision_id === historyBaseRev ? buildCopy("Base and variant must be different revisions", "Basis und Variante müssen zwei verschiedene Stände sein") : buildCopy("Prefill the paired comparison dialog with this revision as the variant", "Diesen Stand im gepaarten Vergleichsdialog als Variante vorfüllen"),
-            onclick: () => { closeModal(); openPairedWithPreset(historyBaseRev, row.revision_id); },
-          }, buildCopy("Test as variant", "Als Variante testen"))))))))),
-    h("div", { id: "deck-series-slot" }),
-    h("div", { id: "experiment-slot" }),
+          h("button", { type: "button", class: "small", onclick: () => { state.diffBaseRev = row.revision_id; state.tab = "diff"; closeModal(); renderDeck(); } }, buildCopy("Compare", "Vergleichen"))))))))),
     h("div", { class: "actions" }, h("button", { type: "button", onclick: closeModal }, buildCopy("Close", "Schließen"))));
   $("modal").hidden = false;
-  if (typeof renderDeckSeries === "function") {
-    box.className = "plain wide";
-    renderDeckSeries($("deck-series-slot"), rows, { h, api, deckId: state.deckId, open: openSeriesFromHistory });
-  }
-  if (typeof renderExperiments === "function") {
-    renderExperiments($("experiment-slot"), rows, {
-      h, api, deckId: state.deckId, onDecided: afterExperimentDecision,
-      localMainDraft: () => state.branch === "main" && (state.dirty || state.baseStale),
-      // Bold-UX S2: the one-click follow-up of a finished experiment — the paired start
-      // form prefilled with the series' two arms, like "Als Variante testen" above.
-      openPaired: (baseRef, variantRef) => { closeModal(); openPairedWithPreset(baseRef, variantRef); },
-    });
-  }
-}
-// B2b (#1658): after an explicit decision the view reads everything again. An adoption, or
-// taking one back, moves main on the server; a clean editor on main loads it, a draft is kept
-// and named as outdated.
-async function afterExperimentDecision(decision) {
-  const done = { adopted: "Variante übernommen: main zeigt jetzt diesen Stand.", "adoption-undone": "Übernahme zurückgenommen: main zeigt wieder den vorherigen Stand." }[decision];
-  if (!done) { await showHistory(); return; }
-  await loadDecks(); // while the dialog is open: a failure is shown there
-  closeModal();
-  if (state.branch !== "main") { toast(done); return; }
-  if (state.dirty) { state.baseStale = true; renderSaveState(); return; }
-  await loadBranch();
-  toast(done);
-}
-async function openSeriesFromHistory(seriesId) {
-  try { state.activePaired = await api(`/api/simulations/paired/${encodeURIComponent(seriesId)}`); }
-  catch (error) { fail(error); return; }
-  state.tab = "sim"; closeModal(); renderDeck();
 }
 function _draftExportText() {
   const lines = ["Commander"];
@@ -6210,10 +5379,6 @@ function setupControls() {
       toast($("f-sim-label").title);
     }
   });
-  $("play-state").addEventListener("click", () => {
-    if (state.dirty || !state.baseRevision) { toast(buildCopy("The draft is not yet a saved revision. Choose “Save revision” first. Games always use the saved revision.", "Der Entwurf ist noch nicht als Stand gespeichert. Speichere ihn zuerst mit „Als Stand speichern“; gespielt wird immer der gespeicherte Stand.")); return; }
-    location.href = playAddress(state.baseRevision);
-  });
   $("save").addEventListener("click", () => saveRevision());
   $("history").addEventListener("click", () => showHistory().catch(fail));
   $("export").addEventListener("click", showExport);
@@ -6247,11 +5412,8 @@ function applyReplaceUrlParams() {
   renderDeck();
   if (card) openCard(card, "replace");
 }
-// index.html?tab=sim opens the simulation tab: the page "Simulate" links to the paired comparison there.
 function applyTabUrlParam() {
-  if (typeof location === "undefined" || new URLSearchParams(location.search).get("tab") !== "sim") return;
-  state.tab = "sim";
-  renderDeck();
+  // BUILD-only Studio: ignore legacy ?tab=sim parameter cleanly.
 }
 // index.html?unowned=1&open=scryfall:<oracle_id> opens a card from the tier list directly in BUILD.
 function applyOpenCardUrlParam() {
@@ -6357,16 +5519,14 @@ async function start() {
       state.universe = "";
       return api("/api/pool?" + StudioCommander.query + unownedFlag);
     });
-    const otherRequests = Promise.all([api("/api/cohorts?" + StudioCommander.query), api("/api/simulations?" + StudioCommander.query), api("/api/games").catch(() => []), api("/api/simulations/paired").catch(() => []), api("/api/universe/gc-bands?" + StudioCommander.query).catch(() => null)]);
+    const otherRequests = Promise.all([api("/api/cohorts?" + StudioCommander.query), api("/api/universe/gc-bands?" + StudioCommander.query).catch(() => null)]);
     otherRequests.catch(() => {}); // awaited after the pool: the pool's own error is shown first
     const pool = await poolRequest;
-    const [shapes, sims, recordedGames, pairedList, gcBandData] = await otherRequests;
+    const [shapes, gcBandData] = await otherRequests;
     state.gcBandData = gcBandData;
     applyPool(pool);
-    state.shapes = shapes; state.simulations = sims || []; state.recordedGames = recordedGames || [];
-    state.pairedHistory = pairedList || [];
-    const runningPaired = state.pairedHistory.find((j) => j.status === "running" || j.status === "pending");
-    if (runningPaired) { state.activePaired = runningPaired; pollPaired(runningPaired.series_id); }
+    state.shapes = shapes; state.simulations = []; state.recordedGames = [];
+    state.pairedHistory = [];
     setupControls();
     if (typeof StudioDeckHud !== "undefined") StudioDeckHud.setup(hudDeps());
     if (typeof StudioWorkbench !== "undefined") StudioWorkbench.setup({ h, toast, currentTab: () => state.tab, setTab: (key) => { state.tab = key; renderDeck(); } });

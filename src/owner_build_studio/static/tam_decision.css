@@ -160,3 +160,42 @@ body.build-studio .tam-mana-scenario {padding: var(--sp-2);}
   max-width: 32rem;
 }
 .tam-guide-reference dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  body.build-studio .tam-decision .tam-dc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.build-studio .tam-decision .tam-dc-card {
+    display: grid;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+  }
+  body.build-studio .tam-decision .tam-dc-card > :is(header, section, footer) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  body.build-studio .tam-decision .tam-dc-card > .tam-dc-face-head {
+    position: static;
+  }
+  body.build-studio .tam-dc-scroll {
+    max-block-size: none;
+  }
+}
+
+@media (max-width: 420px) {
+  body.build-studio .tam-decision > summary,
+  body.build-studio .tam-decision .tam-dc-heading,
+  body.build-studio .tam-decision .tam-dc-body {
+    padding-inline: var(--sp-2);
+  }
+  .tam-guide-reference dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .2rem;
+  }
+}
+
+@media (min-width: 2000px) {
+  body.build-studio #modal-box.tam-finder-box:has(.tam-decision[open]) {
+    inline-size: min(92vw, 118rem);
+  }
+}

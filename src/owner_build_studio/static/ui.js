@@ -753,9 +753,8 @@ const StudioUI = (() => {
   // ---------- area bar ----------
   function mountBar() {
     const page = location.pathname.split("/").pop() || "index.html";
-    const here = page === "partie.html" ? "spielen.html" : page; // the game itself belongs to the area "Play"
     for (const link of document.querySelectorAll("#areas a")) {
-      if (link.getAttribute("href") === here) link.setAttribute("aria-current", "page");
+      if (link.getAttribute("href") === page) link.setAttribute("aria-current", "page");
     }
     const bar = document.getElementById("brand");
     if (bar && typeof StudioCommander !== "undefined" && !document.getElementById("commander-badge")) {
@@ -784,15 +783,14 @@ const StudioUI = (() => {
     }
     mountStatusChip(bar);
   }
-  // The one status chip of the shell (shell.js builds the markup): bridge/qualification state and the
-  // data-gap notice share it; the popover keeps the full, truthful texts reachable. The chip text is
-  // never empty, and BRIDGE_AHEAD_OF_QUALIFICATION shows as "nicht qualifiziert" with the raw code in the title.
+  // The one status chip of the shell (shell.js builds the markup): BUILD studio status and the
+  // data-gap notice share it; the popover keeps the full, truthful texts reachable.
   function mountStatusChip(bar) {
     const chip = document.getElementById("shell-status");
     const pop = document.getElementById("shell-pop");
     if (!bar || !chip || !pop) return;
     const tones = { idle: 0, good: 1, warn: 2, bad: 3 };
-    const parts = { bridge: "idle", data: "idle" };
+    const parts = { studio: "idle", data: "idle" };
     const paintTone = () => chip.setAttribute("data-tone", Object.values(parts).sort((x, y) => tones[y] - tones[x])[0]);
     const setOpen = (open) => { pop.hidden = !open; chip.setAttribute("aria-expanded", String(open)); };
     chip.addEventListener("click", () => setOpen(pop.hidden));
@@ -824,45 +822,32 @@ const StudioUI = (() => {
       sync();
     }
 
-    const showBridgeStatus = async () => {
-      if (document.documentElement.dataset?.guest === "1") return; // a guest has no Studio status
+    const showStudioStatus = async () => {
       const text = document.getElementById("shell-status-text");
-      const detail = document.getElementById("shell-pop-bridge-text");
-      // An unreadable status stays visibly unknown, never "loading" forever and never "sealed".
+      const detail = document.getElementById("shell-pop-status-text");
       const unknown = () => {
-        if (text) text.textContent = texts().bridge.unknown;
-        if (detail) detail.textContent = texts().bridge.unknown;
+        const msg = workspaceText("Data status unknown", "Datenstand unbekannt");
+        if (text) text.textContent = msg;
+        if (detail) detail.textContent = msg;
       };
       try {
         const status = await request("/api/status");
-        const qual = status && status.bridge_qualification;
-        if (!qual || !qual.status) { unknown(); return; }
-        const B = texts().bridge;
-        const state = String(qual.status);
-        let tone = "warn";
-        let label = state;
-        let short = state;
-        if (state === "ALIGNED_WITH_SEALED_EPOCH") {
-          tone = "good";
-          label = B.sealed(qual.sealed_epoch);
-          short = B.sealedShort;
-        } else if (state === "BRIDGE_AHEAD_OF_QUALIFICATION") {
-          label = B.ahead;
-          short = B.aheadShort;
-        } else {
-          tone = "bad";
-          label = `Bridge: ${state}`;
-          short = label;
-        }
-        const explain = state === "BRIDGE_AHEAD_OF_QUALIFICATION" ? B.aheadExplain : null;
-        const tip = [state === "BRIDGE_AHEAD_OF_QUALIFICATION" ? B.rawCode(state) : null, qual.reason, qual.sealed_epoch ? B.sealedEpoch(qual.sealed_epoch) : null].filter(Boolean).join(" · ");
-        text.replaceChildren(el("span", { id: "bridge-qualification-pill", title: [explain, tip].filter(Boolean).join(" — ") || label }, el("span", { class: "pill-long" }, label), el("span", { class: "pill-short" }, short)));
-        detail.replaceChildren(...kids(label, explain ? el("span", { class: "shell-pop-reason" }, ` ${explain}`) : null, tip ? el("span", { class: "shell-pop-reason" }, ` ${tip}`) : null));
-        parts.bridge = tone;
+        const counts = status && status.counts;
+        if (!counts) { unknown(); return; }
+        const cards = Number(counts.scryfall_card || counts.card || 0);
+        const owned = Number(counts.owned_cards || counts.card || 0);
+        const label = workspaceText("BUILD Studio ready", "BUILD-Studio bereit");
+        const summary = workspaceText(
+          `${num(owned, 0)} collection cards · ${num(cards, 0)} catalog entries`,
+          `${num(owned, 0)} Sammlungskarten · ${num(cards, 0)} Katalogeinträge`
+        );
+        if (text) text.replaceChildren(el("span", { title: summary }, el("span", { class: "pill-long" }, label), el("span", { class: "pill-short" }, "BUILD")));
+        if (detail) detail.textContent = summary;
+        parts.studio = cards > 0 ? "good" : "warn";
         paintTone();
-      } catch (error) { unknown(); /* status endpoint is optional in isolated views */ }
+      } catch (error) { unknown(); }
     };
-    void showBridgeStatus();
+    void showStudioStatus();
   }
   document.addEventListener("DOMContentLoaded", mountBar);
 
