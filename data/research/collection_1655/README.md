@@ -14,6 +14,9 @@ folder is the in-repo form of that decision. (Third-party names are
 unaffected by the decision: player names in tournament data stay
 replaced with neutral "Liste N" labels, see issues #1108 and #1263.)
 
+**Superseded on 2026-12-31 as to visibility:** the Owner decided that this repository stays
+public. The locations here are box labels only, no addresses.
+
 ## Files
 
 All 12 sheets of the workbook, verbatim (header + data rows):

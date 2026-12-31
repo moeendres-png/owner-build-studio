@@ -6,7 +6,7 @@ Owner-only standalone Commander BUILD Studio for **Chulane, Teller of Tales** (E
 
 This repository is part of a strict three-way split:
 
-- **`owner-build-studio` (this repo, private, Owner-only):** Commander deck building, Owner collection management, model ratings (`data/ratings/`), card understanding (`data/card_understanding/`), deck guides, playstyles, purchase lists with Richtwert guide prices, and the static Cloudflare Workers web bundle. Zero PLAY, SIMULATE, XMage, or Java code.
+- **`owner-build-studio` (this repo, public; the web version stays behind the Owner's sign-in):** Commander deck building, Owner collection management, model ratings (`data/ratings/`), card understanding (`data/card_understanding/`), deck guides, playstyles, purchase lists with Richtwert guide prices, and the static Cloudflare Workers web bundle. Zero PLAY, SIMULATE, XMage, or Java code.
 - **`commander-playtest-lab` (CPL, public):** PLAY, SIMULATE, XMage engine bridge, pilots, and sealed qualification. Decks from `owner-build-studio` enter CPL PLAY strictly as exported text lists (`1 Card Name` per line). Engine card coverage here is read-only via `data/cards/xmage_card_facts.json`.
 - **`deckbuild-studio` (DBS, private, Friends):** Friends' BUILD-only studio with its own fixed collection. Collections are never mixed between `owner-build-studio` and `deckbuild-studio`.
 
