@@ -1,0 +1,11 @@
+# Documents
+
+- [WEB.md](WEB.md): the web version, its build and the Owner's Cloudflare steps.
+- [STUDIO_DECKBUILDER.md](STUDIO_DECKBUILDER.md): what the builder does and how each figure is counted.
+- [SEARCH_SYNTAX.md](SEARCH_SYNTAX.md), [STUDIO_STATE_EXPORT_FORMAT.md](STUDIO_STATE_EXPORT_FORMAT.md),
+  [STUDIO_TAM_PREISE.md](STUDIO_TAM_PREISE.md), [DECKBUILDER_DATA_1205.md](DECKBUILDER_DATA_1205.md): search, state export, guide prices, data collection.
+- [knowledge/bewertungen.md](knowledge/bewertungen.md): state and lessons of the card ratings.
+- `analysis-reports/`, `research/`: dated reports behind the ratings and the data. They are records, not rules, and are not rewritten.
+
+Most of these files moved here from `commander-playtest-lab` on 2026-12-31. Issue and pull request numbers without a
+repository name, and paths such as `src/commander_lab/studio` in dated reports, refer to that repository.

@@ -1,0 +1,21 @@
+{
+ "Counterspell": "Counter target spell.",
+ "Crawlspace": "No more than two creatures can attack you each combat.",
+ "Elspeth, Sun's Champion": "+1: Create three 1/1 white Soldier creature tokens.\n−3: Destroy all creatures with power 4 or greater.\n−7: You get an emblem with \"Creatures you control get +2/+2 and have flying.\"",
+ "Exile": "Exile target nonwhite attacking creature. You gain life equal to its toughness.",
+ "Fierce Guardianship": "If you control a commander, you may cast this spell without paying its mana cost.\nCounter target noncreature spell.",
+ "Forest": "({T}: Add {G}.)",
+ "Ghostly Prison": "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you.",
+ "Heroic Intervention": "Permanents you control gain hexproof and indestructible until end of turn.",
+ "Lurker": "This creature can't be the target of spells unless it attacked or blocked this turn.",
+ "Onakke Oathkeeper": "Creatures can't attack planeswalkers you control unless their controller pays {1} for each creature they control that's attacking a planeswalker you control.\n{4}{W}{W}, Exile this card from your graveyard: Return target planeswalker card from your graveyard to the battlefield.",
+ "Primevals' Glorious Rebirth": "(You may cast a legendary sorcery only if you control a legendary creature or planeswalker.)\nReturn all legendary permanent cards from your graveyard to the battlefield.",
+ "Rebirth": "Remove this card from your deck before playing if you're not playing for ante.\nEach player may ante the top card of their library. If a player does, that player's life total becomes 20.",
+ "Ripples of Potential": "Proliferate, then choose any number of permanents you control that had a counter put on them this way. Those permanents phase out. (To proliferate, choose any number of permanents and/or players, then give each another counter of each kind already there. Treat phased-out permanents and anything attached to them as though they don't exist until their controller's next turn.)",
+ "Sanctum Lurker": "When this creature enters, empower Jace 1.\nPlaneswalkers you control aren't put into their owners' graveyards for having 0 loyalty.\nPlaneswalkers you control have \"[+2]: This planeswalker deals 1 damage to each opponent and you gain 1 life.\"",
+ "Semester's End": "Exile any number of target creatures and/or planeswalkers you control. At the beginning of the next end step, return each of them to the battlefield under its owner's control. Each of them enters with an additional +1/+1 counter on it if it's a creature and an additional loyalty counter on it if it's a planeswalker.",
+ "Silent Arbiter": "No more than one creature can attack each combat.\nNo more than one creature can block each combat.",
+ "Teferi's Protection": "Until your next turn, your life total can't change and you gain protection from everything. All permanents you control phase out. (While they're phased out, they're treated as though they don't exist. They phase in before you untap during your untap step.)\nExile Teferi's Protection.",
+ "The Eternal Wanderer": "No more than one creature can attack The Eternal Wanderer each combat.\n+1: Exile up to one target artifact or creature. Return that card to the battlefield under its owner's control at the beginning of that player's next end step.\n0: Create a 2/2 white Samurai creature token with double strike.\n−4: For each player, choose a creature that player controls. Each player sacrifices all creatures they control not chosen this way.",
+ "Tomik, Orzhov Lawmage": "Flying\nPlaneswalkers you control have \"No more than one creature can attack this planeswalker each combat.\"\n{T}: Target creature with a +1/+1 counter on it gains flying until end of turn."
+}
