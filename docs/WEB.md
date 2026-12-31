@@ -67,5 +67,5 @@ npx wrangler dev                          # builds, then serves on localhost; pu
 ## 5. Limits and moving decks
 
 - Devices do not sync. Deleting the website data of the browser deletes the decks there; save a backup
-  first (**Backup** in the frame, `.json.gz`).
+  first (**Backup** in the frame, then **Save backup**, `.json.gz`).
 - To play or simulate, export the deck as a text list and paste it in `commander-playtest-lab`.
