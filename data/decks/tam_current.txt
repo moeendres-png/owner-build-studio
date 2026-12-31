@@ -1,0 +1,106 @@
+// Status: STARTER_REFERENCE (unowned cards are NOT claimed as owned inventory)
+// Source: data/research/tam_evidence_20261211/tam_curated_references.json#draftsim-b3
+// Source URL: https://draftsim.com/tam-the-possibility-edh-deck/ (published 2026-10-12, Bracket 3, fingerprint 07a1b84e6ba5847c)
+Commander
+1 Tam, the Possibility
+
+Deck
+1 Ajani Unrelenting
+1 Archangel Elspeth
+1 Chandra, Awakened Inferno
+1 Chandra, Legacy of Fire
+1 Comet, Stellar Pup
+1 Elspeth, Storm Slayer
+1 Elspeth, Sun's Champion
+1 Freyalise, Llanowar's Fury
+1 Garruk Wildspeaker
+1 Garruk, Curse Breaker
+1 Garruk, Cursed Huntsman
+1 Jace, Reality Sculptor
+1 Nissa, Ascended Animist
+1 Oko, Thief of Crowns
+1 Saheeli, Sublime Artificer
+1 Teferi, Hero of Dominaria
+1 Teferi, Master of Time
+1 Teyo, Geometric Tactician
+1 The Eternal Wanderer
+1 The Theorist, Jace Beleren
+1 Vraska, Betrayal's Sting
+1 Archangel of Tithes
+1 Archon of Absolution
+1 Atraxa, Praetors' Voice
+1 Avacyn's Pilgrim
+1 Birds of Paradise
+1 Bloom Tender
+1 Carth the Lion
+1 Craterhoof Behemoth
+1 Delighted Halfling
+1 Elves of Deep Shadow
+1 Evolution Sage
+1 Grateful Apparition
+1 Ignoble Hierarch
+1 Jaya's Phoenix
+1 Moonshaker Cavalry
+1 Noble Hierarch
+1 Onakke Oathkeeper
+1 Pramikon, Sky Rampart
+1 Sanctum Lurker
+1 Thrummingbird
+1 Tomik, Orzhov Lawmage
+1 Tomik, Wielder of Law
+1 Erode
+1 Mutational Advantage
+1 Path to Exile
+1 Ripples of Potential
+1 Swords to Plowshares
+1 Search for Glory
+1 Winds of Abandon
+1 Caretaker's Talent
+1 Oath of Nissa
+1 Oath of Teferi
+1 Way of the Mind Sculptor
+1 Arcane Signet
+1 Crawlspace
+1 Fellwar Stone
+1 Norn's Annex
+1 Arid Mesa
+1 Bleachbone Verge
+1 Bountiful Promenade
+1 Breeding Pool
+1 City of Brass
+1 Command Tower
+1 Exotic Orchard
+1 Flooded Strand
+1 Floodfarm Verge
+1 Forest
+1 Godless Shrine
+1 Hallowed Fountain
+1 Hushwood Verge
+1 Indatha Triome
+1 Island
+1 Jetmir's Garden
+1 Mana Confluence
+1 Misty Rainforest
+1 Overgrown Tomb
+1 Plains
+1 Plaza of Heroes
+1 Raugrin Triome
+1 Rejuvenating Springs
+1 Sacred Foundry
+1 Sea of Clouds
+1 Spara's Headquarters
+1 Spectator Seating
+1 Spire Garden
+1 Steam Vents
+1 Stomping Ground
+1 Sunbillow Verge
+1 Temple Garden
+1 Thornspire Verge
+1 Undergrowth Stadium
+1 Vault of Champions
+1 Verdant Catacombs
+1 Wastewood Verge
+1 Willowrush Verge
+1 Windswept Heath
+1 Wooded Foothills
+1 Zagoth Triome
