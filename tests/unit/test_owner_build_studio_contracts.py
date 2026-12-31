@@ -17,6 +17,7 @@ from owner_build_studio import (
     decks,
     doctor,
     rating_board,
+    sources,
     tam_prices,
 )
 from owner_build_studio.store import StudioStore
@@ -56,6 +57,17 @@ def test_zero_commander_lab_imports_in_package() -> None:
                 if mod == "commander_lab" or mod.startswith("commander_lab."):
                     offenders.append((py_file.name, node.lineno, mod))
     assert not offenders, f"Forbidden commander_lab imports found: {offenders}"
+
+
+def test_source_register_names_only_files_of_this_repository() -> None:
+    """A repository path shown as a reference must exist here, not in the former home of BUILD."""
+    missing = [
+        (source.source_id, url)
+        for source in sources.list_sources()
+        for url in source.reference_urls
+        if url.startswith("src/") and not (REPO_ROOT / url).is_file()
+    ]
+    assert not missing, f"Source register names missing files: {missing}"
 
 
 def test_zero_play_simulate_bridge_routes_on_app(tmp_path: Path) -> None:

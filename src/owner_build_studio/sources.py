@@ -517,7 +517,7 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         direct_url="local:data/cards/xmage_card_facts.json",
         reference_urls=(
             "https://github.com/magefree/mage",
-            "src/commander_lab/deck_readiness.py",
+            "src/owner_build_studio/table_readiness.py",
         ),
         publisher="XMage Project / Commander Lab",
         retrieved_at_utc="2026-11-12T13:04:32Z",
@@ -565,7 +565,7 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
         reference_urls=(
             "https://scryfall.com/docs/api/bulk-data",
             "https://scryfall.com/docs/tagger-tags",
-            "src/commander_lab/studio/roles.py",
+            "src/owner_build_studio/roles.py",
         ),
         publisher="Scryfall, LLC / Scryfall Tagger Community",
         retrieved_at_utc=None,
