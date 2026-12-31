@@ -93,6 +93,8 @@ td.text{max-width:360px;font-size:var(--fs-s);color:var(--muted);white-space:pre
 .zahl-ci{color:var(--muted);font-variant-numeric:tabular-nums}
 .zahl-nn,.zahl-herkunft,.zahl-stand,.zahl-hinweise{display:block;color:var(--muted);font-size:var(--fs-s);font-variant-numeric:tabular-nums}
 .zahl-ungueltig{color:var(--bad)}
+.badge.status-COMPLETE{border-color:var(--good);color:var(--good)}
+.badge.status-PARTIAL{border-color:var(--warn);color:var(--warn)}
 .badge.status-MISSING{border-color:var(--bad);color:var(--bad)}
 .usage-mark{display:inline-block;text-align:center;border-radius:var(--radius-1);font-size:var(--fs-s);line-height:18px;padding:0 var(--sp-1);color:var(--muted);background:var(--panel2);border:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 .usage-mark.corner{position:absolute;top:6px;right:8px;box-shadow:0 0 3px var(--ink-void)}

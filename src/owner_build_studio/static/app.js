@@ -3639,7 +3639,6 @@ function renderUnownedSelection() {
   info.title = tips.join(" · ");
   info.hidden = !text;
 }
-// Every card of the pool, collection and Zukauf cards, is playable at the table.
 // ---------- pool loading (with the chosen universe profile) ----------
 function renderUniverseInfo() {
   const box = $("universe-info");

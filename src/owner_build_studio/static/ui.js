@@ -713,20 +713,18 @@ const StudioUI = (() => {
     if (!Number.isFinite(n)) return unknownValue();
     return _formatNumber(n, { maximumSignificantDigits: sigDigits });
   }
-  // Simulator readiness codes (deck_readiness.CardReadinessStatus) in plain German.
+  // Table readiness codes (table_readiness) in plain words.
   // The raw code is data, not UI text; unknown codes stay "unbekannt", never a guess.
   const SIM_STATUS_LABELS = {
     OK: "bereit",
-    NO_CARD_FACTS: "keine Simulator-Kartendaten",
+    NO_CARD_FACTS: "keine Kartendaten der Engine",
     KNOWN_MISSING_IN_XMAGE: "Engine kennt die Karte nicht",
-    NO_PILOT_KNOWLEDGE: "Piloten kennen die Karte nicht",
     UNKNOWN: "unbekannt",
   };
   const SIM_STATUS_LABELS_EN = {
     OK: "ready",
-    NO_CARD_FACTS: "no simulator card data",
+    NO_CARD_FACTS: "no engine card data",
     KNOWN_MISSING_IN_XMAGE: "the engine does not know this card",
-    NO_PILOT_KNOWLEDGE: "the pilots do not know this card",
     UNKNOWN: "unknown",
   };
   function simStatusLabel(status) {

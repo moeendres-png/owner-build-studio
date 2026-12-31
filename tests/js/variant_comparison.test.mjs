@@ -10,3 +10,8 @@ test("no page calls the series helpers this Studio does not have", () => {
     assert.doesNotMatch(readFileSync(new URL(file, folder), "utf8"), /deckSeries\w+\(|openPairedWithPreset\(/, file);
   }
 });
+
+test("every data-state badge has its own colour rule", () => {
+  const css = readFileSync(new URL("../../src/owner_build_studio/static/app.css", import.meta.url), "utf8");
+  for (const status of ["COMPLETE", "PARTIAL", "MISSING"]) assert.ok(css.includes(`.badge.status-${status}{`), status);
+});
