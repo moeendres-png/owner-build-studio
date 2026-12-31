@@ -44,7 +44,6 @@ const StudioWorkbench = (() => {
     modules: ["⬡", (workbenchGerman ? "Module und Synergie-Gruppen" : "Modules and synergy groups")],
     primer: ["❡", (workbenchGerman ? "Primer und Notizen" : "Primer and notes")],
     cut: ["✂", (workbenchGerman ? "Kürzen auf 100 Karten" : "Cut to 100 cards")],
-    sim: ["▶", (workbenchGerman ? "Simulationsserien" : "Simulation series")],
   };
 
   // ---------- pure helpers (tested with node) ----------
@@ -280,7 +279,7 @@ const StudioWorkbench = (() => {
   }
 
   // One route per existing BUILD view. Names and handlers still come from the
-  // live deck tabs, so the navigator cannot bypass a save or start a simulation.
+  // live deck tabs, so the navigator cannot bypass a save.
   const journeys = [
     [workbenchGerman ? "Deck entwerfen" : "Shape the deck", ["list", "plan", "packages", "recommend", "cut"]],
     [workbenchGerman ? "Prüfen" : "Check the list", ["state", "numbers", "check", "facts"]],

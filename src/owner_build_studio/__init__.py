@@ -1,9 +1,8 @@
-"""Commander Studio: the shared data contract for BUILD, PLAY and SIMULATE.
+"""Owner Build Studio: local store (collection, deck revisions, source observations), its
+importers and the BUILD pages.
 
-See ``docs/OWNER_DECISION_STUDIO_BUILD_PLAY_SIMULATE_20261110.md``. This package holds the
-local store (collection, deck revisions, source observations) and its importers. It contains
-no Magic rules: deck checks here are data checks, and the pinned Rules Core stays the only
-authority on legality in a game.
+It contains no Magic rules: deck checks here are data checks; the Rules Core of
+``commander-playtest-lab`` stays the only authority on legality in a game.
 """
 
 from .backup import backup_before_migration

@@ -337,8 +337,9 @@ def _roles(db: sqlite3.Connection) -> dict[str, object]:
     )
     per_role = _counter(
         db,
-        "SELECT r.role, COUNT(DISTINCT r.oracle_id) FROM card_role r "
-        f"JOIN card_fact f ON f.oracle_id = r.oracle_id WHERE f.{_OWNED} GROUP BY r.role",
+        # A subquery, not a join: SQLite walks the join from every role row (9 s instead of 0.01 s).
+        "SELECT role, COUNT(DISTINCT oracle_id) FROM card_role WHERE oracle_id IN "
+        f"(SELECT oracle_id FROM card_fact WHERE {_OWNED}) GROUP BY role",
     )
     decks = _scalar(db, "SELECT COUNT(*) FROM corpus_deck")
     fp_parts = role_fingerprint(db)

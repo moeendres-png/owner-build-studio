@@ -1692,3 +1692,10 @@ body.build-studio #wb-tools-dialog .wb-tool-icon {
   body.build-studio #top #deck-select { width: 140px; }
   body.build-studio #top #branch-select { width: 88px; }
 }
+
+/* The count and the usage mark sit on the art, below the printed name and mana cost. */
+body.build-studio .tile .qty-badge,
+body.build-studio .tile .usage-mark.corner {
+  top: 0;
+  margin-top: 17%;
+}

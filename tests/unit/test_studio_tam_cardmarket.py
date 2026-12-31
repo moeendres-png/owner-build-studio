@@ -1145,7 +1145,7 @@ const closeModal = () => {}, toast = () => {}, buildCopy = en => en;
 const entries = () => deckCards, useCards = cards => {deckCards = cards;};
 const syncDraft = async () => {}, bindTamAbilityDeck = () => {}, activeTamAbilityDeck = () => true;
 const renderAll = () => {}, image = () => {}, mana = () => {};
-const renderCode = read('function renderList(body) {', '  const replaceHintBox = renderReplaceCardHint();') + '\n}';
+const renderCode = read('function renderList(body) {', '  if (activeTamAbilityDeck()) {\n    const evidenceScope') + '\n}';
 const code = [
   read('async function openTamPurchase(', 'function findCardByNameOrId('),
   read('async function adoptForeignDraft() {', 'document.addEventListener("visibilitychange"'),

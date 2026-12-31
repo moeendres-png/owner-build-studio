@@ -23,7 +23,7 @@
   let updateActions = () => {};
 
   function useSidebar() {
-    return wide.matches && state.tab !== "sim";
+    return wide.matches;
   }
 
   function placePanel() {
@@ -194,7 +194,7 @@
   }
 
   function captureCardTrigger(event) {
-    if (state.tab === "sim" || event.defaultPrevented || event.type === "click" && event.button !== 0) return;
+    if (event.defaultPrevented || event.type === "click" && event.button !== 0) return;
     const target = event.target.closest?.(triggers);
     if (!target || target.matches(".stack-card") && event.target.closest("button")) return;
     if (repeatedActivation(event)) {

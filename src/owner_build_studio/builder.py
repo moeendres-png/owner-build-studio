@@ -1736,84 +1736,12 @@ def card_simulations(
     ]
 
 
-def list_simulations(store: StudioStore, commander_names: Sequence[str]) -> list[dict[str, object]]:
-    """The stored ``SIMULATED_RESULT`` runs of the commander with their summary metrics and
-    per-card cast counts."""
-    db = store.connection
-    runs: list[dict[str, object]] = []
-    bound, bound_args = bound_to("simulation_run", "r.run_id", commander_names)
-    for run in db.execute(
-        "SELECT r.run_id, r.deck_id, r.pod, r.opponent_ids, r.opponent_set_hash, r.table_size, "
-        "r.pilot_fingerprint, r.engine_pin, r.bridge_jar_sha256, r.bridge_qualification_state, "
-        "r.pilot_policy, r.seeds, r.games_planned, r.games_completed, r.games_failed, "
-        "r.games_drawn, r.games_decided, "
-        f"r.wins_fractional, r.win_rate, r.mean_rounds, r.hand_dwell_status "
-        f"FROM simulation_run r WHERE 1{bound} "
-        "ORDER BY r.pod, r.run_id",
-        bound_args,
-    ):
-        cards = [
-            {
-                **dict(row),
-                "first_cast_round_quartiles": (
-                    {
-                        "q1": row["first_cast_round_q1"],
-                        "median": row["first_cast_round_median"],
-                        "q3": row["first_cast_round_q3"],
-                    }
-                    if row["first_cast_round_games_reached"] is not None
-                    or row["first_cast_round_q1"] is not None
-                    or row["first_cast_round_median"] is not None
-                    or row["first_cast_round_q3"] is not None
-                    else None
-                ),
-            }
-            for row in db.execute(
-                "SELECT card_id, card_name, games_completed, games_offered, "
-                "games_cast_after_offer, games_rotted, offered_castable, cast_count, "
-                "mean_first_cast_round, first_cast_round_games_reached, "
-                "first_cast_round_games_not_reached, first_cast_round_q1, "
-                "first_cast_round_median, first_cast_round_q3, first_cast_round_basis "
-                "FROM simulation_card WHERE run_id = ? "
-                "ORDER BY games_offered DESC, card_name ASC",
-                (run["run_id"],),
-            )
-        ]
-        qual_state = run["bridge_qualification_state"] or "UNKNOWN"
-        opponents = _run_opponents(run["opponent_ids"], run["opponent_set_hash"])
-        runs.append(
-            {
-                **dict(run),
-                "bridge_qualification_state": qual_state,
-                "covered_by_sealed_epoch": False,
-                "seeds": json.loads(str(run["seeds"])),
-                # the table the run played (#1688); None = "Gegnersatz unbekannt"
-                "opponent_ids": opponents,
-                "opponent_set_hash": run["opponent_set_hash"] if opponents is not None else None,
-                "data_class": "SIMULATED_RESULT",
-                "cards": cards,
-            }
-        )
-    return runs
-
-
 def unknown_opponents_caveat(runs: int) -> str:
     """The visible reservation of a group of runs without a stored opponent set (#1688): it
     is no cohort; several such runs may have played different opponents."""
     if runs == 1:
         return "Gegnersatz unbekannt: ein Lauf, Gegner nicht gespeichert"
     return "Gegnersatz unbekannt: mehrere Läufe, möglicherweise verschiedene Gegner"
-
-
-def _run_opponents(raw: object, set_hash: object) -> list[str] | None:
-    """The stored opponents of a run in seat order; None when not stored or unreadable."""
-    if not set_hash or raw is None:
-        return None
-    try:
-        decoded = json.loads(str(raw))
-    except ValueError:
-        return None
-    return [str(item) for item in decoded] if isinstance(decoded, list) else None
 
 
 def card_detail(

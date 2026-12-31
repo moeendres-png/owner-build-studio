@@ -41,13 +41,12 @@ const state = {
   universe: "", universeInfo: null, countedUniverse: null, gcBand: "", gcBandData: null,
   decks: [], deckId: null, branch: "main", baseRevision: null, tamAbilityDeck: null,
   list: new Map(), dirty: false, draftUpdatedAt: "", draftConflict: false, baseStale: false, needsDraftPut: false, issues: [], shape: null, deckRoles: {}, combos: null, roles: [], shapes: [],
-  simulations: [], diffBaseRev: null, deckFacts: null, castability: null, activeBatch: null, batchPollTimer: null, batchTableSize: 4,
-  activePaired: null, pairedPollTimer: null, pairedHistory: [], pairedPreset: null, readinessAudit: null,
+  diffBaseRev: null, deckFacts: null, castability: null,
   view: "grid", tab: "list", shown: 120, sortKey: "rating_h", sortDir: -1, cohort: "all",
   subset: null, subsetNames: [], subsetWanted: null, strength: null, showTier: true, modalCardId: null, changeSeq: 0, savedSeq: 0, layers: null,
   includeUnowned: false, relevantPool: false, ratingPlayers: 6, confirmedRatingPlayers: null, ratingPartLabels: {}, unownedSelection: null, superfriendsFilter: "", autoDeck: null,
   cardTrend: null, cardTrendDays: 180, cardTrendBracket: "", cardTrendSource: "edhrec", cardTrendReq: null,
-  playNotes: [], replaceCardHint: null, primerDrafts: new Map(),
+  primerDrafts: new Map(),
   colors: new Set(), columns: new Set(["img", "name", "mana_cost", "type_line", "available", "freq", "edhrec"]),
 };
 
@@ -375,7 +374,7 @@ const COLUMNS = [
   ["type_line", buildCopy("Type", "Typ"), "type_line"], ["text", "Text", null], ["pt", buildCopy("P/T", "S/W"), null], ["available", buildCopy("Available", "frei"), "available"], ["owned", buildCopy("Owned", "Besitz"), "owned"],
   ["reserved", buildCopy("Reserved", "reserviert"), "reserved"], ["freq", buildCopy("Source decks", "Quelldecks"), "freq"], ["trend", buildCopy("Trend (recent vs. older)", "Trend (jung vs. alt)"), "trend"], ["edhrec", "EDHREC", "edhrec"], ["edhrec_rank", buildCopy("EDHREC rank", "EDHREC-Rang"), "edhrec_rank"], ["synergy", buildCopy("Synergy", "Synergie"), "synergy"], ["rating_h", buildCopy("Card rating", "Kartenbewertung"), "rating_h"], ["strength", buildCopy("Usage index", "Nutzungsindex"), "strength"],
   ["playgroup", "Playgroup", "playgroup"],
-  ["roles", buildCopy("Roles", "Rollen"), null], ["labels", buildCopy("Archetype labels", "Archetyp-Marken"), null], ["produced_mana", buildCopy("Produces mana", "erzeugt Mana"), null], ["sim_status", "Simulator", "sim_status"], ["note", buildCopy("Note", "Notiz"), null],
+  ["roles", buildCopy("Roles", "Rollen"), null], ["labels", buildCopy("Archetype labels", "Archetyp-Marken"), null], ["produced_mana", buildCopy("Produces mana", "erzeugt Mana"), null], ["sim_status", buildCopy("At the table", "Am Tisch"), "sim_status"], ["note", buildCopy("Note", "Notiz"), null],
 ];
 // Keep the legacy request, column and preference keys. This summary describes
 // usage, never the independent card judgement. No grade or tier colour.
@@ -491,7 +490,7 @@ function activeFilters() {
     ["f-notin", buildCopy("Not in deck", "nicht im Deck")],
     ["f-fav", buildCopy("Favorites", "Favoriten")],
     ["f-excl", buildCopy("Excluded", "Ausgeschlossene")],
-    ["f-sim", buildCopy("Simulation-ready", "Simulator-bereit")],
+    ["f-sim", buildCopy("Playable at the table", "Am Tisch spielbar")],
     ["f-unowned", buildCopy("Purchase pool", "Zukauf-Pool")],
   ]) {
     if ($(id) && $(id).checked) active.push(label);
@@ -592,7 +591,7 @@ function activeFilterSpecs() {
     specs.push({ label: `${buildCopy("Mana value ", "Manawert ")}${text("mv-min") || "–"}${buildCopy(" to ", " bis ")}${text("mv-max") || "–"}`, clear: () => { $("mv-min").value = ""; $("mv-max").value = ""; state.shown = 120; renderPool(); } });
   }
   if ($("f-free") && !$("f-free").checked) specs.push({ label: buildCopy("Include reserved copies", "auch belegte"), clear: fire("f-free", true) });
-  for (const [id, label] of [["f-notin", buildCopy("Not in deck", "nicht im Deck")], ["f-fav", buildCopy("Favorites", "Favoriten")], ["f-excl", buildCopy("Excluded", "Ausgeschlossene")], ["f-sim", buildCopy("Simulation-ready", "Simulator-bereit")]]) {
+  for (const [id, label] of [["f-notin", buildCopy("Not in deck", "nicht im Deck")], ["f-fav", buildCopy("Favorites", "Favoriten")], ["f-excl", buildCopy("Excluded", "Ausgeschlossene")], ["f-sim", buildCopy("Playable at the table", "Am Tisch spielbar")]]) {
     if ($(id) && $(id).checked) specs.push({ label, clear: fire(id, false) });
   }
   if ($("f-unowned") && $("f-unowned").checked) specs.push({ label: buildCopy("Purchase pool", "Zukauf-Pool"), clear: fire("f-unowned", false, "change") });
@@ -1286,43 +1285,6 @@ function findCardByNameOrId(nameOrId) {
   }
   return null;
 }
-function renderReplaceCardHint() {
-  const hint = state.replaceCardHint;
-  if (!hint) return null;
-  return h("div", { class: "card-box replace-hint-box", id: "replace-card-hint" },
-    h("h4", {},
-      h("span", {}, `${buildCopy("Replace card (postgame report): ", "Karte ersetzen (Nachspiel-Blatt): ")}${hint.cardName}`),
-      h("button", { type: "button", class: "small", onclick: () => { state.replaceCardHint = null; renderDeck(); } }, buildCopy("Close", "Schließen"))),
-    hint.revision ? h("p", { class: "note" }, `${buildCopy("Revision played: ", "Stand aus der Partie: ")}${hint.revision}`) : null,
-    hint.card
-      ? h("div", { class: "actions" },
-          h("button", { type: "button", class: "primary small", onclick: () => openCard(hint.card, "replace") }, buildCopy("Open card and swap helper", "Karte & Tausch-Helfer öffnen")))
-      : h("p", { class: "muted" }, buildCopy("This card was not found in the current deck or pool.", "Diese Karte wurde im aktuellen Deck oder Pool nicht gefunden.")));
-}
-function renderPlayNotesBox() {
-  if (!state.playNotes || !state.playNotes.length) return null;
-  return h("div", { class: "card-box play-notes-box", id: "play-notes-box" },
-    h("h4", {},
-      h("span", {}, buildCopy("Notes from played games (PLAYED_GAME)", "Notizen aus gespielten Partien (PLAYED_GAME)")),
-      h("span", { class: "pill good" }, `${StudioUI.num(state.playNotes.length, 0)}${buildCopy(" note", " Notiz")}${state.playNotes.length === 1 ? "" : buildCopy("s", "en")}`)),
-    h("p", { class: "note" }, buildCopy("Your observations from played games (PLAYED_GAME), kept separate from tier lists, ratings, and simulation figures.", "Eigene Beobachtungen aus gespielten Partien (PLAYED_GAME) — strikt getrennt von Tierliste, Bewertung und Simulationszahlen.")),
-    h("ul", { class: "play-notes-list" }, state.playNotes.map((note) => {
-      const cardName = note.card_name || buildCopy("General", "Allgemein");
-      const cardObj = note.card_name ? findCardByNameOrId(note.card_name) : null;
-      const hintText = note.action_hint ? `${buildCopy("Note: ", "Hinweis: ")}${note.action_hint}` : buildCopy("Note: –", "Hinweis: –");
-      const ts = note.created_at ? String(note.created_at).slice(0, 16).replace("T", " ") : "–";
-      return h("li", { class: "play-note-item" },
-        h("div", { class: "play-note-head" },
-          cardObj
-            ? h("button", { type: "button", class: "small", onclick: () => openCard(cardObj, "replace") }, cardName)
-            : h("b", {}, cardName),
-          " ",
-          h("span", { class: "pill" }, hintText),
-          " ",
-          h("span", { class: "muted" }, ts)),
-        h("div", { class: "play-note-text" }, note.note_text || ""));
-    })));
-}
 function recheckTamAbilityScope() {
   if (typeof StudioTamAbilities !== "undefined") StudioTamAbilities.recheckScope();
 }
@@ -1374,8 +1336,6 @@ function renderList(body) {
           : null));
     }
   }
-  const replaceHintBox = renderReplaceCardHint();
-  if (replaceHintBox) body.append(replaceHintBox);
   if (activeTamAbilityDeck()) {
     const evidenceScope = () => branchLoading === 0 && state.tab === "list" && activeTamAbilityDeck()
       && !committing && state.tamDraftApply?.load !== loadSeq ? {
@@ -1405,8 +1365,6 @@ function renderList(body) {
       focusAfterRevocation: () => $("branch-select")?.focus(),
     }));
   }
-  const playNotesBox = renderPlayNotesBox();
-  if (playNotesBox) body.append(playNotesBox);
   const listModes = [["list", buildCopy("List", "Liste")], ["stack", buildCopy("Stacks", "Stapel")], ["curve", buildCopy("Curve", "Kurve")]];
   const storedMode = StudioUI.recall("studio.builder.list-view", "stack");
   const activeMode = listModes.some(([k]) => k === storedMode) ? storedMode : "stack";
@@ -2159,16 +2117,16 @@ function renderCheck(body) {
   // but readiness must account for every distinct ID in the draft.
   const currentCards = [...new Set([...state.commanderIds, ...state.list.keys()])].map((id) =>
     state.byId.get(id) || { name: buildCopy("Unresolved card", "Nicht zugeordnete Karte") });
-  // Unknown/missing status is not simulator-ready: only an explicit OK
+  // Unknown/missing status is not playable: only an explicit OK
   // counts, unknown is never silently ready (and never zero).
   const notReady = currentCards.filter((card) => card.sim_status !== "OK");
-  body.append(h("h3", {}, buildCopy("Simulation readiness", "Simulator-Bereitschaft")));
+  body.append(h("h3", {}, buildCopy("Playable at the table", "Am Tisch spielbar")));
   if (currentCards.length && !notReady.length) {
-    body.append(h("p", {}, `${buildCopy("All ", "Alle ")}${StudioUI.num(currentCards.length, 0)}${buildCopy(" unique cards in the current deck have XMage card facts and pilot knowledge (OK).", " eindeutigen Karten im aktuellen Deck haben XMage-Card-Facts und Pilot-Wissen (OK).")}`));
+    body.append(h("p", {}, `${buildCopy("All ", "Alle ")}${StudioUI.num(currentCards.length, 0)}${buildCopy(" unique cards in the current deck are known to the table's rules engine.", " eindeutigen Karten im aktuellen Deck kennt die Regel-Engine des Tisches.")}`));
   } else if (!currentCards.length) {
-    body.append(h("p", {}, buildCopy("No cards in the current deck yet: simulation readiness is unknown.", "Noch keine Karten im aktuellen Deck: Simulator-Bereitschaft unbekannt.")));
+    body.append(h("p", {}, buildCopy("No cards in the current deck yet: unknown.", "Noch keine Karten im aktuellen Deck: unbekannt.")));
   } else {
-    body.append(h("p", {}, `${StudioUI.num(notReady.length, 0)}${buildCopy(" cards in the current deck are not fully covered by the simulator prefilter:", " Karte(n) im aktuellen Deck sind im Simulator-Vorfilter noch nicht vollständig hinterlegt:")}`),
+    body.append(h("p", {}, `${StudioUI.num(notReady.length, 0)}${buildCopy(" cards in the current deck are not confirmed for the table:", " Karte(n) im aktuellen Deck sind für den Tisch nicht bestätigt:")}`),
       h("div", {}, notReady.map((card) => h("div", { class: "issue warning" },
         h("b", { title: card.sim_status || "UNKNOWN" }, StudioUI.simStatusLabel(card.sim_status || "UNKNOWN")),
         h("div", {}, `${card.name}: ${StudioUI.simStatusLabel(card.sim_status || "UNKNOWN")}.`)))));
@@ -2266,17 +2224,7 @@ async function renderDiff(body) {
       renderDeck();
     },
   }, ...options.map((item) => h("option", { value: item.rev, selected: item.rev === state.diffBaseRev }, `${item.label} (${item.rev.slice(0, 20)})`)));
-  const testVariantDisabled = state.dirty || !state.baseRevision || !state.diffBaseRev || state.diffBaseRev === state.baseRevision;
-  const testVariantBtn = h("button", {
-    type: "button",
-    class: "small needs-engine",
-    disabled: testVariantDisabled,
-    title: state.dirty
-      ? buildCopy("Save the draft as a revision first", "Entwurf erst als Stand speichern")
-      : (state.diffBaseRev === state.baseRevision ? buildCopy("Base and variant must be different revisions", "Basis und Variante müssen zwei verschiedene Stände sein") : buildCopy("Use this comparison to prefill the paired comparison dialog", "Diesen Vergleich im gepaarten Vergleichsdialog vorfüllen")),
-    onclick: () => openPairedWithPreset(state.diffBaseRev, state.baseRevision),
-  }, buildCopy("Test as variant", "Als Variante testen"));
-  body.append(h("div", { class: "actions" }, h("label", {}, buildCopy("Baseline: ", "Vergleichsbasis: "), select), testVariantBtn));
+  body.append(h("div", { class: "actions" }, h("label", {}, buildCopy("Baseline: ", "Vergleichsbasis: "), select)));
   const box = h("div", {}, h("p", { class: "muted" }, buildCopy("Calculating differences …", "Berechnet Differenz...")));
   body.append(box);
   try {
@@ -2321,318 +2269,9 @@ async function renderDiff(body) {
       cohortLabel: cohortName(state.cohort), roleName,
       open: (cardId) => { const c = state.byId.get(cardId); if (c) openCard(c); },
     }));
-    const seriesData = await deckSeriesLoad(api, state.deckId);
-    if (token !== state.renderToken) return;
-    box.append(deckSeriesDiffEvidence(h, seriesData, state.diffBaseRev, state.dirty ? null : state.baseRevision));
   } catch (error) {
     box.replaceChildren(h("p", { class: "muted" }, "Could not read differences: " + StudioUI.englishError(error)));
   }
-}
-// BEGIN batch-interim (#1828): pure text and rate helpers, no DOM; the tests slice this block.
-// The interim of a running or stopped series is descriptive: the figures come from the server
-// (games finished so far, Wilson interval of the shared aggregation); nothing here is a decision.
-// German unless the page's locale says English; every page that loads this file has one.
-function batchCopy(english, german) {
-  return typeof StudioLocale === "undefined" || StudioLocale.language === "de" ? german : english;
-}
-const BATCH_PACE_MIN_SECONDS = 10; // a start time of one second resolution says nothing below this
-function batchKnown(v) {
-  return v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
-}
-// Games per hour and the time left, over the games this run played since its own start. Anything
-// that is missing, not yet measurable or not plausible is null (shown as "unbekannt"), never 0.
-function batchPaceEta(b) {
-  const none = { perHour: null, etaSeconds: null, done: null, seconds: null };
-  if (!b || !b.run_started_at || !b.observed_at) return none;
-  if (!batchKnown(b.games_played) || !batchKnown(b.games_played_at_run_start) || !batchKnown(b.games_planned)) return none;
-  const seconds = (Date.parse(b.observed_at) - Date.parse(b.run_started_at)) / 1000;
-  const done = Number(b.games_played) - Number(b.games_played_at_run_start);
-  if (!Number.isFinite(seconds) || seconds < BATCH_PACE_MIN_SECONDS || !(done >= 1)) return none;
-  const perSecond = done / seconds;
-  // games that failed are not played again in this run: they are no games left.
-  // When run_seeds_planned is present (#1828 resumed ETA), count against this run's scheduled seeds
-  // so previously-failed re-queued seeds are never subtracted from remaining work.
-  const failedRaw = b.interim_summary && batchKnown(b.interim_summary.games_failed) ? b.interim_summary.games_failed : b.games_failed;
-  if (!batchKnown(failedRaw)) return none;
-  const left = batchKnown(b.run_seeds_planned)
-    ? Math.max(0, Number(b.run_seeds_planned) - done - Number(failedRaw))
-    : Math.max(0, Number(b.games_planned) - Number(b.games_played) - Number(failedRaw));
-  return { perHour: perSecond * 3600, etaSeconds: left / perSecond, done, seconds };
-}
-// The heading of the result box: a stopped series is a partial result, also when the page reads its
-// saved record after a restart (that record has no live-only keys, so the status decides).
-function batchSummaryTitle(b) {
-  return b && b.status === "cancelled" ? batchCopy("Partial result of the series (cancelled)", "Teilergebnis der Serie (abgebrochen)") : batchCopy("Result of the series", "Ergebnis der Serie");
-}
-function batchDurationText(seconds) {
-  if (!batchKnown(seconds)) return batchCopy("unknown", "unbekannt");
-  const minutes = Math.round(Number(seconds) / 60);
-  if (minutes < 1) return batchCopy("less than 1 minute", "weniger als 1 Minute");
-  if (minutes < 60) return batchCopy(`about ${StudioUI.num(minutes, 0)} min`, `etwa ${StudioUI.num(minutes, 0)} Min.`);
-  return batchCopy(`about ${StudioUI.num(Math.floor(minutes / 60), 0)} h ${StudioUI.num(minutes % 60, 0)} min`, `etwa ${StudioUI.num(Math.floor(minutes / 60), 0)} Std. ${StudioUI.num(minutes % 60, 0)} Min.`);
-}
-function batchRateText(rate) {
-  return batchKnown(rate) ? `${StudioUI.num(100 * Number(rate), 1)} %` : batchCopy("unknown", "unbekannt");
-}
-// The words of the interim block; null when the server sent no interim (older server, failed run).
-function batchInterimTexts(b) {
-  const part = b && b.interim_summary;
-  if (!part || typeof part !== "object") return null;
-  const stopped = b.status === "cancelled";
-  const planned = batchKnown(part.games_planned) ? Number(part.games_planned) : null;
-  const completed = batchKnown(part.games_completed) ? Number(part.games_completed) : null;
-  // the rate counts the games that have a winner; a draw is its own class, never a loss (#1852)
-  const n = batchKnown(part.games_decided) ? Number(part.games_decided) : completed;
-  const drawn = batchKnown(part.games_drawn) ? Number(part.games_drawn) : 0;
-  const of = planned === null ? batchCopy("an unknown number of", "unbekannt vielen") : StudioUI.num(planned, 0);
-  const ci = part.confidence_interval_95 || {};
-  const hasRate = n !== null && n > 0 && batchKnown(part.win_rate) && batchKnown(ci.lower_percent) && batchKnown(ci.upper_percent);
-  const title = stopped
-    ? batchCopy(`Partial result: ${completed === null ? "unknown" : StudioUI.num(completed, 0)} of ${of} games`, `Teilergebnis: ${completed === null ? "unbekannt" : StudioUI.num(completed, 0)} von ${of} Partien`)
-    : batchCopy("Interim state (descriptive, no decision)", "Zwischenstand (beschreibend, kein Entscheid)");
-  const headline = hasRate
-    ? batchCopy(`Win rate seat 1: ${StudioUI.num(part.win_rate_percent, 1)}% (${StudioUI.numFlex(part.wins_fractional, 2)} / ${StudioUI.num(n, 0)} ${drawn > 0 ? "decided" : "completed"} games of ${of} planned) · 95% Wilson interval [${StudioUI.num(ci.lower_percent, 1)}%, ${StudioUI.num(ci.upper_percent, 1)}%]`, `Siegrate Sitz 1: ${StudioUI.num(part.win_rate_percent, 1)} % (${StudioUI.numFlex(part.wins_fractional, 2)} / ${StudioUI.num(n, 0)} ${drawn > 0 ? "entschiedene" : "abgeschlossene"} Partien von ${of} geplant) · 95 %-Wilson-Intervall [${StudioUI.num(ci.lower_percent, 1)} %, ${StudioUI.num(ci.upper_percent, 1)} %]`)
-    : (completed !== null && completed > 0 && !(n > 0)
-      ? batchCopy(`Win rate seat 1: unknown (no decided game: ${StudioUI.num(drawn, 0)} draws of ${StudioUI.num(completed, 0)} completed, of ${of} planned), no interval.`, `Siegrate Sitz 1: unbekannt (keine entschiedene Partie: ${StudioUI.num(drawn, 0)} Unentschieden von ${StudioUI.num(completed, 0)} abgeschlossenen, von ${of} geplant), kein Intervall.`)
-      : batchCopy(`Win rate seat 1: unknown (no game completed yet: 0 of ${of} planned), no interval.`, `Siegrate Sitz 1: unbekannt (noch keine Partie abgeschlossen: 0 von ${of} geplant), kein Intervall.`));
-  const caveat = stopped
-    ? batchCopy("This was an unplanned stop: no stop rule was fixed in advance. The interval is wider because of the smaller number of games, describes only these games and is no decision. As a partial state it is not saved as a simulation run and does not count for maturity or the tier list.", "Das war ein ungeplanter Stopp: eine Abbruchregel wurde vorab nicht festgelegt. Das Intervall ist wegen der kleineren Partienzahl breiter, beschreibt nur diese Partien und ist kein Entscheid. Als Teilstand nicht als Simulationslauf gespeichert, zählt nicht für Reife oder Tierliste.")
-    : batchCopy("Strictly, the interval holds only at the number of games N fixed in advance; at k < N it is only descriptive. Stopping the series because of this interim state means that no stop rule was fixed in advance (unplanned stop).", "Das Intervall gilt streng nur bei der vorab festgelegten Partienzahl N; bei k < N ist es nur beschreibend. Wer die Serie wegen dieses Zwischenstands anhält, hat keine Stoppregel vorab festgelegt (ungeplanter Stopp).");
-  let tempo = null;
-  if (!stopped) {
-    const pace = batchPaceEta(b);
-    tempo = pace.perHour === null
-      ? batchCopy("Pace: unknown (too few games played yet or no time recorded) · Time left: unknown", "Tempo: unbekannt (noch zu wenige gespielte Partien oder keine Zeitangabe) · Restzeit: unbekannt")
-      : batchCopy(`Pace: ${StudioUI.num(pace.perHour, 1)} games/hour (${StudioUI.num(pace.done, 0)} games played in ${StudioUI.num(pace.seconds, 0)} s of this run) · Time left: ${batchDurationText(pace.etaSeconds)} (estimate)`, `Tempo: ${StudioUI.num(pace.perHour, 1)} Partien/Stunde (${StudioUI.num(pace.done, 0)} gespielte Partien in ${StudioUI.num(pace.seconds, 0)} s dieses Laufs) · Restzeit: ${batchDurationText(pace.etaSeconds)} (Schätzung)`);
-  }
-  const perProcess = b.execution && batchKnown(b.execution.games_per_jvm) ? Number(b.execution.games_per_jvm) : null;
-  const chunk = perProcess === null
-    ? batchCopy("Updates: unknown (the number of games per engine process was not reported).", "Aktualisierung: unbekannt (die Partien je Engine-Prozess wurden nicht gemeldet).")
-    : perProcess > 1
-      ? batchCopy(`One engine process plays up to ${StudioUI.num(perProcess, 0)} games in a row: the interim state changes only at the end of such a chunk, not after every game.`, `Ein Engine-Prozess spielt bis zu ${StudioUI.num(perProcess, 0)} Partien hintereinander: der Zwischenstand ändert sich erst am Ende eines solchen Abschnitts (Chunk), nicht nach jeder Partie.`)
-      : batchCopy("One engine process per game: the interim state changes as soon as a game is completed.", "Ein Engine-Prozess je Partie: der Zwischenstand ändert sich, sobald eine Partie abgeschlossen ist.");
-  const origin = part.origin || {};
-  const unknown = batchCopy("unknown", "unbekannt");
-  const originText = batchCopy(`Source: simulation result (SIMULATED_RESULT) of this one series “${origin.pod || unknown}” (${origin.batch_id || unknown}) only, deck ${origin.deck_id || unknown}, revision ${origin.revision_id || unknown}; not added to other series or deck revisions.`, `Herkunft: Simulationsergebnis (SIMULATED_RESULT) nur dieser einen Serie „${origin.pod || unknown}“ (${origin.batch_id || unknown}), Deck ${origin.deck_id || unknown}, Stand ${origin.revision_id || unknown}; nicht mit anderen Serien oder Deck-Ständen zusammengezählt.`);
-  const cancelled = Number(part.games_cancelled) || 0;
-  const failed = Number(part.games_failed) || 0;
-  const rest = cancelled || failed
-    ? batchCopy(`Without a result: ${StudioUI.num(cancelled, 0)} cancelled, ${StudioUI.num(failed, 0)} failed (of ${of} planned).`, `Ohne Ergebnis: ${StudioUI.num(cancelled, 0)} abgebrochen, ${StudioUI.num(failed, 0)} fehlgeschlagen (von ${of} geplant).`)
-    : null;
-  // a draw is neither a win nor a loss and not in the rate base; shown as its own class (#1852)
-  const drawsText = drawn > 0 ? batchCopy(`Draws (no winner): ${StudioUI.num(drawn, 0)} / ${StudioUI.num(completed ?? 0, 0)}, not counted as losses and not part of the win rate.`, `Unentschieden (ohne Sieger): ${StudioUI.num(drawn, 0)} / ${StudioUI.num(completed ?? 0, 0)}, nicht als Niederlage gezählt und nicht in der Siegrate.`) : null;
-  const placements = part.placements_modeled || null;
-  const seats = (Array.isArray(part.by_seat) ? part.by_seat : []).map((seat) => ({
-    seat: batchCopy(`Seat ${StudioUI.num(seat.seat, 0)}${seat.label ? ` (${seat.label})` : ""}`, `Sitz ${StudioUI.num(seat.seat, 0)}${seat.label ? ` (${seat.label})` : ""}`),
-    count: batchKnown(seat.games) && Number(seat.games) > 0 && batchKnown(seat.wins) ? `${StudioUI.numFlex(seat.wins, 2)}/${StudioUI.num(seat.games, 0)}` : batchCopy("unknown", "unbekannt"),
-    rate: batchRateText(batchKnown(seat.games) && Number(seat.games) > 0 ? seat.win_rate : null),
-  }));
-  return { title, headline, caveat, tempo, chunk, originText, rest, drawsText, placements, seats };
-}
-// The classes of a batch's games, each apart from the others (G-SIM point 2, #1852): a failed game,
-// an aborted one (stopped by the user) and a draw (finished without a winner) are never one number,
-// and a draw is never a loss. What is not known stays null, never 0.
-function batchGameClass(g) {
-  if (!g || typeof g !== "object") return null;
-  if (g.status !== "finished") return g.failure_class === "Cancelled" ? "cancelled" : "failed";
-  if (g.candidate_won) return "won";
-  return Array.isArray(g.winner_seats) && g.winner_seats.length ? "lost" : "draw";
-}
-function batchGameOutcome(g) {
-  const kind = batchGameClass(g);
-  if (kind === "won") return batchCopy("Win seat 1", "Sieg Sitz 1");
-  if (kind === "lost") return batchCopy(`Loss (winner: seat ${g.winner_seats.map((x) => x + 1).join(", ")})`, `Niederlage (Sieger: Sitz ${g.winner_seats.map((x) => x + 1).join(", ")})`);
-  if (kind === "draw") return batchCopy("Draw", "Unentschieden");
-  if (kind === "cancelled") return batchCopy("Cancelled", "Abgebrochen");
-  return kind === "failed" ? batchCopy("Failed", "Fehlgeschlagen") : batchCopy("unknown", "unbekannt");
-}
-function batchLatestGames(games) {
-  if (!Array.isArray(games)) return [];
-  const latest = new Map();
-  for (const g of games) {
-    const id = g && typeof g === "object" ? g.game_id : null;
-    const key = id !== undefined && id !== null && id !== "" ? String(id) : Symbol();
-    latest.set(key, g);
-  }
-  return [...latest.values()];
-}
-function batchResultClasses(b) {
-  if (b && batchKnown(b.games_failed) && batchKnown(b.games_cancelled) && batchKnown(b.games_drawn)) {
-    return { failed: Number(b.games_failed), cancelled: Number(b.games_cancelled), drawn: Number(b.games_drawn) };
-  }
-  // a saved record from before #1852 counts an aborted game as failed: its rows tell the classes
-  if (!b || !Array.isArray(b.games)) return { failed: null, cancelled: null, drawn: null };
-  const games = batchLatestGames(b.games);
-  const count = (kind) => games.filter((g) => batchGameClass(g) === kind).length;
-  return { failed: count("failed"), cancelled: count("cancelled"), drawn: count("draw") };
-}
-function batchFailureRows(b) {
-  const sums = b && b.summary && Array.isArray(b.summary.failure_summary) ? b.summary.failure_summary.filter((f) => f && f.reason !== "Cancelled") : [];
-  if (sums.length) return sums;
-  const acc = {};
-  for (const g of batchLatestGames(b && b.games)) {
-    if (batchGameClass(g) === "failed") {
-      const key = g.failure_class || batchCopy("Unknown", "Unbekannt");
-      acc[key] = (acc[key] || 0) + 1;
-    }
-  }
-  return Object.entries(acc).map(([reason, count]) => ({ reason, count }));
-}
-// The lines of the result box for the classes apart from the rate: "Unentschieden: n" and, only when
-// games were stopped, "abgebrochen: k".
-function batchClassLines(b) {
-  const c = batchResultClasses(b);
-  const drawn = batchKnown(b && b.summary && b.summary.games_drawn) ? Number(b.summary.games_drawn) : c.drawn;
-  return {
-    drawn: batchCopy(`Draws: ${drawn === null ? "unknown" : StudioUI.num(drawn, 0)}`, `Unentschieden: ${drawn === null ? "unbekannt" : StudioUI.num(drawn, 0)}`),
-    aborted: c.cancelled ? batchCopy(`cancelled: ${StudioUI.num(c.cancelled, 0)}`, `abgebrochen: ${StudioUI.num(c.cancelled, 0)}`) : null,
-  };
-}
-// Schema 22a (#1856): a stored run carries games_drawn / games_decided (NULL = unknown, runs from
-// before the column). Its win rate is wins / games with a winner. A run with the classes known has
-// no hidden draws. For a run without them, where wins / all finished games differs from the stored
-// rate beyond rounding the run had draws (a draw next to only lost games shows no difference and
-// cannot be told apart here).
-function runDrawsKnown(run) {
-  return Boolean(run) && batchKnown(run.games_decided) && batchKnown(run.games_drawn);
-}
-function runHasHiddenDraws(run) {
-  if (runDrawsKnown(run)) return false;
-  if (!run || !batchKnown(run.win_rate) || !batchKnown(run.games_completed) || !batchKnown(run.wins_fractional)) return false;
-  const n = Number(run.games_completed);
-  if (!(n > 0)) return false;
-  return Math.abs(Number(run.win_rate) - Number(run.wins_fractional) / n) > 0.005 / n + 0.0001;
-}
-// The pod matrix figure of a group of runs (#1856): wins over
-// the games with a winner only when every run stored both draw numbers, otherwise over all
-// finished games for every run (never a mix); "baseKind" says which one it is.
-function podWinFigure(runs) {
-  let wins = 0;
-  let completed = 0;
-  let decided = 0;
-  let drawsHidden = false;
-  let knownDraws = 0;
-  const allKnown = runs.length > 0 && runs.every(runDrawsKnown);
-  for (const run of runs) {
-    wins += Number(run.wins_fractional || 0);
-    completed += Number(run.games_completed || 0);
-    if (runDrawsKnown(run)) {
-      decided += Number(run.games_decided);
-      knownDraws += Number(run.games_drawn);
-    }
-    if (runHasHiddenDraws(run)) drawsHidden = true;
-  }
-  const baseKind = allKnown ? "decided" : "completed";
-  // a stored draw inside an all-finished-games base counts like a loss: flag it like a hidden one
-  if (!allKnown && knownDraws > 0) drawsHidden = true;
-  return { wins, base: allKnown ? decided : completed, baseKind, drawsHidden };
-}
-// The row a run belongs to: one per pod, opponent set and table size (#1688). Two tables under one
-// pod name are two rows, and a run without a stored opponent set never joins a known one.
-function podRowKey(run) {
-  return JSON.stringify([String(run.pod || "unbekannt"), run.opponent_set_hash || null, run.table_size ?? null]);
-}
-// Which of pilot, engine pin and bridge JAR differ between the runs of one row. A run that did not
-// store a field differs from one that did: a mixed row is named, never silently one figure.
-function runsProvenanceMix(runs) {
-  return [["pilot_fingerprint", "Pilot"], ["engine_pin", "Engine-Pin"], ["bridge_jar_sha256", "Bridge-JAR"]]
-    .filter(([field]) => new Set(runs.map((run) => run[field] || null)).size > 1)
-    .map(([, label]) => (label === "Engine-Pin" ? batchCopy("engine pin", label) : label === "Bridge-JAR" ? batchCopy("bridge JAR", label) : label));
-}
-// The base next to a rate, only where it differs from the games column: "(5/10 entschiedene,
-// 2 Unentschieden)" for a run or pod with stored draws, "(5/12 abgeschlossene)" for a pod whose
-// base had to fall back to all finished games although a run stored draws.
-function runWinBaseText(run) {
-  if (!runDrawsKnown(run)) return "";
-  const decided = Number(run.games_decided);
-  const drawn = Number(run.games_drawn);
-  if (!(decided !== Number(run.games_completed))) return "";
-  return batchCopy(` (${StudioUI.numFlex(Number(run.wins_fractional || 0), 1)}/${StudioUI.num(decided, 0)} decided, ${StudioUI.num(drawn, 0)} draws)`, ` (${StudioUI.numFlex(Number(run.wins_fractional || 0), 1)}/${StudioUI.num(decided, 0)} entschiedene, ${StudioUI.num(drawn, 0)} Unentschieden)`);
-}
-function podWinBaseText(fig, completed) {
-  if (fig.baseKind === "decided") {
-    if (fig.base === completed) return "";
-    return batchCopy(` (${StudioUI.numFlex(fig.wins, 1)}/${StudioUI.num(fig.base, 0)} decided, ${StudioUI.num(completed - fig.base, 0)} draws)`, ` (${StudioUI.numFlex(fig.wins, 1)}/${StudioUI.num(fig.base, 0)} entschiedene, ${StudioUI.num(completed - fig.base, 0)} Unentschieden)`);
-  }
-  return fig.drawsHidden ? batchCopy(` (${StudioUI.numFlex(fig.wins, 1)}/${StudioUI.num(fig.base, 0)} completed)`, ` (${StudioUI.numFlex(fig.wins, 1)}/${StudioUI.num(fig.base, 0)} abgeschlossene)`) : "";
-}
-const RUN_DRAWS_NOTE_POD = batchCopy("* Mixed pod: at least one run has no saved draw count (before schema 22). So all runs count wins / all completed games here; a draw is in the denominator and acts like a loss (#1856).", "* Gemischter Pod: mindestens ein Lauf hat keine gespeicherte Unentschieden-Zahl (vor Schema 22). Deshalb zählt hier für alle Läufe Siege / alle abgeschlossenen Partien; ein Unentschieden steht im Nenner und wirkt wie eine Niederlage (#1856).");
-const RUN_DRAWS_NOTE_RUN = batchCopy("* Run with draws and without a saved draw count (before schema 22): the win rate counts only games with a winner, the “Games” column all completed games (#1856).", "* Lauf mit Unentschieden und ohne gespeicherte Unentschieden-Zahl (vor Schema 22): die Siegrate zählt nur Partien mit Sieger, die Spalte „Spiele“ alle abgeschlossenen Partien (#1856).");
-// The games the win rate is based on: those with a winner (older records: all finished ones).
-function batchDecided(summary) {
-  if (!summary) return null;
-  if (batchKnown(summary.games_decided)) return Number(summary.games_decided);
-  return batchKnown(summary.games_completed) ? Number(summary.games_completed) : null;
-}
-// #1857: games a resume played again after a failed or stopped row (the record's replayed_failures).
-// The figures count only the latest row of a game; this is what they do not show. A record without
-// the key (older) shows nothing, never 0. A game stopped by the user is not a failure: apart.
-function batchReplayInfo(b) {
-  const list = b && Array.isArray(b.replayed_failures) ? b.replayed_failures : null;
-  if (!list) return null;
-  let failed = 0;
-  let timeouts = 0;
-  let stopped = 0;
-  const reasons = [];
-  for (const entry of list) {
-    if (!entry || typeof entry !== "object") continue;
-    if (entry.class === "cancelled") stopped += 1;
-    else {
-      failed += 1;
-      if (entry.class === "timeout") timeouts += 1;
-    }
-    const attempts = batchKnown(entry.attempts) ? StudioUI.num(entry.attempts, 0) : batchCopy("unknown", "unbekannt");
-    reasons.push(batchCopy(`${entry.game_id || "unknown"}: last error: ${entry.last_error_class || "Unknown"}, attempts: ${attempts}`, `${entry.game_id || "unbekannt"}: letzter Fehler: ${entry.last_error_class || "Unbekannt"}, Versuche: ${attempts}`));
-  }
-  if (!failed && !stopped) return null;
-  const parts = [];
-  // while the series still runs the games are not played again yet: no claim that it is done
-  const running = Boolean(b) && (b.status === "running" || b.status === "pending");
-  const games = (n) => `${StudioUI.num(n, 0)} ${n === 1 ? batchCopy("game", "Partie") : batchCopy("games", "Partien")}`;
-  if (failed) parts.push(batchCopy(`${games(failed)} ${running ? (failed === 1 ? "is" : "are") + " being replayed" : "replayed"} after a failure (timeouts among them: ${StudioUI.num(timeouts, 0)})`, `${games(failed)} nach Fehlschlag ${running ? (failed === 1 ? "wird" : "werden") + " wiederholt" : "wiederholt"} (davon Timeout: ${StudioUI.num(timeouts, 0)})`));
-  if (stopped) parts.push(batchCopy(`${games(stopped)} ${running ? (stopped === 1 ? "is" : "are") + " being continued" : "continued"} after a cancellation`, `${games(stopped)} nach Abbruch ${running ? (stopped === 1 ? "wird" : "werden") + " fortgesetzt" : "fortgesetzt"}`));
-  return { failed, timeouts, stopped, text: parts.join(" · "), cls: failed ? "warn" : "", title: reasons.join(", ") };
-}
-// The status word of a finished series: an unknown failure count stays text, and a series whose
-// final rows have no failure but that replayed failed games says so (never a bare "0 Fehlschläge").
-function batchCompletedStatus(b, classes) {
-  const replay = batchReplayInfo(b);
-  if (classes.failed === null) return batchCopy("Completed (failures: unknown)", "Abgeschlossen (Fehlschläge: unbekannt)");
-  if (classes.failed > 0) return batchCopy(`Completed (${StudioUI.num(classes.failed, 0)} failed)`, `Abgeschlossen (${StudioUI.num(classes.failed, 0)} fehlgeschlagen)`);
-  if (!(replay && replay.failed > 0)) return batchCopy("Completed", "Abgeschlossen");
-  return batchCopy(`Completed (0 failures in the final results; ${StudioUI.num(replay.failed, 0)} ${replay.failed === 1 ? "game" : "games"} only after replaying a failure)`, `Abgeschlossen (0 Fehlschläge in den Endergebnissen; ${StudioUI.num(replay.failed, 0)} ${replay.failed === 1 ? "Partie" : "Partien"} erst nach Fehlschlag wiederholt)`);
-}
-// END batch-interim
-function formatCensoredFirstCastRound(c, english = typeof StudioLocale !== "undefined" && StudioLocale.language !== "de") {
-  const unknown = english ? "unknown" : "unbekannt";
-  if (!c) return unknown;
-  const reached = c.first_cast_round_games_reached;
-  const total = c.games_completed;
-  if (reached !== null && reached !== undefined && total !== null && total !== undefined && total > 0) {
-    const notReached = c.first_cast_round_games_not_reached !== null && c.first_cast_round_games_not_reached !== undefined
-      ? c.first_cast_round_games_not_reached
-      : Math.max(0, total - reached);
-    const q = c.first_cast_round_quartiles || {
-      q1: c.first_cast_round_q1,
-      median: c.first_cast_round_median,
-      q3: c.first_cast_round_q3,
-    };
-    const fmtQ = (val) => (val !== null && val !== undefined
-      ? `${english ? "Round" : "Runde"} ${StudioUI.num(val, 0)}` : english ? "not reached" : "nicht erreicht");
-    return `Med: ${fmtQ(q.median)} (Q1: ${fmtQ(q.q1)}, Q3: ${fmtQ(q.q3)}; ${StudioUI.num(reached, 0)}/${StudioUI.num(total, 0)} ${english ? "reached" : "erreicht"}, ${StudioUI.num(notReached, 0)} ${english ? "not reached" : "nicht erreicht"})`;
-  }
-  if (c.mean_first_cast_round !== null && c.mean_first_cast_round !== undefined) {
-    return english
-      ? `Legacy data (reached only, n/N unknown): avg. round ${StudioUI.num(c.mean_first_cast_round, 1)}`
-      : `Altbestand (nur erreichte, n/N unbekannt): Ø Runde ${StudioUI.num(c.mean_first_cast_round, 1)}`;
-  }
-  return unknown;
-}
-// the reservation of a row of runs without a stored opponent set (#1688; builder.unknown_opponents_caveat)
-function unknownOpponentsCaveat(runs) {
-  const german = typeof StudioLocale === "undefined" || StudioLocale.language === "de";
-  if (runs === 1) return german ? "Gegnersatz unbekannt: ein Lauf, Gegner nicht gespeichert" : "Opponent set unknown: one run, opponents not saved";
-  return german ? "Gegnersatz unbekannt: mehrere Läufe, möglicherweise verschiedene Gegner" : "Opponent set unknown: several runs, possibly different opponents";
 }
 function renderDeck() {
   recheckTamAbilityScope();
@@ -2705,8 +2344,6 @@ function renderDeck() {
       unownedShown: () => Boolean(state.includeUnowned),
       showUnowned: () => setUnownedPool(true),
       openTamNote,
-      canTest: () => false,
-      saveAndTest: () => {},
       token: () => state.renderToken,
       isCurrent: (tok) => tok === state.renderToken && state.tab === "recommend",
     };
@@ -3412,7 +3049,6 @@ async function renderSwapBox(into, card, initialMode = null) {
             h("td", { class: "num", title: buildServerText(cand.lift_unknown_reason) }, liftText,
               !liftThin && cand.lift_unknown_reason && (cand.lift === null || cand.lift === undefined)
                 ? h("div", { class: "note note-compact" }, buildServerText(cand.lift_unknown_reason)) : null),
-            h("td", {}, deckSeriesCardEvidence(h)),
             h("td", {}, actionBtn));
         }));
       };
@@ -3435,7 +3071,6 @@ async function renderSwapBox(into, card, initialMode = null) {
           ...(!compare.length || showOwnGroup ? [h("th", { class: "num" }, `Decks ${cohortName(res.source_label)} n/N`)] : []),
           h("th", { class: "num" }, `Share (${cohortName(res.source_label)})`),
           h("th", { class: "num" }, `Lift (${cohortName(res.source_label)}, n ≥ ${fmtInt(res.lift_min_n)})`),
-          h("th", {}, "Simulation (simulated, evidence maturity)"),
           h("th", {}, ""))),
         rows));
       into.replaceChildren(h("h3", {}, "Swap helper (same role)"), modeSwitch, ...[headerNote, orderNote, pages, tbl].filter(Boolean));
@@ -3725,18 +3360,6 @@ async function openCard(card) {
             h("td", { class: "num" }, `${buildNum(100 * sec.share_of_section, 1)} %`)))))),
         h("p", { class: "note" }, "Neutral categories supplied by deck authors (maybeboard = under consideration, cuts = set aside by the author). They are not a negative rating and never mix with mainboard frequencies."));
     }
-    if (detail.simulations && detail.simulations.length) {
-      parts.push(h("h3", {}, buildCopy("Simulation results", "Simulationsergebnisse")),
-        h("div", { class: "table-wrap" }, h("table", {},
-          h("thead", {}, h("tr", {}, h("th", {}, "Pod (Pin)"), h("th", { class: "num" }, buildCopy("Games offered", "Partien mit der Karte")), h("th", { class: "num" }, buildCopy("Games cast", "Partien mit Cast")), h("th", { class: "num" }, buildCopy("uncast", "nicht gecastet")), h("th", { class: "num" }, buildCopy("First cast round (censored, n/N)", "Erste Cast-Runde (zensiert, n/N)")), h("th", {}, buildCopy("Time in hand", "Zeit auf der Hand")))),
-          h("tbody", {}, detail.simulations.map((s) => h("tr", {},
-            h("td", {}, `${s.pod} (${s.engine_pin})`),
-            h("td", { class: "num" }, `${buildNum(s.games_offered, 0)}/${buildNum(s.games_completed, 0)}`),
-            h("td", { class: "num" }, `${buildNum(s.games_cast_after_offer, 0)}/${buildNum(s.games_offered, 0)}`),
-            h("td", { class: "num" }, buildNum(s.games_rotted, 0)),
-            h("td", { class: "num" }, StudioUI.withWorkspacePresentation(() => formatCensoredFirstCastRound(s, buildCopy(true, false)))),
-            h("td", { class: "muted" }, s.hand_dwell_status === "UNKNOWN" ? buildCopy("unknown (not measured)", "unbekannt (nicht gemessen)") : s.hand_dwell_status)))))));
-    }
     parts.push(h("h3", {}, buildCopy("Usage by source", "Nutzung nach Quelle")),
       usageObservations(detail.observations));
     if (detail.playgroup) {
@@ -3956,17 +3579,17 @@ function renderSimReadiness() {
   box.disabled = verdict === "unknown";
   if (box.disabled) {
     box.checked = false;
-    text.textContent = buildCopy("Simulation-ready (unknown)", "Simulator-bereit (unbekannt)");
-    label.title = buildCopy("Pool data is missing, empty or incomplete: simulation readiness is unknown.", "Pool-Daten fehlen, sind leer oder unvollständig: Simulator-Bereitschaft unbekannt.");
+    text.textContent = buildCopy("Playable at the table (unknown)", "Am Tisch spielbar (unbekannt)");
+    label.title = buildCopy("Pool data is missing, empty or incomplete: unknown.", "Pool-Daten fehlen, sind leer oder unvollständig: unbekannt.");
     return;
   }
   // Collection and Zukauf cards are counted separately (never one mixed figure, #1648).
   text.textContent = extra
-    ? `${buildCopy("Simulation-ready (collection ", "Simulator-bereit (Sammlung ")}${StudioUI.num(info.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(info.total, 0)}${buildCopy(" · outside collection ", " · außerhalb ")}${StudioUI.num(extra.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(extra.total, 0)})`
-    : `${buildCopy("Simulation-ready (", "Simulator-bereit (")}${StudioUI.num(info.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(info.total, 0)})`;
+    ? `${buildCopy("Playable at the table (collection ", "Am Tisch spielbar (Sammlung ")}${StudioUI.num(info.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(info.total, 0)}${buildCopy(" · outside collection ", " · außerhalb ")}${StudioUI.num(extra.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(extra.total, 0)})`
+    : `${buildCopy("Playable at the table (", "Am Tisch spielbar (")}${StudioUI.num(info.ready, 0)}${buildCopy(" of ", " von ")}${StudioUI.num(info.total, 0)})`;
   label.title = verdict === "ready"
-    ? buildCopy("All cards in the pool are simulation-ready. This filter changes nothing.", "Alle Karten des Pools sind für den Simulator bereit: der Filter ändert nichts.")
-    : buildCopy("Some cards do not have complete simulator card data (status from deck_readiness).", "Einige Karten haben keine vollständigen Simulator-Kartendaten (Status laut deck_readiness).");
+    ? buildCopy("All cards in the pool are playable at the table. This filter changes nothing.", "Alle Karten des Pools sind am Tisch spielbar: der Filter ändert nichts.")
+    : buildCopy("The table's rules engine does not know some cards in the pool.", "Einige Karten des Pools kennt die Regel-Engine des Tisches nicht.");
 }
 function formatUnownedSelection(sel) {
   if (!sel || typeof sel !== "object") return "";
@@ -4016,7 +3639,6 @@ function renderUnownedSelection() {
   info.title = tips.join(" · ");
   info.hidden = !text;
 }
-// Every card of the pool, collection and Zukauf cards, is ready for the simulator.
 // ---------- pool loading (with the chosen universe profile) ----------
 function renderUniverseInfo() {
   const box = $("universe-info");
@@ -4705,7 +4327,6 @@ async function loadBranchNow(token, deckId, branchName, seqAtStart) {
     throw error;
   }
   // one step: deck, variant, base and list of the new variant together
-  if (state.deckId !== deckId) state.pairedPreset = null;
   state.deckId = deckId;
   state.branch = branch.branch;
   state.engineCheck = null; // a check holds for the list it was run on, never for the one loaded now
@@ -4732,7 +4353,6 @@ async function loadBranchNow(token, deckId, branchName, seqAtStart) {
   bindTamAbilityDeck(draft.draft && draft.draft.base_revision_id !== branch.revision_id ? [] : cards);
   if (typeof StudioChulaneDiagnostics !== "undefined") bindChulaneDiagnosticsList(cards);
   loadFailed = false; failedTarget = null;
-  state.playNotes = [];
   rememberVariant();
   renderDeckSelects();
   renderSaveState();
@@ -5015,7 +4635,6 @@ async function showHistory() {
     }
   };
   const mainRow = rows.find((item) => item.branch === "main");
-  const historyBaseRev = (mainRow && mainRow.revision_id) || state.baseRevision;
   const box = $("modal-box"); box.className = "plain"; box.replaceChildren(h("h2", {}, buildCopy("History", "Verlauf")),
     h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, buildCopy("Saved", "Gespeichert")), h("th", {}, buildCopy("Variant", "Variante")), h("th", { class: "num" }, buildCopy("Cards", "Karten")), h("th", {}, buildCopy("Note", "Notiz")), h("th", {}, ""))),
       h("tbody", {}, rows.map((row) => h("tr", {},
@@ -5391,30 +5010,6 @@ function setupControls() {
   $("modal").addEventListener("click", (event) => { if (event.target === $("modal")) closeModal(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
 }
-function applyReplaceUrlParams() {
-  if (typeof location === "undefined") return;
-  const urlParams = new URLSearchParams(location.search);
-  const replaceName = (urlParams.get("replace") || "").trim();
-  const revParam = (urlParams.get("revision") || "").trim();
-  if (!replaceName) return;
-  const card = findCardByNameOrId(replaceName);
-  state.replaceCardHint = {
-    cardName: card ? card.name : replaceName,
-    revision: revParam || state.baseRevision || "",
-    card: card || null,
-  };
-  if (typeof history !== "undefined" && typeof history.replaceState === "function") {
-    urlParams.delete("replace");
-    urlParams.delete("revision");
-    const rest = urlParams.toString();
-    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
-  }
-  renderDeck();
-  if (card) openCard(card, "replace");
-}
-function applyTabUrlParam() {
-  // BUILD-only Studio: ignore legacy ?tab=sim parameter cleanly.
-}
 // index.html?unowned=1&open=scryfall:<oracle_id> opens a card from the tier list directly in BUILD.
 function applyOpenCardUrlParam() {
   if (typeof location === "undefined") return;
@@ -5478,7 +5073,7 @@ async function start() {
     title: buildCopy("Loading the card pool and deck data …", "Kartenpool und Deckdaten werden geladen …"),
     stages: [
       { afterSec: 0, text: buildCopy("Loading commander choices and collection …", "Commander-Auswahl und Sammlung werden geladen …") },
-      { afterSec: 3, text: buildCopy("Preparing comparison data, deck lists, and simulations …", "Vergleichsdaten, Decklisten und Simulationen werden vorbereitet …") },
+      { afterSec: 3, text: buildCopy("Preparing comparison data and deck lists …", "Vergleichsdaten und Decklisten werden vorbereitet …") },
     ],
     lines: 4,
   });
@@ -5508,8 +5103,7 @@ async function start() {
     const unownedFlag = state.includeUnowned ? "&include_unowned=true" : "";
     const poolQuery = StudioCommander.query + strengthQuery() + (state.universe ? `&profile=${encodeURIComponent(state.universe)}` : "") + unownedFlag;
     // The requests do not depend on each other, so they run side by side: the pool (the first
-    // thing the page shows), the cohort figures, the simulations, the recorded games and the tier
-    // list. What is applied, and in which order, is unchanged below.
+    // thing the page shows), the cohort figures and the tier list. What is applied, and in which order, is unchanged below.
     if (StudioUI.recall("studio.builder.show-tier", "1") !== "0" || StudioUI.recall("studio.builder.sort", "").startsWith("strength:")) {
       state.strengthPrefetch = strengthRequest();
       state.strengthPrefetch.catch(() => {}); // loadStrength reads the outcome (and retries without remembered settings)
@@ -5525,12 +5119,11 @@ async function start() {
     const [shapes, gcBandData] = await otherRequests;
     state.gcBandData = gcBandData;
     applyPool(pool);
-    state.shapes = shapes; state.simulations = []; state.recordedGames = [];
-    state.pairedHistory = [];
+    state.shapes = shapes;
     setupControls();
     if (typeof StudioDeckHud !== "undefined") StudioDeckHud.setup(hudDeps());
     if (typeof StudioWorkbench !== "undefined") StudioWorkbench.setup({ h, toast, currentTab: () => state.tab, setTab: (key) => { state.tab = key; renderDeck(); } });
-    await loadDecks(); await loadBranch(); applyReplaceUrlParams(); applyTabUrlParam(); applyOpenCardUrlParam();
+    await loadDecks(); await loadBranch(); applyOpenCardUrlParam();
     try {
       const pendingToast = sessionStorage.getItem("studio.pendingToast");
       if (pendingToast) {

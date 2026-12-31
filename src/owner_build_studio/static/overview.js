@@ -3,7 +3,7 @@
 const overviewGerman = typeof StudioLocale !== "undefined" && StudioLocale.language === "de";
 // Single-page deck state overview (#1404 option 9): curve vs cohort, lands & sources vs
 // colour pips & castability (with the tapped land classes, WP-4), role coverage on both sides, bracket check, data gaps,
-// data freshness, and simulator readiness — strictly descriptive counts with denominators
+// data freshness, and table readiness — strictly descriptive counts with denominators
 // and provenance, zero total score, zero verdict, CSP-safe DOM creation via h().
 
 function _ovPct(value) {
@@ -246,13 +246,13 @@ function _buildOverviewNodes(data, deps, options = {}) {
   }
   const secBracket = h("div", { class: "card-box" }, ...bracketChildren);
 
-  // E: Datenlücken, Datenfrische & Simulator-Bereitschaft
+  // E: Datenlücken, Datenfrische & Tisch
   const allUnique = [...commanderCards, ...deckCards];
   const simUnknown = allUnique.filter((c) => c.sim_status && c.sim_status !== "OK");
   const simUnknownExplicit = allUnique.filter((c) => !c.sim_status);
   const simReadyCount = allUnique.length - simUnknown.length - simUnknownExplicit.length;
 
-  const gapsChildren = [h("h4", {}, h("span", {}, (overviewGerman ? "5. Datenlücken, Frische & Simulator" : "5. Data gaps, freshness, and simulator")), h("span", { class: "muted" }, (overviewGerman ? "unbekannt ≠ 0" : "unknown ≠ 0")))];
+  const gapsChildren = [h("h4", {}, h("span", {}, (overviewGerman ? "5. Datenlücken, Frische & Tisch" : "5. Data gaps, freshness, and table")), h("span", { class: "muted" }, (overviewGerman ? "unbekannt ≠ 0" : "unknown ≠ 0")))];
   if (factsData && factsData.data_gaps) {
     const dg = factsData.data_gaps;
     const labels = dg.reason_labels || {};
@@ -270,7 +270,7 @@ function _buildOverviewNodes(data, deps, options = {}) {
 
   const simPillClass = simUnknown.length === 0 && simUnknownExplicit.length === 0 ? "pill good" : "pill warn";
   gapsChildren.push(h("p", { class: "mt-2" },
-    h("span", { class: simPillClass }, (overviewGerman ? `Simulator-Bereitschaft: ${StudioUI.num(simReadyCount, 0)} / ${StudioUI.num(allUnique.length, 0)} eindeutige Karten OK` : `Simulator readiness: ${StudioUI.num(simReadyCount, 0)} / ${StudioUI.num(allUnique.length, 0)} unique cards supported`)),
+    h("span", { class: simPillClass }, (overviewGerman ? `Am Tisch spielbar: ${StudioUI.num(simReadyCount, 0)} / ${StudioUI.num(allUnique.length, 0)} eindeutige Karten` : `Playable at the table: ${StudioUI.num(simReadyCount, 0)} / ${StudioUI.num(allUnique.length, 0)} unique cards`)),
     simUnknown.length ? (overviewGerman ? ` · nicht bereit: ${simUnknown.slice(0, 5).map((c) => `${c.name} (${StudioUI.simStatusLabel(c.sim_status)})`).join(", ")}${simUnknown.length > 5 ? " …" : ""}` : ` · not ready: ${simUnknown.slice(0, 5).map((c) => `${c.name} (${StudioUI.simStatusLabel(c.sim_status)})`).join(", ")}${simUnknown.length > 5 ? " …" : ""}`) : null));
 
   if (issues && issues.length) {

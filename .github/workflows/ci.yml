@@ -5,14 +5,18 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
     name: quality
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -36,7 +40,10 @@ jobs:
           ruff format --check src tests scripts web/backend.py
 
       - name: Unit tests
-        run: python -m pytest -q tests/unit
+        run: python -m pytest -q -n auto tests/unit
+
+      - name: Page scripts call only what a page script defines
+        run: npx --yes eslint@9.39.5 src/owner_build_studio/static
 
       - name: JavaScript tests
         run: node --test tests/js/*.test.mjs
