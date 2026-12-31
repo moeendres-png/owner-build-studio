@@ -1,0 +1,1527 @@
+{
+  "schema": "deck-guide-tam-starter/1",
+  "deck_id": "reference/tam",
+  "guide_slug": "tam",
+  "deck_name": "Tam, the Possibility (Reviewed Guide Starter)",
+  "commander": [
+    "Tam, the Possibility"
+  ],
+  "color_identity": [
+    "W",
+    "U",
+    "B",
+    "R",
+    "G"
+  ],
+  "partner": false,
+  "status": "starter_reference",
+  "provenance": {
+    "source_module": "src/owner_build_studio/_tam_guide.py",
+    "source_schema": "studio-tam-guide-starter-1",
+    "source_sha256": "1ff83286428c1d44f081d98dcf3454cb69cb64a5e00118d7e42138a79035c43c",
+    "evidence_class": "NORMALIZED_SOURCE",
+    "note": "Exported verbatim from the reviewed bilingual Tam guide starter pack. Curated guide observations only; not a rating, not played results, and not an ownership claim."
+  },
+  "guide_sources": {
+    "foiltilt": {
+      "label": "FoilTilt · Treaty Violation",
+      "url": "https://decks.foiltilt.com/treaty-violation/",
+      "published_on": null,
+      "observed_on": "2026-12-10",
+      "brackets": [
+        4
+      ],
+      "context": "Author's own mutable deck and play guide; the Bracket 4 label describes this list."
+    },
+    "gametyrant": {
+      "label": "GameTyrant · How to Build Tam",
+      "url": "https://gametyrant.com/news/how-to-build-a-tam-the-possibility-commander-deck",
+      "published_on": null,
+      "observed_on": "2026-12-10",
+      "brackets": null,
+      "context": "First-person deck walkthrough. Only a relative publication date was shown."
+    },
+    "shielded_lotus": {
+      "label": "Shielded Lotus · Tam Deep Dive",
+      "url": "https://shielded-lotus.com/blogs/news/tam-the-possibility-commander-guide-deep-dive",
+      "published_on": "2026-10-02",
+      "observed_on": "2026-12-10",
+      "brackets": null,
+      "context": "Editorial Superfriends guide on a retailer's blog; not a price or shopping source."
+    },
+    "draftsim": {
+      "label": "Draftsim · Tam Deck Guide",
+      "url": "https://draftsim.com/tam-the-possibility-edh-deck/",
+      "published_on": "2026-10-12",
+      "observed_on": "2026-12-10",
+      "brackets": [
+        3
+      ],
+      "context": "Writer's Bracket 3 token-and-combat build; not a recommendation to copy all of its lines."
+    },
+    "nerd_leagues": {
+      "label": "Nerd Leagues · Three Tam Builds",
+      "url": "https://www.nerdleagues.com/blog/tam-the-possibility-edh-deck-guide",
+      "published_on": "2026-10-08",
+      "observed_on": "2026-12-10",
+      "brackets": [
+        2,
+        3,
+        4
+      ],
+      "context": "Three author-selected example lists are one guide, not three sources or a usage sample."
+    },
+    "possibility_engine": {
+      "label": "Archidekt · The Possibility Engine",
+      "url": "https://archidekt.com/decks/26579498/tam_the_possibility_engine",
+      "published_on": null,
+      "observed_on": "2026-12-10",
+      "brackets": null,
+      "context": "First-person deck primer naming opening mana and defense. Platform bracket estimate intentionally omitted."
+    },
+    "deckcortex": {
+      "label": "DeckCortex · Tam without the Teferi lines",
+      "url": "https://deckcortex.com/articles/tam-the-possibility-commander-guide",
+      "published_on": null,
+      "observed_on": "2026-12-10",
+      "brackets": null,
+      "context": "Author-proposed change to one example list, not a played result or bracket verification."
+    }
+  },
+  "mechanics_sources": {
+    "reality_fracture": {
+      "label": "Wizards · Reality Fracture Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/reality-fracture-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "commander_masters": {
+      "label": "Wizards · Commander Masters Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/commander-masters-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "lost_caverns": {
+      "label": "Wizards · Lost Caverns of Ixalan Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/the-lost-caverns-of-ixalan-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "elspeth_print": {
+      "label": "Wizards · Elspeth, Sun's Champion (printed card)",
+      "url": "https://media.wizards.com/2023/mom/en_895b5c378f.png",
+      "kind": "printed_card",
+      "observed_on": "2026-12-10"
+    },
+    "modern_horizons_2": {
+      "label": "Wizards · Modern Horizons 2 Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/modern-horizons-2-release-notes-2021-06-04",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "core_2021": {
+      "label": "Wizards · Core Set 2021 Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/core-set-2021-and-jumpstart-release-notes-2020-06-20",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "foundations": {
+      "label": "Wizards · Foundations Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/foundations-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "comprehensive_rules": {
+      "label": "Wizards · Comprehensive Rules, rule 106.7",
+      "url": "https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.pdf",
+      "kind": "comprehensive_rules",
+      "observed_on": "2026-12-10"
+    },
+    "plaza_print": {
+      "label": "Wizards · Plaza of Heroes (printed card)",
+      "url": "https://media.wizards.com/2022/dmu/en_G0oOA8kP7B.png",
+      "kind": "printed_card",
+      "observed_on": "2026-12-10"
+    },
+    "war_of_the_spark": {
+      "label": "Wizards · War of the Spark Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/war-spark-release-notes-2019-04-19",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "ravnica_remastered": {
+      "label": "Wizards · Ravnica Remastered Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/ravnica-remastered-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "oath_of_nissa": {
+      "label": "Wizards · Gatherer: Oath of Nissa",
+      "url": "https://gatherer.wizards.com/Pages/Card/Details.aspx?name=Oath+of+Nissa",
+      "kind": "oracle",
+      "observed_on": "2026-12-10"
+    },
+    "double_masters": {
+      "label": "Wizards · Double Masters 2022 Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/double-masters-2022-release-notes-2022-06-24",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "dominaria": {
+      "label": "Wizards · Dominaria Release Notes",
+      "url": "https://magic.wizards.com/en/news/feature/dominaria-release-notes",
+      "kind": "release_notes",
+      "observed_on": "2026-12-10"
+    },
+    "amonkhet_print": {
+      "label": "Wizards · Amonkhet player’s guide (Evolving Wilds)",
+      "url": "https://media.wizards.com/2017/images/magic/amonkhet_players_guide-en.pdf#page=49",
+      "kind": "printed_card",
+      "observed_on": "2026-12-10"
+    },
+    "gideons_memorial": {
+      "label": "Oracle · Gideon's Memorial",
+      "url": "https://scryfall.com/card/fra/198/gideons-memorial",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "chromatic_lantern": {
+      "label": "Oracle · Chromatic Lantern",
+      "url": "https://scryfall.com/card/mbc/73/chromatic-lantern",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "terramorphic_expanse": {
+      "label": "Oracle · Terramorphic Expanse",
+      "url": "https://scryfall.com/card/trc/571/terramorphic-expanse",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "the_eternal_wanderer": {
+      "label": "Oracle · The Eternal Wanderer",
+      "url": "https://scryfall.com/card/one/11/the-eternal-wanderer",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "saheeli_sublime_artificer": {
+      "label": "Oracle · Saheeli, Sublime Artificer",
+      "url": "https://scryfall.com/card/cmm/935/saheeli-sublime-artificer",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "blasphemous_act": {
+      "label": "Oracle · Blasphemous Act",
+      "url": "https://scryfall.com/card/msc/163/blasphemous-act",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "birds_of_paradise": {
+      "label": "Oracle · Birds of Paradise",
+      "url": "https://scryfall.com/card/msc/170/birds-of-paradise",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "teferis_protection": {
+      "label": "Oracle · Teferi's Protection",
+      "url": "https://scryfall.com/card/2x2/32/teferis-protection",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "delighted_halfling": {
+      "label": "Oracle · Delighted Halfling",
+      "url": "https://scryfall.com/card/ltr/158/delighted-halfling",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "wrenn_and_realmbreaker": {
+      "label": "Oracle · Wrenn and Realmbreaker",
+      "url": "https://scryfall.com/card/mom/217/wrenn-and-realmbreaker",
+      "kind": "oracle_card",
+      "observed_on": "2026-12-11"
+    },
+    "natures_lore_print": {
+      "label": "Wizards · Nature's Lore",
+      "url": "https://magic.wizards.com/en/news/feature/dominaria-remastered-release-notes"
+    },
+    "three_visits_print": {
+      "label": "Wizards · Three Visits",
+      "url": "https://media.wizards.com/2020/cmr/en_V5cVu0elVq.png"
+    }
+  },
+  "strategy_cards": [
+    {
+      "basis": "transfer_hypothesis",
+      "title": {
+        "en": "Cast Tam, then pay for Tam",
+        "de": "Tam wirken, dann Tam bezahlen"
+      },
+      "advice": {
+        "en": "Check early green and blue separately from a later full WUBRG activation. Her discount saves generic mana only. Keep real color sources ahead of land slots that just filter for walkers or enter tapped before the first walker.",
+        "de": "Prüfe frühes Grün und Blau getrennt von einer späteren WUBRG-Aktivierung. Tam spart nur generisches Mana. Plane echte Farbquellen ein, bevor du Länder nur für Walker oder mit späterem ungetappten Eintritt zählst."
+      },
+      "guide": [
+        "foiltilt",
+        "gametyrant",
+        "nerd_leagues",
+        "possibility_engine"
+      ]
+    },
+    {
+      "basis": "transfer_hypothesis",
+      "title": {
+        "en": "Give the first walker a job",
+        "de": "Der erste Walker braucht eine Aufgabe"
+      },
+      "advice": {
+        "en": "At a 6–8-player table, start with blockers, removal or a real draw effect before planning for an ultimate. A combat cap or tax helps protect the board but can still leave it open to spells and repeated combats.",
+        "de": "Am Tisch mit 6–8 Spielern zuerst Blocker, Entferner oder echtes Kartenziehen einplanen, erst dann ein Ultimate. Angriffsgrenzen und Zusatzkosten helfen im Kampf, aber nicht gegen Zauber oder jeden weiteren Kampf."
+      },
+      "guide": [
+        "gametyrant",
+        "draftsim",
+        "nerd_leagues"
+      ]
+    },
+    {
+      "basis": "transfer_hypothesis",
+      "title": {
+        "en": "Protect once, rebuild once",
+        "de": "Einmal schützen, einmal neu aufbauen"
+      },
+      "advice": {
+        "en": "Pick one way to survive a reset and a separate way to get the next walker. Ripples needs counters; Onakke needs a walker in the graveyard; Carth finds another walker instead. Don’t expose every payoff to one reset.",
+        "de": "Plane einen Schutz vor dem Abräumen und getrennt davon einen Weg zum nächsten Walker. Ripples braucht Marken, Onakke einen Walker im Friedhof, Carth findet einen anderen. Setze nicht alles demselben Abräumen aus."
+      },
+      "guide": [
+        "gametyrant",
+        "shielded_lotus",
+        "possibility_engine"
+      ]
+    },
+    {
+      "basis": "transfer_hypothesis",
+      "title": {
+        "en": "Use the turns between yours",
+        "de": "Nutze die Züge der anderen"
+      },
+      "advice": {
+        "en": "Distinguish a trigger that uses each opponent’s draw step from one walker gaining extra timing. They gain windows at bigger tables, not guaranteed value. Check whether you need more cards, better cards or one attacker out of combat.",
+        "de": "Unterscheide einen Auslöser pro gegnerischem Ziehsegment von einem einzelnen Walker, der neue Zeitfenster bekommt. Ein größerer Tisch bietet mehr Möglichkeiten, keinen garantierten Ertrag. Brauchst du mehr Karten, bessere Karten oder einen Angreifer weniger?"
+      },
+      "guide": [
+        "foiltilt",
+        "nerd_leagues",
+        "draftsim"
+      ]
+    },
+    {
+      "basis": "transfer_hypothesis",
+      "title": {
+        "en": "Give loyalty a way to end the game",
+        "de": "Mit Loyalität die Partie beenden"
+      },
+      "advice": {
+        "en": "Pick a payoff that can reach the table. Tam counts distinct walker types at resolution; Guff and Chandra count your walkers. Diversity fuels Tam, while a board that survives can turn into damage to every opponent.",
+        "de": "Wähle einen Effekt, der den ganzen Tisch erreicht. Tam zählt beim Verrechnen unterschiedliche Planeswalker-Typen, Guff und Chandra zählen deine Walker. Vielfalt hilft Tam; ein überlebendes Feld kann alle Gegner treffen."
+      },
+      "guide": [
+        "gametyrant",
+        "draftsim",
+        "foiltilt"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "oracle_name": "Tomik, Orzhov Lawmage",
+      "roles": [
+        "combat_protection"
+      ],
+      "mechanics": {
+        "source": "reality_fracture",
+        "locator": "Tomik, Orzhov Lawmage",
+        "text": {
+          "en": "In a combat, at most one creature can be declared attacking each of your walkers. It doesn’t stop noncombat removal or creatures put in already attacking.",
+          "de": "Pro Kampf kann höchstens eine Kreatur als Angreifer gegen jeden deiner Planeswalker deklariert werden. Das stoppt weder Entferner noch Kreaturen, die bereits angreifend ins Spiel kommen."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Best Cards for Protecting Your Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "combat_protection"
+            ],
+            "why": {
+              "en": "Limit how many creatures can attack any one of your walkers during a combat.",
+              "de": "Begrenze, wie viele Kreaturen in einem Kampf einen einzelnen deiner Walker angreifen können."
+            }
+          }
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 2: the showcase plan"
+        }
+      ],
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "Useful against a wide attack. Different opponents on different turns can still pressure the same walker.",
+          "de": "Hilft gegen viele Angreifer auf einmal. Verschiedene Gegner können denselben Walker in ihren eigenen Zügen weiter unter Druck setzen."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "7a501f7e-eec8-45f7-9ac3-483fd8f5ca5e",
+        "jobs": [
+          "team_combat"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Onakke Oathkeeper",
+      "roles": [
+        "combat_protection",
+        "graveyard_recovery"
+      ],
+      "mechanics": {
+        "source": "commander_masters",
+        "locator": "Onakke Oathkeeper",
+        "text": {
+          "en": "Attackers sent at your walkers each cost their controller {1}; that tax does not protect you. From your graveyard, {4}{W}{W} and exiling Onakke return one target walker card from your graveyard to the battlefield.",
+          "de": "Jeder Angreifer gegen deine Planeswalker kostet seinen Beherrscher {1}; der Aufpreis schützt dich selbst nicht. Für {4}{W}{W} und das Exilieren von Onakke aus deinem Friedhof holst du einen Ziel-Planeswalker von dort ins Spiel."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Best Cards for Protecting Your Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "combat_protection",
+              "graveyard_recovery"
+            ],
+            "why": {
+              "en": "Tax attacks now; later recover a walker if Onakke and an eligible target are both in your graveyard.",
+              "de": "Verteuere jetzt Angriffe. Hole später einen Walker zurück, wenn Onakke und ein gültiges Ziel im Friedhof liegen."
+            }
+          }
+        },
+        {
+          "source": "draftsim",
+          "relationship": "discussed",
+          "locator": "Protection"
+        },
+        {
+          "source": "possibility_engine",
+          "relationship": "discussed",
+          "locator": "Primer: protection and tutor package"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "080df9eb-c26b-494a-96b4-d7e47e501866",
+        "jobs": [
+          "team_combat",
+          "grave_rebuild"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Ripples of Potential",
+      "roles": [
+        "wipe_response",
+        "loyalty_growth"
+      ],
+      "mechanics": {
+        "source": "lost_caverns",
+        "locator": "Ripples of Potential",
+        "text": {
+          "en": "Proliferate, then phase out any of your permanents that actually received a counter this way. A counter-free Tam is not covered.",
+          "de": "Wuchere und lasse beliebige deiner bleibenden Karten destabilisieren, auf die dabei tatsächlich eine Marke gelegt wurde. Tam ohne Marken wird dadurch nicht geschützt."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Best Cards for Protecting Your Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "wipe_response"
+            ],
+            "why": {
+              "en": "Keep several walkers through a board wipe if they actually get a counter from proliferate.",
+              "de": "Rette mehrere Walker vor einem Boardwipe, wenn sie bei Wucherung tatsächlich eine Marke erhalten."
+            }
+          }
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 2, 3 and 4"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "45bcebd0-5e93-4433-b92f-b4c161d04bd6",
+        "jobs": [
+          "wipe_response"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Elspeth, Sun's Champion",
+      "roles": [
+        "blockers",
+        "creature_board_control"
+      ],
+      "mechanics": {
+        "source": "elspeth_print",
+        "locator": "Elspeth, Sun's Champion",
+        "text": {
+          "en": "+1 makes three 1/1 Soldiers. −3 destroys creatures with power 4 or more, including yours.",
+          "de": "+1 erzeugt drei 1/1-Soldaten. −3 zerstört Kreaturen mit Stärke 4 oder mehr, auch deine."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Best Cards for Protecting Your Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "blockers",
+              "creature_board_control"
+            ],
+            "why": {
+              "en": "Establish a defence early; use either multiple blockers or an answer to large attackers.",
+              "de": "Früh eine Verteidigung aufbauen: mehrere Blocker oder eine Antwort auf große Angreifer."
+            }
+          }
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "How Tam runs a Superfriends deck"
+        }
+      ],
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "Pick the activation that addresses the board now. Killing bigger attackers won’t clear a swarm of small ones.",
+          "de": "Wähle die Fähigkeit, die das aktuelle Spielfeld stabilisiert. Das Zerstören großer Angreifer räumt einen Schwarm kleiner Kreaturen nicht ab."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "05e6b243-48a6-4a42-bc5f-413441de9c33",
+        "jobs": [
+          "blocker_now"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Carth the Lion",
+      "roles": [
+        "refill",
+        "loyalty_cost"
+      ],
+      "mechanics": {
+        "source": "modern_horizons_2",
+        "locator": "Carth the Lion",
+        "text": {
+          "en": "On entry or when one of your walkers dies, can find a walker among your top seven. Carth changes loyalty costs themselves: for example, a printed −3 costs −2.",
+          "de": "Beim Eintritt oder wenn einer deiner Walker stirbt, kann Carth unter deinen obersten sieben Karten einen Walker finden. Er ändert die Loyalitätskosten selbst: Aus einem gedruckten −3 wird etwa −2."
+        }
+      },
+      "guide": [
+        {
+          "source": "shielded_lotus",
+          "relationship": "discussed",
+          "locator": "Carth the Lion"
+        },
+        {
+          "source": "gametyrant",
+          "relationship": "discussed",
+          "locator": "Best Cards for Loyalty Growth"
+        }
+      ],
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "Carth supplies a way to find the next walker, not a way to return the one that died.",
+          "de": "Carth hilft, den nächsten Planeswalker zu finden. Er holt den verlorenen nicht zurück."
+        }
+      }
+    },
+    {
+      "oracle_name": "The Theorist, Jace Beleren",
+      "roles": [
+        "opponent_turns",
+        "card_draw",
+        "table_interaction",
+        "blockers"
+      ],
+      "mechanics": {
+        "source": "reality_fracture",
+        "locator": "The Theorist, Jace Beleren",
+        "text": {
+          "en": "Draws at each opponent's draw step. −2 can return up to one artifact or creature per opponent to its owner's hand. +1 creates an Illusion blocker.",
+          "de": "Du ziehst im Ziehsegment jedes Gegners eine Karte. −2 kann pro Gegner bis zu ein Artefakt oder eine Kreatur auf die Hand ihres Besitzers zurückgeben. +1 erzeugt eine Illusion zum Blocken."
+        }
+      },
+      "guide": [
+        {
+          "source": "foiltilt",
+          "relationship": "discussed",
+          "locator": "Card notes: The Theorist"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 3 overview: opposing draw steps"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "89a6e876-0b00-4671-9652-766fd7ef9bf2",
+        "jobs": [
+          "blocker_now",
+          "opponent_turns"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Teferi, Master of Time",
+      "roles": [
+        "opponent_turns",
+        "card_selection",
+        "combat_interaction"
+      ],
+      "mechanics": {
+        "source": "core_2021",
+        "locator": "Teferi, Master of Time",
+        "text": {
+          "en": "Teferi can use his own loyalty abilities at instant timing on any player's turn; his usual per-turn limit still applies. +1 draws then discards; −3 phases out one creature you don't control.",
+          "de": "Teferi kann seine eigenen Loyalitätsfähigkeiten in jedem Zug wie einen Spontanzauber aktivieren. Das normale Limit pro Zug bleibt. +1 zieht eine Karte und wirft eine ab; −3 destabilisiert eine fremde Kreatur."
+        }
+      },
+      "guide": [
+        {
+          "source": "draftsim",
+          "relationship": "discussed",
+          "locator": "Planeswalkers"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 3 and 4"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74",
+        "jobs": [
+          "opponent_turns"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Commodore Guff",
+      "roles": [
+        "table_pressure",
+        "card_draw",
+        "loyalty_growth"
+      ],
+      "mechanics": {
+        "source": "commander_masters",
+        "locator": "Commodore Guff",
+        "text": {
+          "en": "−3 draws X and hits every opponent for X; X is your actual number of walkers at resolution, not their distinct types. Another walker can get a loyalty counter at your end step.",
+          "de": "−3 zieht X Karten und trifft jeden Gegner für X. X zählt beim Verrechnen deine Planeswalker, nicht deren unterschiedliche Typen. Im Endsegment kann ein anderer eigener Walker eine Loyalitätsmarke erhalten."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "How This Deck Wins",
+          "recommendation": {
+            "tags": [
+              "table_pressure",
+              "card_draw"
+            ],
+            "why": {
+              "en": "Turn a surviving walker board into fresh cards and damage to every opponent.",
+              "de": "Mach aus einem verbliebenen Planeswalker-Feld neue Karten und Schaden gegen alle Gegner."
+            }
+          }
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 2, 3 and 4"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Chandra, Legacy of Fire",
+      "roles": [
+        "table_pressure",
+        "red_mana"
+      ],
+      "mechanics": {
+        "source": "commander_masters",
+        "locator": "Chandra, Legacy of Fire",
+        "text": {
+          "en": "At your end step, deals damage to every opponent based on your walker count. +1 makes one red mana per walker.",
+          "de": "In deinem Endsegment fügt Chandra jedem Gegner Schaden in Höhe deiner Planeswalker-Anzahl zu. +1 liefert je Walker ein rotes Mana."
+        }
+      },
+      "guide": [
+        {
+          "source": "draftsim",
+          "relationship": "discussed",
+          "locator": "Planeswalkers: Chandra as pressure and mana"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 2, 3 and 4"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Command Tower",
+      "roles": [
+        "unrestricted_fixing"
+      ],
+      "mechanics": {
+        "source": "foundations",
+        "locator": "Command Tower",
+        "text": {
+          "en": "Taps for one color in your commander's identity. With Tam it can provide any one of the five colors, for spells or her activated ability.",
+          "de": "Erzeugt ein Mana in einer Farbe der Farbidentität deines Commanders. Mit Tam stehen alle fünf Farben zur Wahl, für Zauber oder ihre aktivierte Fähigkeit."
+        }
+      },
+      "guide": [
+        {
+          "source": "foiltilt",
+          "relationship": "discussed",
+          "locator": "The mana plan: identity-based sources"
+        },
+        {
+          "source": "draftsim",
+          "relationship": "listed_in_example",
+          "locator": "Sample deck: Lands"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+        "jobs": [
+          "tam_symbol"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Exotic Orchard",
+      "roles": [
+        "opponent_dependent_fixing"
+      ],
+      "mechanics": {
+        "source": "comprehensive_rules",
+        "locator": "Rule 106.7: Exotic Orchard example",
+        "text": {
+          "en": "Makes one color that a land controlled by an opponent could produce. The available colors depend on their lands; there is no colorless fallback.",
+          "de": "Erzeugt ein Mana in einer Farbe, die ein Land eines Gegners erzeugen könnte. Die Auswahl hängt von gegnerischen Ländern ab; farbloses Mana ist kein Ersatz."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 2, 3 and 4"
+        },
+        {
+          "source": "draftsim",
+          "relationship": "listed_in_example",
+          "locator": "Sample deck: Lands"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "27b047e3-0d41-45e2-98e9-9391d7923a1e",
+        "jobs": [
+          "conditional_symbol"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Plaza of Heroes",
+      "roles": [
+        "legendary_spell_fixing",
+        "conditional_unrestricted_fixing",
+        "commander_protection"
+      ],
+      "mechanics": {
+        "source": "plaza_print",
+        "locator": "Plaza of Heroes",
+        "text": {
+          "en": "One mode makes any color for legendary spells. A different mode makes a color of a legendary permanent you control and can pay for abilities. Its protection targets a legendary creature, not a normal walker.",
+          "de": "Ein Modus liefert eine beliebige Farbe für legendäre Zauber. Der andere erzeugt eine Farbe einer eigenen legendären bleibenden Karte und kann Fähigkeiten bezahlen. Der Schutz zielt auf eine legendäre Kreatur, nicht auf einen gewöhnlichen Walker."
+        }
+      },
+      "guide": [
+        {
+          "source": "foiltilt",
+          "relationship": "discussed",
+          "locator": "The mana plan: Plaza's separate modes"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 3: changing the mana base"
+        }
+      ],
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "Tam alone supplies green and blue for Plaza's unrestricted mode, not all five colors.",
+          "de": "Tam allein ermöglicht Grün und Blau im unbeschränkten Modus der Plaza, nicht alle fünf Farben."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6",
+        "jobs": [
+          "conditional_symbol"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Interplanar Beacon",
+      "roles": [
+        "planeswalker_only_fixing",
+        "colorless_mana"
+      ],
+      "mechanics": {
+        "source": "war_of_the_spark",
+        "locator": "Interplanar Beacon",
+        "text": {
+          "en": "Makes colorless, or filters one mana into two different colors for planeswalker spells only. Those colors pay for neither casting Tam nor her activation.",
+          "de": "Erzeugt farbloses Mana oder filtert ein Mana in zwei verschiedene Farben für Planeswalker-Zauber. Damit kannst du weder Tam wirken noch ihre Fähigkeit bezahlen."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Sample lists: Brackets 2, 3 and 4"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "073169f2-da3a-4a93-8c01-b3fd8558d225",
+        "jobs": [
+          "walker_cast_only"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Transformative Commons",
+      "roles": [
+        "green_blue_fixing",
+        "conditional_entry"
+      ],
+      "mechanics": {
+        "source": "reality_fracture",
+        "locator": "Transformative Commons",
+        "text": {
+          "en": "Produces green or blue. Enters tapped unless you already control a planeswalker; Tam is a creature and doesn't satisfy that condition.",
+          "de": "Erzeugt Grün oder Blau. Kommt getappt, außer du kontrollierst bereits einen Planeswalker; Tam ist eine Kreatur und erfüllt die Bedingung nicht."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Bracket 2 sample list; Commons/Annex mana-base discussion"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Karn's Bastion",
+      "roles": [
+        "colorless_mana",
+        "loyalty_growth"
+      ],
+      "mechanics": {
+        "source": "ravnica_remastered",
+        "locator": "Karn's Bastion",
+        "text": {
+          "en": "Taps for colorless. Paying four mana and tapping it proliferates once; it is a counter utility land, not color fixing.",
+          "de": "Erzeugt farbloses Mana. Für vier Mana und Tappen wuchert es einmal. Das Land unterstützt Marken, aber keine Farben."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Grow Loyalty And Get Extra Activations",
+          "recommendation": {
+            "tags": [
+              "loyalty_growth"
+            ],
+            "why": {
+              "en": "Use a utility land to add loyalty when you have spare mana; this is not a colour source.",
+              "de": "Nutze bei übrigem Mana ein Nutzland für zusätzliche Loyalität; es liefert kein Farb-Mana."
+            }
+          }
+        },
+        {
+          "source": "foiltilt",
+          "relationship": "discussed",
+          "locator": "Proliferate engine and mana plan"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Oath of Nissa",
+      "roles": [
+        "planeswalker_only_fixing",
+        "card_selection"
+      ],
+      "mechanics": {
+        "source": "oath_of_nissa",
+        "locator": "Oath of Nissa",
+        "text": {
+          "en": "Lets you spend mana as any color for planeswalker spells only. On entry, can find a creature, land or walker among the top three; it can miss.",
+          "de": "Für Planeswalker-Zauber darfst du Mana wie Mana beliebiger Farben ausgeben. Beim Eintritt kannst du unter den obersten drei Karten eine Kreatur, ein Land oder einen Walker finden; ein Treffer ist nicht garantiert."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Budget options for a Tam, the Possibility commander deck",
+          "recommendation": {
+            "tags": [
+              "planeswalker_only_fixing"
+            ],
+            "why": {
+              "en": "Cover awkward walker casting costs; plan separate coloured sources for Tam’s activation.",
+              "de": "Decke ungewohnte Walker-Zauberkosten ab; plane eigene farbige Quellen für Tams Aktivierung ein."
+            }
+          }
+        },
+        {
+          "source": "shielded_lotus",
+          "relationship": "discussed",
+          "locator": "Oath of Nissa"
+        },
+        {
+          "source": "possibility_engine",
+          "relationship": "discussed",
+          "locator": "Primer: early fixing"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 2 mana-base discussion"
+        }
+      ],
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "Helps cast a walker with awkward pips; it does not produce mana or fix Tam’s activated ability.",
+          "de": "Hilft bei schwer bezahlbaren Farbsymbolen eines Walkers. Der Eid erzeugt kein Mana und bezahlt Tams Aktivierung nicht."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "c4efdbab-711d-4269-9b24-b05d36f7e5c7",
+        "jobs": [
+          "walker_cast_only"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Bloom Tender",
+      "roles": [
+        "mana_development",
+        "permanent_color_fixing"
+      ],
+      "mechanics": {
+        "source": "double_masters",
+        "locator": "Bloom Tender",
+        "text": {
+          "en": "Makes one mana per actual color among your permanents. Tam and Bloom Tender alone yield green and blue, not five colors.",
+          "de": "Erzeugt ein Mana je tatsächlicher Farbe unter deinen bleibenden Karten. Mit nur Tam und Bloom Tender sind das Grün und Blau, nicht fünf Farben."
+        }
+      },
+      "guide": [
+        {
+          "source": "foiltilt",
+          "relationship": "recommended_for_role",
+          "locator": "Mulligan for color access",
+          "recommendation": {
+            "tags": [
+              "permanent_color_fixing"
+            ],
+            "why": {
+              "en": "Use it for colour access when your permanents already represent the colours you need, not as a guaranteed five-colour source.",
+              "de": "Nutze es für Farben, die deine bleibenden Karten bereits haben, nicht als garantierte Fünf-Farben-Quelle."
+            }
+          }
+        },
+        {
+          "source": "possibility_engine",
+          "relationship": "discussed",
+          "locator": "Primer: early fixing"
+        },
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 2 mana-base discussion"
+        }
+      ],
+      "job_profile": {
+        "oracle_id": "0c23fefe-9891-4dd8-9bb1-eebdb3274e31",
+        "jobs": [
+          "conditional_symbol"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Oath of Teferi",
+      "roles": [
+        "extra_loyalty_activation",
+        "blink"
+      ],
+      "mechanics": {
+        "source": "dominaria",
+        "locator": "Oath of Teferi",
+        "text": {
+          "en": "Allows two loyalty activations per walker you control in a turn, without granting new timing. Its entry ability temporarily exiles another permanent you control; a token won't return.",
+          "de": "Jeder deiner Walker darf pro Zug zweimal eine Loyalitätsfähigkeit aktivieren, aber nicht zu neuen Zeitpunkten. Der Eintrittseffekt schickt eine andere eigene bleibende Karte vorübergehend ins Exil; ein Spielstein kommt nicht zurück."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Grow Loyalty And Get Extra Activations",
+          "recommendation": {
+            "tags": [
+              "extra_loyalty_activation"
+            ],
+            "why": {
+              "en": "Get two activations per eligible walker, not just extra loyalty counters.",
+              "de": "Aktiviere geeignete Walker zweimal statt nur zusätzliche Loyalitätsmarken zu bekommen."
+            }
+          }
+        },
+        {
+          "source": "shielded_lotus",
+          "relationship": "discussed",
+          "locator": "Oath of Teferi"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Vronos, Masked Inquisitor",
+      "roles": [
+        "combat_protection",
+        "table_interaction"
+      ],
+      "guide": [
+        {
+          "source": "deckcortex",
+          "relationship": "recommended_for_role",
+          "locator": "The two-Teferi switch",
+          "recommendation": {
+            "tags": [
+              "combat_protection",
+              "table_interaction"
+            ],
+            "why": {
+              "en": "Try Vronos in the author’s alternative to a Teferi package. This is a proposed swap in that list, not a general upgrade.",
+              "de": "Teste Vronos im vom Autor vorgeschlagenen Ersatz für ein Teferi-Paket. Der Tausch ist ein Vorschlag für diese Liste, kein generelles Upgrade."
+            }
+          }
+        }
+      ],
+      "mechanics": {
+        "source": "commander_masters",
+        "text": {
+          "en": "The +1 phases out up to two other walkers you control at the start of the next end step. The −2 can bounce one nonland permanent per opponent.",
+          "de": "Das +1 blendet zu Beginn des nächsten Endsegments bis zu zwei andere eigene Walker aus. Das −2 kann pro Gegner eine bleibende Nichtland-Karte auf die Hand zurückschicken."
+        }
+      },
+      "transfer": {
+        "basis": "transfer_hypothesis",
+        "text": {
+          "en": "The −2 can have more targets at a larger table. Phasing out The Theorist protects it but misses its draw triggers while phased out.",
+          "de": "Das −2 kann am größeren Tisch mehr Ziele haben. Ausblenden schützt The Theorist, aber solange er ausgeblendet ist, zieht man über seine Fähigkeit nicht."
+        }
+      }
+    },
+    {
+      "oracle_name": "Evolving Wilds",
+      "roles": [
+        "land_search_fixing"
+      ],
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Budget options for a Tam, the Possibility commander deck",
+          "recommendation": {
+            "tags": [
+              "land_search_fixing"
+            ],
+            "why": {
+              "en": "A budget-build option for missing basic colours when your early turns can tolerate the fetched land entering tapped.",
+              "de": "Eine Option für günstige Manabasen, wenn eine Standardlandfarbe fehlt und ein getapptes Land früh vertretbar ist."
+            }
+          }
+        }
+      ],
+      "mechanics": {
+        "source": "amonkhet_print",
+        "text": {
+          "en": "Sacrifice it to find a basic land. The fetched land enters tapped; Evolving Wilds does not produce mana itself.",
+          "de": "Opfere es, um ein Standardland zu suchen. Das gefundene Land kommt getappt; Evolving Wilds selbst erzeugt kein Mana."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "a75445d3-1303-4bb5-89ad-26ea93fecd48",
+        "jobs": [
+          "delayed_fixing"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Arcane Signet",
+      "roles": [
+        "unrestricted_fixing"
+      ],
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Build A Team Of Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "unrestricted_fixing"
+            ],
+            "why": {
+              "en": "Cover missing colours early, before the first expensive walkers.",
+              "de": "Decke fehlende Farben früh ab, noch vor den ersten teuren Walkern."
+            }
+          }
+        }
+      ],
+      "mechanics": {
+        "source": "commander_masters",
+        "text": {
+          "en": "Taps for one mana of a colour in your commander’s identity. With Tam it can provide any one of the five colours.",
+          "de": "Erzeugt beim Tappen ein Mana in einer Farbe der Farbidentität deines Commanders. Mit Tam kann es jede der fünf Farben einzeln liefern."
+        }
+      },
+      "job_profile": {
+        "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+        "jobs": [
+          "tam_symbol"
+        ]
+      }
+    },
+    {
+      "oracle_name": "Farseek",
+      "roles": [
+        "land_search_fixing"
+      ],
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Build A Team Of Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "land_search_fixing"
+            ],
+            "why": {
+              "en": "Develop your early mana with a land of a listed type; the colours available depend on which suitable lands you run.",
+              "de": "Baue früh Mana mit einem Land der angegebenen Typen auf. Welche Farben du bekommst, hängt von den passenden Ländern im Deck ab."
+            }
+          }
+        }
+      ],
+      "mechanics": {
+        "source": "ravnica_remastered",
+        "text": {
+          "en": "Finds a Plains, Island, Swamp or Mountain, including nonbasics with those types. Put the land onto the battlefield tapped. A Forest with none of those types cannot be found this way.",
+          "de": "Findet eine Ebene, Insel, einen Sumpf oder ein Gebirge, auch Nichtstandardländer mit diesen Typen. Das Land kommt getappt. Ein Wald ohne einen dieser Typen ist nicht auffindbar."
+        }
+      }
+    },
+    {
+      "oracle_name": "Gideon's Memorial",
+      "oracle_id": "c8f08704-7330-4fa9-b456-2e96aa252a2c",
+      "roles": [
+        "planeswalker_only_fixing"
+      ],
+      "job_profile": {
+        "oracle_id": "c8f08704-7330-4fa9-b456-2e96aa252a2c",
+        "jobs": [
+          "walker_cast_only"
+        ]
+      },
+      "mechanics": {
+        "source": "gideons_memorial",
+        "locator": "Gideon's Memorial",
+        "text": {
+          "en": "Its coloured mana casts walker spells only. It cannot cast Tam or pay a symbol of her ability. Its discard ability deals noncombat damage to an attacking or blocking creature.",
+          "de": "Das farbige Mana wirkt nur Walker-Sprüche. Es wirkt weder Tam noch bezahlt es eines ihrer Aktivierungssymbole. Die Abwurffähigkeit fügt einer angreifenden oder blockenden Kreatur Schaden zu. Das ist kein Kampfschaden."
+        }
+      },
+      "guide": [
+        {
+          "source": "possibility_engine",
+          "relationship": "discussed",
+          "locator": "Opening mana / Artifact"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Chromatic Lantern",
+      "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900",
+      "roles": [
+        "unrestricted_fixing"
+      ],
+      "job_profile": {
+        "oracle_id": "539f5396-d99a-417d-a84c-dff7930b5900",
+        "jobs": [
+          "tam_symbol"
+        ]
+      },
+      "mechanics": {
+        "source": "chromatic_lantern",
+        "locator": "Chromatic Lantern",
+        "text": {
+          "en": "While the Lantern is in play, it and each land you control can tap for one colour of your choice. Each tap pays one symbol, not the whole activation.",
+          "de": "Solange die Laterne liegt, können sie und jedes deiner Länder für eine Farbe deiner Wahl tappen. Jedes Tappen bezahlt ein Symbol, nicht die ganze Aktivierung."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Build A Team Of Planeswalkers",
+          "recommendation": {
+            "tags": [
+              "unrestricted_fixing"
+            ],
+            "why": {
+              "en": "The author uses the Lantern to meet different coloured costs in the five-colour build.",
+              "de": "Der Autor nutzt die Laterne für die unterschiedlichen Farbanforderungen des fünffarbigen Decks."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oracle_name": "Terramorphic Expanse",
+      "oracle_id": "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a",
+      "roles": [
+        "land_search_fixing"
+      ],
+      "job_profile": {
+        "oracle_id": "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a",
+        "jobs": [
+          "delayed_fixing"
+        ]
+      },
+      "mechanics": {
+        "source": "terramorphic_expanse",
+        "locator": "Terramorphic Expanse",
+        "text": {
+          "en": "Sacrifice the Expanse to find a basic land. That land enters tapped; the Expanse itself does not make the missing colour.",
+          "de": "Opfere das Land für ein Standardland. Das gefundene Land kommt getappt; die Expanse selbst erzeugt die fehlende Farbe nicht."
+        }
+      },
+      "guide": [
+        {
+          "source": "gametyrant",
+          "relationship": "recommended_for_role",
+          "locator": "Budget mana base",
+          "recommendation": {
+            "tags": [
+              "land_search_fixing"
+            ],
+            "why": {
+              "en": "The budget mana section uses this land to find a missing basic colour, at a tempo cost.",
+              "de": "Im Budget-Abschnitt sucht dieses Land eine fehlende Basisfarbe, kostet aber Tempo."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oracle_name": "The Eternal Wanderer",
+      "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
+      "roles": [
+        "blockers",
+        "creature_board_control"
+      ],
+      "job_profile": {
+        "oracle_id": "20a1671d-e8a4-4cf1-87a7-f2f6319f4b9e",
+        "jobs": [
+          "self_combat",
+          "blocker_now"
+        ]
+      },
+      "mechanics": {
+        "source": "the_eternal_wanderer",
+        "locator": "The Eternal Wanderer",
+        "text": {
+          "en": "The attack limit protects this walker alone, not you or another walker. Its 0 makes a Samurai that can block for others. It has no planeswalker subtype for Tam to count.",
+          "de": "Die Angriffsgrenze schützt nur diesen Walker, nicht dich oder andere Walker. Mit 0 entsteht ein Samurai, der auch andere verteidigen kann. Tam zählt hier keinen Walker-Untertyp."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Bracket 3 list: The Eternal Wanderer"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Saheeli, Sublime Artificer",
+      "oracle_id": "ab655810-f67e-4576-9174-35b16f5e3235",
+      "roles": [
+        "blockers"
+      ],
+      "job_profile": {
+        "oracle_id": "ab655810-f67e-4576-9174-35b16f5e3235",
+        "jobs": [
+          "blocker_later"
+        ]
+      },
+      "mechanics": {
+        "source": "saheeli_sublime_artificer",
+        "locator": "Saheeli, Sublime Artificer",
+        "text": {
+          "en": "Saheeli makes a Servo when you cast a noncreature spell while she is in play. Casting Saheeli does not give you a blocker immediately.",
+          "de": "Saheeli erzeugt einen Servo, wenn du einen Nichtkreatur-Spruch wirkst, während sie liegt. Sie zu wirken gibt dir nicht sofort einen Blocker."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Bracket 2 deck list"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Blasphemous Act",
+      "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10",
+      "roles": [
+        "creature_board_control"
+      ],
+      "job_profile": {
+        "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10",
+        "jobs": [
+          "board_density"
+        ]
+      },
+      "mechanics": {
+        "source": "blasphemous_act",
+        "locator": "Blasphemous Act",
+        "text": {
+          "en": "Every creature on the battlefield reduces the generic cost by one. The spell deals 13 to each creature, including Tam and your blockers. Seat count alone does not reduce its cost.",
+          "de": "Jede Kreatur im Spiel senkt die generischen Kosten um eins. Alle Kreaturen, auch Tam und deine Blocker, erhalten 13 Schaden. Die Sitzanzahl allein macht den Spruch nicht günstiger."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Bracket 2 deck list"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Birds of Paradise",
+      "oracle_id": "d3a0b660-358c-41bd-9cd2-41fbf3491b1a",
+      "roles": [
+        "unrestricted_fixing"
+      ],
+      "job_profile": {
+        "oracle_id": "d3a0b660-358c-41bd-9cd2-41fbf3491b1a",
+        "jobs": [
+          "tam_symbol"
+        ]
+      },
+      "mechanics": {
+        "source": "birds_of_paradise",
+        "locator": "Birds of Paradise",
+        "text": {
+          "en": "Once able to tap, Birds supplies any one colour without a spending restriction. It covers one symbol and is vulnerable to creature removal.",
+          "de": "Sobald der Vogel tappen darf, liefert er eine beliebige Farbe ohne Zweckbindung. Das deckt ein Symbol; Kreaturenentfernung trifft die Quelle."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "recommended_for_role",
+          "locator": "How Tam runs a Superfriends deck: five-colour activation",
+          "recommendation": {
+            "tags": [
+              "unrestricted_fixing"
+            ],
+            "why": {
+              "en": "The author makes room for Birds to provide a colour for Tam's activation.",
+              "de": "Der Autor reserviert einen Platz für den Vogel als Farbquelle für Tams Aktivierung."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oracle_name": "Teferi's Protection",
+      "oracle_id": "0d4ecdb1-ec90-497f-a7a4-1c68092b8757",
+      "roles": [
+        "wipe_response"
+      ],
+      "job_profile": {
+        "oracle_id": "0d4ecdb1-ec90-497f-a7a4-1c68092b8757",
+        "jobs": [
+          "wipe_response"
+        ]
+      },
+      "mechanics": {
+        "source": "teferis_protection",
+        "locator": "Teferi's Protection",
+        "text": {
+          "en": "Your permanents phase out. This can shelter walkers before a wipe resolves; it does not bring back cards already in the graveyard.",
+          "de": "Deine bleibenden Karten destabilisieren. So können Walker vor einer Massenentfernung ausweichen. Bereits im Friedhof liegende Karten kommen damit nicht zurück."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "listed_in_example",
+          "locator": "Bracket 4 deck list"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Delighted Halfling",
+      "oracle_id": "f9d3b046-0b95-4103-a630-4b3fb88bb60b",
+      "roles": [
+        "legendary_spell_fixing",
+        "colorless_mana"
+      ],
+      "job_profile": {
+        "oracle_id": "f9d3b046-0b95-4103-a630-4b3fb88bb60b",
+        "jobs": [
+          "legendary_cast_only"
+        ]
+      },
+      "mechanics": {
+        "source": "delighted_halfling",
+        "locator": "Delighted Halfling",
+        "text": {
+          "en": "One mode gives colourless. The coloured mode is for legendary spells only: it can cast Tam or a legendary walker, but not activate Tam.",
+          "de": "Ein Modus liefert farbloses Mana. Das farbige Mana ist nur für legendäre Sprüche: Es kann Tam oder einen legendären Walker wirken, nicht Tams Fähigkeit aktivieren."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "discussed",
+          "locator": "Bracket 3 upgrades: legendary spells"
+        }
+      ]
+    },
+    {
+      "oracle_name": "Wrenn and Realmbreaker",
+      "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1",
+      "roles": [
+        "unrestricted_fixing",
+        "graveyard_recovery"
+      ],
+      "job_profile": {
+        "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1",
+        "jobs": [
+          "tam_symbol",
+          "grave_rebuild"
+        ]
+      },
+      "mechanics": {
+        "source": "wrenn_and_realmbreaker",
+        "locator": "Wrenn and Realmbreaker",
+        "text": {
+          "en": "Wrenn gives each of your lands a one-colour tap ability; Wrenn does not tap for mana. The −7 emblem lets you cast permanent spells and play lands from your graveyard, not exile.",
+          "de": "Wrenn gibt jedem deiner Länder eine Manafähigkeit für eine beliebige Farbe; Wrenn selbst tappt nicht für Mana. Das −7-Emblem lässt dich Länder und bleibende Sprüche aus deinem Friedhof spielen, nicht aus dem Exil."
+        }
+      },
+      "guide": [
+        {
+          "source": "nerd_leagues",
+          "relationship": "recommended_for_role",
+          "locator": "How Tam runs a Superfriends deck: five-colour activation",
+          "recommendation": {
+            "tags": [
+              "unrestricted_fixing"
+            ],
+            "why": {
+              "en": "The author includes Wrenn so the lands can supply colours for Tam's ability.",
+              "de": "Der Autor nutzt Wrenn, damit die Länder Farben für Tams Fähigkeit liefern."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "oracle_name": "Nature's Lore",
+      "oracle_id": "78826359-fe63-44ad-adc4-a17ffcd710e4",
+      "roles": [
+        "land_search_fixing"
+      ],
+      "guide": [
+        {
+          "source": "shielded_lotus",
+          "relationship": "discussed",
+          "locator": "Early Game (C. K.; Landtypen / land types)"
+        }
+      ],
+      "mechanics": {
+        "source": "natures_lore_print",
+        "text": {
+          "en": "Can fetch nonbasic Forests too. The spell does not force tapped entry; the land's own rules still apply.",
+          "de": "Findet auch Nichtstandardländer vom Typ Wald. Der Spruch erzwingt keinen getappten Eintritt; eigene Regeln des Lands gelten."
+        }
+      }
+    },
+    {
+      "oracle_name": "Three Visits",
+      "oracle_id": "1b882a0e-0ede-4d1a-bd1a-9b7cffbcde8e",
+      "roles": [
+        "land_search_fixing"
+      ],
+      "guide": [
+        {
+          "source": "shielded_lotus",
+          "relationship": "discussed",
+          "locator": "Early Game (C. K.; Landtypen / land types)"
+        }
+      ],
+      "mechanics": {
+        "source": "three_visits_print",
+        "text": {
+          "en": "Can fetch nonbasic Forests too. The spell does not force tapped entry; the land's own rules still apply.",
+          "de": "Findet auch Nichtstandardländer vom Typ Wald. Der Spruch erzwingt keinen getappten Eintritt; eigene Regeln des Lands gelten."
+        }
+      }
+    }
+  ]
+}

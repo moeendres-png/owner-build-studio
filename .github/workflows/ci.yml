@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff lint and format check
+        run: |
+          ruff check src tests scripts web/backend.py
+          ruff format --check src tests scripts web/backend.py
+
+      - name: Unit tests
+        run: python -m pytest -q tests/unit
+
+      - name: JavaScript tests
+        run: node --test tests/js/*.test.mjs
+
+      - name: Privacy and 25 MB asset size guard
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          root = Path(".")
+          oversized = []
+          for p in root.rglob("*"):
+              if ".git" in p.parts or "dist-web" in p.parts or not p.is_file():
+                  continue
+              sz = p.stat().st_size
+              if sz >= 25 * 1024 * 1024:
+                  oversized.append((str(p), sz))
+          assert not oversized, f"Files >= 25 MB found: {oversized}"
+
+          path_re = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
+          email_re = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}", re.I)
+          leaks = []
+          for base in [root / "src", root / "tests", root / "scripts", root / "web", root / "data", root / "docs", root / "site_worker.js", root / "wrangler.jsonc"]:
+              if not base.exists():
+                  continue
+              files = [base] if base.is_file() else [p for p in base.rglob("*") if p.is_file()]
+              for p in files:
+                  if p.suffix in {".woff2", ".png", ".jpg", ".bin", ".gz"}:
+                      continue
+                  try:
+                      txt = p.read_text(encoding="utf-8")
+                  except UnicodeDecodeError:
+                      continue
+                  for m in path_re.finditer(txt):
+                      leaks.append((str(p), "username_path", m.group(0)))
+                  for m in email_re.finditer(txt):
+                      leaks.append((str(p), "private_email", m.group(0)))
+          assert not leaks, f"Privacy leaks detected: {leaks[:20]}"
+          print("Privacy and < 25 MB checks passed.")
+          PY
