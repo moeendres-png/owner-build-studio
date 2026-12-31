@@ -36,7 +36,8 @@ Standalone, Owner-only Commander **BUILD** Studio for **Chulane, Teller of Tales
 
 - **Strictly forbidden in repo, logs, tests, handoffs, and web bundles:** credentials, API keys, tokens, passwords (`LOCAL_ONLY`), private e-mail addresses, real names of private persons, machine identifiers, and local username paths (`/home/...`, `/Users/...`).
 - **Public repository (Owner decision 2026-12-31):** Everything committed is readable by anyone.
-- **Data licences:** Data of a source that forbids passing it on stays out.
+- **Release (Owner decision 2026-12-31, E34 in `commander-playtest-lab`):** The Owner's own data that is not truly sensitive may be published and passed on: collection, box labels, decks, ratings, exports (the web bundle still carries no storage locations, see below).
+- **Third-party data:** The Owner's release is no permission from another site. `src/owner_build_studio/sources.py` records each source's terms and never a permission we do not have. Files already committed from a source that forbids passing them on stay until the Owner decides (issue #7); new ones stay out unless the Owner decides otherwise for that source.
 - **Live PC DB:** Only the local program on the Owner's PC writes to the Owner's live database. Agents work exclusively on isolated scratch copies.
 - **Web bundle hygiene:** Never include physical storage locations, local file paths, credentials, or personal data in any static web bundle. Every committed file and web asset must stay `< 25 MB` (Cloudflare Workers static asset limit).
 - **No telemetry:** Outward requests are limited to public card images/data (without referrer or credentials) and explicitly allowed price fetches (§3).
