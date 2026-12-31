@@ -34,6 +34,10 @@ Code and data notes name some documents and scripts that are not in this reposit
 `docs/STUDIO_DECKBUILDER.md` or `docs/analysis-reports/…`), and issue numbers such as `#1637`. They
 belong to `commander-playtest-lab`, where this Studio was split off.
 
+## Documents and data
+
+`docs/README.md` lists the documents. `data/` holds everything BUILD reads plus the research and provenance behind the ratings; the web build takes its share from there (`scripts/build_web.py`).
+
 ## Governance
 
 Binding rules for all contributors and agents live in [AGENTS.md](AGENTS.md).
