@@ -490,8 +490,8 @@ QUALIFIED_SOURCES: tuple[EvidenceSource, ...] = (
             "EDHTop16: unclear (no documented rate limit, no automated retrieval built); TopDeck.gg: "
             "API v2 only with an Owner key (5/50/100 req/min by tier, attribution required, omit "
             "player names). Owner decision #1557 point 3: no TopDeck API key is created while no "
-            "cEDH reference is wanted, so no TopDeck retrieval (scripts/collect_topdeck_decks.py "
-            "stays closed without a key)."
+            "cEDH reference is wanted, so no TopDeck retrieval (the collector stays in "
+            "commander-playtest-lab, closed without a key)."
         ),
         reproducibility="DYNAMIC_EPHEMERAL_WEB",
         bias_risks=(

@@ -1,74 +1,72 @@
-# Owner Build Studio — Static Web Build & Cloudflare Workers Deployment
+# Owner Build Studio: web version on Cloudflare
 
-Owner Build Studio runs directly in the browser via Python/WebAssembly (`Pyodide`, `web/`) and
-serves static assets behind Cloudflare Workers Static Assets (`wrangler.jsonc`, `site_worker.js`)
-and Cloudflare Access.
+The Studio runs as Python in the browser (Pyodide, `web/`), on the PC and on the phone. Cloudflare only
+serves files. Decks, notes and drafts stay in the browser of each device; nothing is sent anywhere except
+the requests for card images at Scryfall.
 
-> **Owner-only boundary (`AGENTS.md` §7):** Building and locally verifying the bundle may be done by
-> agents. Publishing to Cloudflare, creating or changing Cloudflare Access applications/policies,
-> and managing domains or secrets are strictly Owner-only actions.
+> **Owner-only (`AGENTS.md` §7):** connecting, publishing, Access rules and variables. Agents build and
+> check the package locally.
 
-## 1. Local Static Bundle Build
+## 1. Set up once (Owner)
 
-Prepare a freshly seeded SQLite store (never the Owner's live PC database):
+Keep this order: the sign-in then stands before anything of the Studio is online. Menu names can differ.
+
+1. Cloudflare **Workers & Pages → Create application**: publish an empty template ("Hello World") with
+   exactly the name `owner-build-studio`.
+2. If the account has never used Zero Trust: open **Zero Trust** once, choose a team name and the free
+   plan. Then open the Worker, tab **Access → Protect this Worker behind Access → All traffic**, policy
+   **Cloudflare account**, then **Apply Access**
+   ([guide](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)). Nobody else may
+   be a member of the account.
+3. Check in a private window: the address must lead to the sign-in. Only then go on.
+4. Worker **Settings → Variables and Secrets**, add two text variables:
+   - `ACCESS_TEAM_DOMAIN`: `<team>.cloudflareaccess.com`, the domain shown on the sign-in page
+   - `ACCESS_AUD`: Zero Trust **Access → Applications →** the application of this Worker, field
+     **Application Audience (AUD) Tag**
+5. Worker **Settings → Builds → Connect**: this GitHub repository, branch `main`. The build command stays
+   empty, the deploy command stays `npx wrangler deploy`. Add the build variable
+   `SKIP_DEPENDENCY_INSTALL` = `1` and switch off builds for other branches.
+6. Start the build. The first one takes several minutes, because it seeds the whole database.
+7. Open the address, sign in, and check in a private window that it still asks for the sign-in.
+
+After that every merge to `main` publishes by itself, with the Scryfall card file of that day.
+
+If the page only shows "Sign-in check is not set up", the two variables of step 4 are missing. If it shows
+"Forbidden", one of them is wrong.
+
+## 2. What protects the site
+
+- Cloudflare Access asks for the sign-in before the Worker runs.
+- `site_worker.js` checks the signed Access token of every request again. It serves nothing (`403`) when a
+  variable is missing or the token does not fit. Only `wrangler dev` on `localhost` works without them.
+- `keep_vars` in `wrangler.jsonc` keeps the two variables when a new version is published.
+
+## 3. What is in the package
+
+`scripts/build_cloudflare.sh` is what Cloudflare runs. It calls
+`scripts/build_web.py --from-repo --requests web/requests.json`, which
+
+- seeds a fresh store from `data/` and today's Scryfall card file, with the starter decks of Chulane and Tam;
+- removes storage locations and refuses drafts, marks, notes and price tables;
+- scans the package, the database and the data files for private e-mail addresses and local user paths, and keeps every file below 25 MB;
+- packs the 7 pages with English first and German to switch on, and the slow first answers ready-made.
+
+The Owner's own database on the PC is never read.
+
+`web/requests.json` lists the answers to prepare. Record it again when pages ask for something new: delete
+it and build with Playwright installed. An outdated entry only makes the first load slower; the build
+prints how many it could not answer.
+
+## 4. Check locally
 
 ```bash
-python3 scripts/build_web.py \
-  --store /tmp/obs-m4-store \
-  --out ./dist-web \
-  --data-date 2026-12-31 \
-  --requests /tmp/obs-requests.json
-```
-
-Key guarantees enforced by `scripts/build_web.py`:
-
-- **7 BUILD pages + `curated_view/index.html`:** Zero PLAY, SIMULATE, or `nur_pc.html` pages.
-- **English default (`/`), German toggleable:** `web.json["language"]` sets
-  `{"key": "studio.workspace.language", "first": "en"}`.
-- **Pre-baked responses:** Stored under `web.json["answers"]` with SQLite table-group provenance.
-- **Privacy & size guards (fail closed):**
-  - Strips `card_location` rows and blocks any physical storage location marker in the packed store
-    and pre-baked JSON answers.
-  - Refuses stores with personal working drafts/marks/notes or `PRICE_TABLES` unless explicitly
-    requested (`--allow-prices`).
-  - Scans output assets for private emails and local username paths (`/home/...`, `/Users/...`).
-  - Enforces Cloudflare's `< 25 MB` single-asset limit on every file in `./dist-web`.
-
-## 2. Local Verification
-
-Run the Node tests for `site_worker.js` (Access JWT RS256 fail-closed `403`, `/` -> `/shell.html`,
-English `404`), OPFS slot migration, and UI contracts:
-
-```bash
+bash scripts/build_cloudflare.sh          # writes ./dist-web
 node --test tests/js/*.test.mjs
+npx wrangler dev                          # builds, then serves on localhost; publishes nothing
 ```
 
-Preview locally with Wrangler (does not publish):
+## 5. Limits and moving decks
 
-```bash
-npx wrangler dev
-```
-
-## 3. Owner-Only Cloudflare Workers + Access Deployment
-
-Always configure **Cloudflare Access BEFORE uploading assets**:
-
-1. Create a Cloudflare Access self-hosted application protecting the target hostname (all paths
-   `/*`, Owner identity policy only). Note the Team Domain (`ACCESS_TEAM_DOMAIN`) and Application
-   Audience tag (`ACCESS_AUD`).
-2. Confirm `wrangler.jsonc` keeps `"workers_dev": false`, `"preview_urls": false`, and
-   `"run_worker_first": true`.
-3. Set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` as Worker variables/secrets so `site_worker.js`
-   independently verifies `Cf-Access-Jwt-Assertion` (RS256, fail-closed `403` with
-   `Cache-Control: no-store`) as defense in depth.
-4. Build `./dist-web` from a clean commit and deploy as the Owner:
-
-```bash
-npx wrangler deploy
-```
-
-## 4. Deck Exchange with Commander Playtest Lab
-
-Decks edited in Owner Build Studio stay browser-local (OPFS) and can be backed up via the shell
-Backup dialog (`.json.gz`). To playtest or simulate a deck in `commander-playtest-lab`, export it
-from the builder as a plain text list (`1 Card Name` per line) and paste/import it in CPL PLAY.
+- Devices do not sync. Deleting the website data of the browser deletes the decks there; save a backup
+  first (**Backup** in the frame, then **Save backup**, `.json.gz`).
+- To play or simulate, export the deck as a text list and paste it in `commander-playtest-lab`.

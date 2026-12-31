@@ -37,9 +37,9 @@ function setup({ certs = () => Response.json({ keys: [publicJwk] }) } = {}) {
   return { team, env, served, fetched };
 }
 
-function ask(env, path, jwt, method = "GET") {
+function ask(env, path, jwt, method = "GET", origin = "https://studio.example") {
   const headers = jwt === undefined ? {} : { "Cf-Access-Jwt-Assertion": jwt };
-  return worker.fetch(new Request(`https://studio.example${path}`, { method, headers }), env);
+  return worker.fetch(new Request(`${origin}${path}`, { method, headers }), env);
 }
 
 test("a valid token gets / -> /shell.html, assets, and English 404 on unknown routes/methods", async () => {
@@ -129,25 +129,44 @@ test("only one of ACCESS_TEAM_DOMAIN / ACCESS_AUD fails closed with 403", async 
   }
 });
 
-test("without Access env vars, local dev serves / -> /shell.html and English 404", async () => {
+test("without Access env vars nothing is served on a public address", async () => {
+  const { team, env, served, fetched } = setup();
+  delete env.ACCESS_TEAM_DOMAIN;
+  delete env.ACCESS_AUD;
+  for (const jwt of [undefined, await token(team)]) {
+    for (const path of ["/", "/web.json", "/none"]) {
+      const resp = await ask(env, path, jwt);
+      assert.equal(resp.status, 403);
+      assert.equal(resp.headers.get("Cache-Control"), "no-store");
+      assert.match(await resp.text(), /ACCESS_TEAM_DOMAIN and ACCESS_AUD/);
+    }
+  }
+  assert.deepEqual([served, fetched], [[], []]);
+});
+
+test("without Access env vars, wrangler dev on this computer serves the site", async () => {
   const { env, served, fetched } = setup();
   delete env.ACCESS_TEAM_DOMAIN;
   delete env.ACCESS_AUD;
-  assert.equal((await ask(env, "/")).status, 200);
-  assert.equal((await ask(env, "/web.json")).status, 200);
-  const unknown = await ask(env, "/none");
+  const local = (path) => ask(env, path, undefined, "GET", "http://localhost:8787");
+  assert.equal((await local("/")).status, 200);
+  assert.equal((await local("/web.json")).status, 200);
+  const unknown = await local("/none");
   assert.deepEqual([unknown.status, await unknown.text()], [404, "Not found"]);
   assert.deepEqual(served, ["/shell.html", "/web.json", "/none"]);
   assert.deepEqual(fetched, []);
 });
 
-test("wrangler.jsonc enforces owner-build-studio, run_worker_first, workers_dev=false, preview_urls=false", async () => {
+test("wrangler.jsonc enforces owner-build-studio, run_worker_first, one address, kept variables, repository build", async () => {
   const raw = await readFile(new URL("../../wrangler.jsonc", import.meta.url), "utf8");
   const cfg = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, ""));
   assert.equal(cfg.name, "owner-build-studio");
   assert.equal(cfg.main, "site_worker.js");
   assert.equal(cfg.compatibility_date, "2026-12-31");
-  assert.equal(cfg.workers_dev, false);
+  assert.equal(cfg.workers_dev, true);
+  // A deploy without keep_vars deletes the two Access variables set in the dashboard.
+  assert.equal(cfg.keep_vars, true);
+  assert.equal(cfg.build.command, "bash scripts/build_cloudflare.sh");
   assert.equal(cfg.preview_urls, false);
   assert.equal(cfg.assets.directory, "./dist-web");
   assert.equal(cfg.assets.binding, "ASSETS");

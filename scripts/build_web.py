@@ -39,6 +39,9 @@ STATIC = ROOT / "src" / "owner_build_studio" / "static"
 CHULANE = "Chulane, Teller of Tales"
 TAM = "Tam, the Possibility"
 
+TAM_EVIDENCE = "data/research/tam_evidence_20261211"
+SCRYFALL_BULK = "https://api.scryfall.com/bulk-data/oracle-cards"
+
 PAGES = (
     "tisch.html",
     "index.html",
@@ -62,7 +65,7 @@ DATA = (
     "data/research/chulane_rubric_v2_20261118",
     "data/research/chulane_rubric_v4_20261204",
     "data/research/deckbuilder_1655/spellbook_shell_templates.json",
-    "data/research/tam_evidence_20261211",
+    TAM_EVIDENCE,
 )
 DATA_PATTERNS = ("data/research/deckbuilder_1655/mtgjson_printings_1655_*.jsonl",)
 
@@ -208,6 +211,52 @@ def runtime_files(
     )
 
 
+# -- fresh store from the repository ------------------------------------------------------------
+
+
+def latest_card_file(cache: Path) -> tuple[Path, str]:
+    """Today's public card facts (Scryfall ``oracle_cards`` bulk file) and their date."""
+    headers = {"User-Agent": "owner-build-studio/1.0", "Accept": "application/json"}
+    about = urllib.request.Request(SCRYFALL_BULK, headers=headers)
+    with urllib.request.urlopen(about, timeout=60) as response:
+        entry = json.loads(response.read())
+    url = str(entry["jsonl_download_uri"])
+    cache.mkdir(parents=True, exist_ok=True)
+    held = cache / url.rsplit("/", 1)[-1]
+    if not held.is_file():
+        part = held.with_name(held.name + ".part")
+        with (
+            urllib.request.urlopen(
+                urllib.request.Request(url, headers=headers), timeout=120
+            ) as response,
+            part.open("wb") as target,
+        ):
+            shutil.copyfileobj(response, target)
+        part.replace(held)
+    return held, str(entry["updated_at"])[:10]
+
+
+def seed_store(folder: Path, cards: Path) -> None:
+    """Fill ``folder`` from the repository data and ``cards``: both starter decks, no user state."""
+    from owner_build_studio import import_all
+    from owner_build_studio.__main__ import main as studio
+    from owner_build_studio.store import StudioStore
+    from owner_build_studio.tam_evidence_import import import_tam_evidence_datasets
+
+    command = ["--data", str(folder), "import-all", "--commander", CHULANE]
+    if studio([*command, "--from-repo", "--scryfall", str(cards)]):
+        raise SystemExit("import-all --from-repo failed")
+    store = StudioStore.open(folder)
+    try:
+        import_tam_evidence_datasets(store, ROOT / TAM_EVIDENCE, commander_name=TAM)
+        seeded = import_all._seed_repo_deck(store, TAM)
+        if seeded.get("cards") != 100:
+            raise SystemExit(f"Tam starter deck is incomplete: {seeded}")
+        store.compact()
+    finally:
+        store.close()
+
+
 # -- SQLite store hygiene & chunking -----------------------------------------------------------
 
 
@@ -297,6 +346,18 @@ def _contains_location(value: object, markers: list[str]) -> str | None:
     return None
 
 
+def _refuse_private_text(name: str, content: bytes) -> None:
+    """Refuse a user name in a path or a private e-mail address; quick byte checks come first."""
+    if (b"/home/" in content or b"/Users/" in content) and (
+        m := _USERNAME_PATH_RE.search(content.decode("utf-8", errors="ignore"))
+    ):
+        raise SystemExit(f"Username path leak in {name}: {m.group(0)!r}")
+    if b"@" in content and (
+        m := _PRIVATE_EMAIL_RE.search(content.decode("utf-8", errors="ignore"))
+    ):
+        raise SystemExit(f"Private email leak in {name}: {m.group(0)!r}")
+
+
 def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[str, ...]) -> None:
     """Fail closed if storage locations, private emails, username paths, or >= 25 MB files exist."""
     with contextlib.closing(sqlite3.connect(database)) as db:
@@ -308,6 +369,11 @@ def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[
     for marker in markers:
         if marker.encode("utf-8") in raw_db:
             raise SystemExit(f"Storage location marker found in web SQLite store: {marker!r}")
+
+    # The archives in the package are compressed, so their content is checked at its source.
+    _refuse_private_text("the web store", raw_db)
+    for name, content in data_files().items():
+        _refuse_private_text(name, content)
 
     fest = folder / "fest"
     if fest.is_dir():
@@ -338,11 +404,7 @@ def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[
             raise SystemExit(f"Oversized bundle asset (>= 25 MB): {path.relative_to(folder)}")
         if path.suffix in {".bin", ".wasm", ".zip", ".woff2", ".gz", ".png", ".jpg"}:
             continue
-        text = path.read_text(encoding="utf-8", errors="ignore")
-        if ("/home/" in text or "/Users/" in text) and (m := _USERNAME_PATH_RE.search(text)):
-            raise SystemExit(f"Username path leak in {path.relative_to(folder)}: {m.group(0)!r}")
-        if "@" in text and (m := _PRIVATE_EMAIL_RE.search(text)):
-            raise SystemExit(f"Private email leak in {path.relative_to(folder)}: {m.group(0)!r}")
+        _refuse_private_text(str(path.relative_to(folder)), path.read_bytes())
 
 
 def refuse_private_state(database: Path, *, allow_prices: bool = False) -> None:
@@ -570,6 +632,12 @@ def prepare(
                 reads.setdefault(name, set()).update(groups)
                 if not filled:
                     sections[name] = {"value": value}
+    if unanswered := sorted(set(reads) - set(answers) - set(homes)):
+        print(
+            f"{len(unanswered)} recorded requests without a prepared answer:",
+            *unanswered,
+            sep="\n  ",
+        )
     for key, answer in answers.items():
         answer["reads"] = sorted(reads[key])
     for name, entry in sections.items():
@@ -785,11 +853,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument(
+    origin = parser.add_mutually_exclusive_group(required=True)
+    origin.add_argument(
         "--store",
         type=Path,
-        required=True,
         help="freshly seeded Studio data directory containing studio.sqlite3",
+    )
+    origin.add_argument(
+        "--from-repo",
+        action="store_true",
+        help="seed a fresh store from this repository and today's Scryfall card file",
     )
     parser.add_argument(
         "--out",
@@ -808,7 +881,9 @@ def main() -> int:
         type=Path,
         help="optional existing verified web bundle tar.gz to reuse pinned runtime/ and site/ offline",
     )
-    parser.add_argument("--data-date", required=True, help="card catalog date (YYYY-MM-DD)")
+    parser.add_argument(
+        "--data-date", help="card catalog date (YYYY-MM-DD); only with --store, where it is needed"
+    )
     parser.add_argument(
         "--requests",
         type=Path,
@@ -830,6 +905,8 @@ def main() -> int:
         help="optional output path (outside repository) for a Cloudflare Pages ZIP",
     )
     args = parser.parse_args()
+    if bool(args.store) != bool(args.data_date):
+        parser.error("--data-date belongs to --store; --from-repo takes the date of the card file")
 
     if str(ROOT / "src") not in sys.path:
         sys.path.insert(0, str(ROOT / "src"))
@@ -839,6 +916,8 @@ def main() -> int:
     folder: Path = args.out.resolve()
     if folder.is_relative_to(ROOT) and folder != (ROOT / "dist-web").resolve():
         raise SystemExit("--out inside the repository is only allowed for ./dist-web")
+    if args.from_repo and folder == (ROOT / "dist-web").resolve() and folder.exists():
+        shutil.rmtree(folder)  # the ignored output of an earlier build
     if folder.exists() and any(folder.iterdir()):
         raise SystemExit(f"{folder} is not empty")
     if not args.allow_dirty and git("status", "--porcelain", "--untracked-files=no"):
@@ -855,16 +934,21 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as scratch:
         database = Path(scratch) / "studio.sqlite3"
-        packed_store(args.store / "studio.sqlite3", database)
+        seeded, data_date = args.store, args.data_date
+        if args.from_repo:
+            cards, data_date = latest_card_file(args.cache)
+            seeded = Path(scratch) / "seeded"
+            seed_store(seeded, cards)
+        packed_store(seeded / "studio.sqlite3", database)
         refuse_private_state(database, allow_prices=args.allow_prices)
         removed_locations = strip_web_private_data(database)
-        normalize_web_timestamps(database, args.data_date)
+        normalize_web_timestamps(database, data_date)
         requests = (
             json.loads(args.requests.read_text(encoding="utf-8"))
             if args.requests and args.requests.is_file()
             else recorded_requests(database)
         )
-        if args.requests:
+        if args.requests and not args.requests.is_file():
             args.requests.write_text(json.dumps(requests, indent=1), encoding="utf-8")
         answers, sections = prepare(out, database, requests)
         store = store_parts(out, database)
@@ -887,7 +971,7 @@ def main() -> int:
             "groups": sorted([*(group.value for group in cache.Group), "sources"]),
             "compute": list(COMPUTE),
             "language": {"key": "studio.workspace.language", "first": "en"},
-            "database": {**store, "date": args.data_date},
+            "database": {**store, "date": data_date},
             "archives": archives,
             "answers": answers,
         }

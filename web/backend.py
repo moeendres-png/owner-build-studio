@@ -8,6 +8,7 @@ SQLite table groups changed so the frame knows which pre-baked or cached answers
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import sys
@@ -138,9 +139,11 @@ def _prepared_sections() -> None:
 
     def wrap(name: str, original: Callable[..., object]) -> Callable[..., object]:
         entry = prepared[name]
+        # The report passes the usual commander explicitly; that is still the prepared section.
+        defaults = {key: p.default for key, p in inspect.signature(original).parameters.items()}
 
         def section(*args: object, **kwargs: object) -> object:
-            given = {key: value for key, value in kwargs.items() if value is not None}
+            given = {k: v for k, v in kwargs.items() if v is not None and v != defaults.get(k)}
             assert _versions is not None
             if (
                 _packed_store

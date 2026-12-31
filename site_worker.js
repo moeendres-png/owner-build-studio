@@ -1,8 +1,8 @@
 // Static assets are served by Cloudflare Workers Assets, with every request passing through this
 // Worker first (assets.run_worker_first): "/" loads /shell.html, valid GET/HEAD assets pass
-// through, everything else returns 404. Cloudflare Access sits in front of the site; when
-// ACCESS_TEAM_DOMAIN or ACCESS_AUD is configured, the RS256 Cf-Access-Jwt-Assertion header is
-// verified here as defense in depth (fail-closed 403 + Cache-Control: no-store).
+// through, everything else returns 404. Cloudflare Access sits in front of the site, and the RS256
+// Cf-Access-Jwt-Assertion header is verified here as well (403 + Cache-Control: no-store). Without
+// ACCESS_TEAM_DOMAIN and ACCESS_AUD nothing is served, except to this computer (wrangler dev).
 const CERTS_MAX_AGE_MS = 10 * 60 * 1000;
 // An unknown key id must not trigger a fetch per request: at most one refetch in this window.
 const CERTS_MIN_REFETCH_MS = 30 * 1000;
@@ -74,17 +74,20 @@ async function asset(env, url, request) {
   return next ? env.ASSETS.fetch(new Request(new URL(next, url), request)) : response;
 }
 
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const refused = (text) => new Response(text, { status: 403, headers: { "Cache-Control": "no-store" } });
 const notFound = () => new Response("Not found", { status: 404 });
 
 export default {
   async fetch(request, env) {
     const { ACCESS_TEAM_DOMAIN: domain, ACCESS_AUD: audience } = env;
-    // One setting without the other is a misconfiguration: fail closed rather than serve unchecked.
-    if (domain || audience) {
-      const token = request.headers.get("Cf-Access-Jwt-Assertion");
-      if (!domain || !audience || !token || !(await signedIn(token, domain, audience))) {
-        return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
+    if (!domain || !audience) {
+      if (domain || audience || !LOCAL_HOSTS.has(new URL(request.url).hostname)) {
+        return refused("Sign-in check is not set up: ACCESS_TEAM_DOMAIN and ACCESS_AUD are needed (docs/WEB.md).");
       }
+    } else {
+      const token = request.headers.get("Cf-Access-Jwt-Assertion");
+      if (!token || !(await signedIn(token, domain, audience))) return refused("Forbidden");
     }
     if (!["GET", "HEAD"].includes(request.method)) return notFound();
     const url = new URL(request.url);

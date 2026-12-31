@@ -1,10 +1,14 @@
+// Cloudflare builds and serves the web version straight from this repository (docs/WEB.md).
 {
-  // Local check only: `npx wrangler dev`. Deployment & Access setup: docs/WEB.md (Owner-only).
   "name": "owner-build-studio",
   "main": "site_worker.js",
   "compatibility_date": "2026-12-31",
-  "workers_dev": false,
+  // One address, behind the sign-in; no second address per version.
+  "workers_dev": true,
   "preview_urls": false,
+  // ACCESS_TEAM_DOMAIN and ACCESS_AUD are set in the dashboard; a deploy must not delete them.
+  "keep_vars": true,
+  "build": { "command": "bash scripts/build_cloudflare.sh" },
   "assets": {
     "directory": "./dist-web",
     "binding": "ASSETS",
