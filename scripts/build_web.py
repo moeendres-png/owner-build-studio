@@ -104,7 +104,7 @@ _GENERIC_LOCATION_NAMES = frozenset(
 
 _USERNAME_PATH_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
 _PRIVATE_EMAIL_RE = re.compile(
-    r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}",
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}",
     re.IGNORECASE,
 )
 
@@ -339,9 +339,9 @@ def verify_no_private_data(folder: Path, database: Path, removed_markers: tuple[
         if path.suffix in {".bin", ".wasm", ".zip", ".woff2", ".gz", ".png", ".jpg"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
-        if m := _USERNAME_PATH_RE.search(text):
+        if ("/home/" in text or "/Users/" in text) and (m := _USERNAME_PATH_RE.search(text)):
             raise SystemExit(f"Username path leak in {path.relative_to(folder)}: {m.group(0)!r}")
-        if m := _PRIVATE_EMAIL_RE.search(text):
+        if "@" in text and (m := _PRIVATE_EMAIL_RE.search(text)):
             raise SystemExit(f"Private email leak in {path.relative_to(folder)}: {m.group(0)!r}")
 
 

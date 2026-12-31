@@ -58,7 +58,7 @@ jobs:
           assert not oversized, f"Files >= 25 MB found: {oversized}"
 
           path_re = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
-          email_re = re.compile(r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}", re.I)
+          email_re = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}", re.I)
           leaks = []
           for base in [root / "src", root / "tests", root / "scripts", root / "web", root / "data", root / "docs", root / "site_worker.js", root / "wrangler.jsonc"]:
               if not base.exists():

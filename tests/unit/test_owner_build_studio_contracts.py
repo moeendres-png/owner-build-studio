@@ -234,7 +234,7 @@ def test_privacy_and_file_size_limits() -> None:
 
     path_re = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+/")
     email_re = re.compile(
-        r"[A-Za-z0-9._%+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}",
+        r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|gmx|web)\.[A-Za-z]{2,}",
         re.IGNORECASE,
     )
     leaks: list[tuple[str, str, str]] = []
