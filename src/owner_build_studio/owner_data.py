@@ -34,22 +34,3 @@ def owner_data_root() -> Path | None:
     if not value:
         value = os.environ.get(LEGACY_OWNER_DATA_ENV, "").strip()
     return Path(value).expanduser() if value else None
-
-
-def is_owner_data(relative: str) -> bool:
-    """True when ``relative`` (POSIX, from the project root) is one of the owner-data paths."""
-    for entry in OWNER_DATA_PATHS:
-        if entry.endswith("/"):
-            if relative.startswith(entry) or relative == entry.rstrip("/"):
-                return True
-        elif relative == entry:
-            return True
-    return False
-
-
-def owner_data_path(root: str | Path, relative: str) -> Path:
-    """``root/relative``, or the same path under the private folder for an owner-data path."""
-    private = owner_data_root()
-    if private is not None and is_owner_data(relative):
-        return private / relative
-    return Path(root) / relative

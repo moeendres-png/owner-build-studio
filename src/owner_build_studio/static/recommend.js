@@ -129,9 +129,6 @@ const StudioRecommend = (() => {
       h("div", { class: "chips", role: "group", "aria-label": copy("Filter the cards", "Karten filtern") },
         FILTERS.map(([key, en, de, test]) => chip(`filter:${key}`, `${copy(en, de)} (${num(chosen.recommendations.filter(test).length)})`, key === view.filter, () => { view.filter = key; }))),
       h("p", { class: "note" }, copy("Each cut is meant for one swap alone and is recomputed after a takeover.", "Jeder Schnitt gilt für einen Tausch allein und wird nach einer Übernahme neu berechnet.")),
-      deps.canTest() && chosen.recommendations.some((card) => taken(deps, card))
-        ? h("p", { class: "actions needs-engine" }, h("button", { type: "button", class: "primary small", dataset: { focus: "test" }, onclick: () => deps.saveAndTest() }, copy("Save and test in games", "Speichern und in Spielen testen")),
-          h("span", { class: "note" }, copy("Plays the saved revision and your new list with the same seeds against the same opponents.", "Spielt den gespeicherten Stand und deine neue Liste mit gleichen Seeds gegen dieselben Gegner."))) : null,
       cards.length
         ? h("ul", { class: "recommend-list" }, cards.map((card) => row(h, deps, data, card)))
         : h("p", { class: "muted", role: "status" }, copy("No card matches this filter.", "Keine Karte passt zu diesem Filter.")),

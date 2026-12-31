@@ -28,6 +28,12 @@ OWNER_BUILD_STUDIO_DATA=/tmp/obs-store \
   /tmp/venv-obs/bin/python -m owner_build_studio serve --host 127.0.0.1 --port 8765
 ```
 
+## Where older documents live
+
+Code and data notes name some documents and scripts that are not in this repository (for example
+`docs/STUDIO_DECKBUILDER.md` or `docs/analysis-reports/…`), and issue numbers such as `#1637`. They
+belong to `commander-playtest-lab`, where this Studio was split off.
+
 ## Governance
 
 Binding rules for all contributors and agents live in [AGENTS.md](AGENTS.md).

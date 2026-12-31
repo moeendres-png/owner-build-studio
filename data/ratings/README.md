@@ -1,6 +1,6 @@
 # Kartenbewertungen für Chulane und Tam
 
-Die einzigen Bewertungen, die Studio und Tierliste lesen. Lader: `src/commander_lab/studio/ratings.py`.
+Die einzigen Bewertungen, die Studio und Tierliste lesen. Lader: `src/owner_build_studio/ratings.py`.
 Ein geänderter Datensatz ohne passenden Eintrag in `manifest.json` wird abgewiesen.
 
 ## Herkunft

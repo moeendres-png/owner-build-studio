@@ -42,7 +42,7 @@ _SOURCE_DATA_COMMANDS = (
 
 
 # These importers commit file by file; all others write one transaction.
-_PER_FILE_COMMANDS = ("import-edhrec-delta", "import-simulation")
+_PER_FILE_COMMANDS = ("import-edhrec-delta",)
 
 
 def _parser() -> argparse.ArgumentParser:

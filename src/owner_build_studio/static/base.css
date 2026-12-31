@@ -171,7 +171,6 @@ label{color:var(--muted)}
 
 /* ---------- panels and cards ---------- */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-2);padding:var(--sp-4);box-shadow:var(--shadow-1)}
-.panel.raised{background:var(--panel2);box-shadow:var(--shadow-2)}
 
 /* ---------- tables: zebra, sticky header, numerals ---------- */
 table{border-collapse:collapse;width:100%}
@@ -239,7 +238,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .shell-pop[hidden]{display:none}
 .shell-pop h2{font-family:var(--font-body);font-size:var(--fs-s);text-transform:uppercase;letter-spacing:var(--track-micro);color:var(--muted);margin:0 0 var(--sp-1);font-weight:600}
 .shell-pop p{margin:0;font-size:var(--fs-m)}
-.shell-pop .shell-pop-reason{color:var(--muted);font-size:var(--fs-s)}
 .shell-pop #data-state{min-height:0;max-height:none;overflow:visible}
 .shell-pop details.datastate{margin:0;border-color:var(--line-strong)}
 /* the commander's own card art is the badge; on pages with a commander choice the select lies on top of it */

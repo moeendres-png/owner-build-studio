@@ -66,3 +66,15 @@ body.build-studio #finder-focus .focus-summary {
   body.build-studio #finder-focus a { margin-inline-start: 0; }
   body.build-studio #finder-focus .focus-advice { display: none; }
 }
+/* phones: the filter chips stay one scrolling row, and two cards fit side by side */
+@media (max-width: 600px) {
+  body.build-studio #pool-bar > a,
+  body.build-studio #finder-focus a { display: none; }
+  body.build-studio #finder-focus .focus-row { flex-wrap: nowrap; overflow-x: auto; }
+  body.build-studio #finder-focus .focus-group { flex: none; flex-wrap: nowrap; }
+  body.build-studio #finder-focus .focus-line { margin-top: var(--sp-1); }
+  body.build-studio #pool-body .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  /* the green badge already names the copies in the deck */
+  body.build-studio #pool-body .tile .tile-actions .count { display: none; }
+  body.build-studio #pool-body .tile .tile-row { flex-wrap: wrap; gap: 2px; }
+}
