@@ -62,8 +62,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1118)
     args = ap.parse_args()
     sys.path.insert(0, str(Path(args.repo) / "src"))
-    from commander_lab.studio import strength, strength_view
-    from commander_lab.studio.store import StudioStore
+    from owner_build_studio import strength, strength_view
+    from owner_build_studio.store import StudioStore
 
     load = lambda p: [json.loads(x) for x in Path(p).read_text(encoding="utf-8").splitlines()]  # noqa: E731
     facts = {r["name"]: r for r in load(args.facts)}

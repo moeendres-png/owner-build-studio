@@ -216,7 +216,7 @@ def main() -> None:
 
     repo = Path(args.repo)
     sys.path.insert(0, str(repo / "src"))
-    from commander_lab.studio import castability
+    from owner_build_studio import castability
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

@@ -128,7 +128,7 @@ async function openDeckDetail(item) {
         if (copied.commanders && copied.commanders.length) {
           const msg = buildCopyToast(
             copied,
-            copy("Opened in the deck builder: review the deck list, check missing cards, or start a game.", "Im Deckbau geöffnet: Kartenliste prüfen, fehlende Karten sichten oder eine Partie starten.")
+            copy("Opened in the deck builder: review the deck list and check missing cards.", "Im Deckbau geöffnet: Kartenliste prüfen und fehlende Karten sichten.")
           );
           rememberPendingToast(msg);
           StudioUI.toast(msg);

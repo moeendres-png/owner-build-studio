@@ -623,7 +623,7 @@ def scan_card(card: Card, g5: bool = True) -> dict[str, list[Hit]]:
     # anti: non-creature, non-land cards that draw or ramp (uses the Studio's own role rules)
     front = card["faces"][0]
     if not card["is_creature_front"] and not card["is_land_front"] and card["has_oracle_text"]:
-        from commander_lab.studio import roles  # imported late: needs PYTHONPATH=<checkout>/src
+        from owner_build_studio import roles  # imported late: needs PYTHONPATH=<checkout>/src
 
         found = roles.classify_oracle_roles(front["type_line"] or "", front["oracle_text"] or "")
         flagged = [
