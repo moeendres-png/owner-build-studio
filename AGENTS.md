@@ -8,7 +8,7 @@ Standalone, Owner-only Commander **BUILD** Studio for **Chulane, Teller of Tales
 
 - **Pure BUILD:** Zero PLAY, zero SIMULATE, zero XMage runtime, zero Java, zero `commander_lab` dependency.
 - **Strict E30 separation:**
-  - `owner-build-studio` is for the Owner alone and holds the Owner's collection (`data/collections/`).
+  - `owner-build-studio` is for the Owner alone and holds the Owner's collection (`data/research/collection_1655/`).
   - `deckbuild-studio` is for the Owner's friends with its own fixed collection. Collections are **never** mixed.
   - `commander-playtest-lab` (CPL) hosts PLAY, SIMULATE, the XMage bridge, and sealed qualification. Decks move from `owner-build-studio` to CPL PLAY strictly as exported plain text lists (`1 Card Name` per line).
   - Engine table-readiness checks here are strictly read-only against static `data/cards/xmage_card_facts.json` (synced after CPL XMage repins).
