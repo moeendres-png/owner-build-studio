@@ -5,6 +5,7 @@
 - [SEARCH_SYNTAX.md](SEARCH_SYNTAX.md), [STUDIO_STATE_EXPORT_FORMAT.md](STUDIO_STATE_EXPORT_FORMAT.md),
   [STUDIO_TAM_PREISE.md](STUDIO_TAM_PREISE.md), [DECKBUILDER_DATA_1205.md](DECKBUILDER_DATA_1205.md): search, state export, guide prices, data collection.
 - [knowledge/bewertungen.md](knowledge/bewertungen.md): state and lessons of the card ratings.
+- [studio/tam_objective_sources_20261111.md](studio/tam_objective_sources_20261111.md): catalogue of the Tam and Chulane sources (record of 2026-11-11, not rules).
 - `analysis-reports/`, `research/`: dated reports behind the ratings and the data. They are records, not rules, and are not rewritten.
 
 Most of these files moved here from `commander-playtest-lab` on 2026-12-31. Issue and pull request numbers without a
