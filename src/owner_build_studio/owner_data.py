@@ -3,7 +3,7 @@
 The owner's physical inventory, active-deck scope, pod and playstyle records are not project
 code. By default they are read from the repository tree; when ``OWNER_BUILD_STUDIO_OWNER_DATA``
 (or fallback ``COMMANDER_LAB_OWNER_DATA``) names a folder, every owner-data path is read from
-that folder instead, with the same relative layout (``<folder>/data/collections/current/...``).
+that folder instead, with the same relative layout (``<folder>/data/...``).
 
 With the variable set there is no fallback to the repository: a missing private file stays
 missing, so a run never silently continues on stand-in data. With the variable unset nothing
