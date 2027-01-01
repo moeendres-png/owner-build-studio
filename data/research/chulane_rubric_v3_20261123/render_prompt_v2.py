@@ -414,8 +414,8 @@ INPUTS = (
     f"{V3_DIR}/render_prompt_v2.py",
     f"{V3_DIR}/a2_recount_v2.py",
     "data/research/chulane_rubric_v3_20261123/phaseA_scripts/A2/a2_inventory.py",
-    "src/commander_lab/studio/castability.py",
-    "src/commander_lab/studio/roles.py",
+    "src/owner_build_studio/castability.py",
+    "src/owner_build_studio/roles.py",
 )
 
 
@@ -441,7 +441,7 @@ def token_stats(rows: list[tuple[int, str]]) -> dict[str, Any]:
 def castability_note(facts: list[Card], src: Any) -> Card:
     """Which carried facts-1 castability values today's Studio module would compute differently
     (an open decision for the lead: recomputing them is not in the G table)."""
-    from commander_lab.studio import castability
+    from owner_build_studio import castability
 
     differ: list[tuple[str, float]] = []
     for f in facts:

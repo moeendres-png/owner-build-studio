@@ -13,7 +13,7 @@ reproducible). Inputs, all in the repository:
   data/cards/pilot_card_knowledge.json                   Oracle text of referenced cards (G9)
   chulane_rubric_v3_20261123/face_overrides.json         back-face power/toughness (G7)
   chulane_rubric_v3_20261123/mechanics_glossary.json     glossary terms detected per card (G6, G10)
-  src/commander_lab/studio/castability.py                castability and land classes (reuse)
+  src/owner_build_studio/castability.py                  castability and land classes (reuse)
 
 Usage (from the repository root):
 
@@ -164,7 +164,7 @@ def fetch_info(card: Card) -> dict[str, Any]:
     the fetched land enters. Reuses ``castability.classify_land`` and ``tapped_class`` (Studio,
     builder audit WP-2/WP-4); a search those do not read (for example one bound to a target)
     falls back to the spec text of the search."""
-    from commander_lab.studio import castability
+    from owner_build_studio import castability
 
     front = card["faces"][0]
     text = str(front["oracle_text"] or "")
@@ -250,7 +250,7 @@ def hybrid_castability(card: Card, src: Sources) -> dict[str, Any] | None:
     """Castability with each hybrid symbol counted as the option (one of its colours, or its
     generic part for {2/W}) that gives the highest P(both); ties go to the first option in
     symbol order. None for a cost without hybrid symbols."""
-    from commander_lab.studio import castability
+    from owner_build_studio import castability
 
     cost = str(card["mana_cost"] or "")
     symbols = [s for s in _SYMBOL.findall(cost.split(" // ")[0]) if "/" in s and "P" not in s]

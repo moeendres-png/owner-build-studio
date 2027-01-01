@@ -7688,15 +7688,15 @@
   "data/research/chulane_rubric_v2_20261118/data/patterns.jsonl": "c8d7eb41f6817a4a8635ea10d0d44ed414d050069ba0e6bfd7aab69f7b138538",
   "data/research/chulane_rubric_v2_20261118/data/pool_benchmarks.json": "e1618ad8e0c466a498d9e5afc87464613a9292a4f3a4f4ca771955fdf87e2080",
   "data/research/chulane_rubric_v3_20261123/a2_recount_v2.py": "a034dc4d67c4c2767b56c3ad1567a2847cec80e402477486583df6c74c2609c2",
-  "data/research/chulane_rubric_v3_20261123/extract_facts_v2.py": "4b60f2bdc128c1175c8077f6e050f2e15de7cbbbcaa4b9a47eee54a02cfe64f6",
-  "data/research/chulane_rubric_v3_20261123/extract_patterns_v2.py": "04bdd3edaf2fb6d28a91c46dcd8e6540bcb68374e699ec5aea0b4c4d36915fbf",
+  "data/research/chulane_rubric_v3_20261123/extract_facts_v2.py": "33d45248324c8fb0b1e03f712c9cdb56f83903ab140113646a30c5adef1dd753",
+  "data/research/chulane_rubric_v3_20261123/extract_patterns_v2.py": "87fe5159aa5e7ab720eeb44c01cd14ed582ee88149e2eb7c3d48f95e3e4df8c3",
   "data/research/chulane_rubric_v3_20261123/face_overrides.json": "f094474b20fa1406ccd9f0c25758cf10c778c4da9f8905dd93bd06eb6a97a2f7",
   "data/research/chulane_rubric_v3_20261123/mechanics_glossary.json": "5d5424256fdfff0915cb926308dc3b14f3495f923a93e92a2e7428cc3ee6c0d9",
   "data/research/chulane_rubric_v3_20261123/phaseA_scripts/A2/a2_inventory.py": "b513740a7b7569848ffb974d6b17440cbcaa73275a457f385dce31789d44e784",
-  "data/research/chulane_rubric_v3_20261123/render_prompt_v2.py": "888ee253e8c3a30a9a1589ee29177d6311a3bf67506c54d0bf737d9a58e43d94",
+  "data/research/chulane_rubric_v3_20261123/render_prompt_v2.py": "cb4e80e1d4ff3f97ccaf4df2d38516a768bb8d6b34b5ae1d48c7e572ca1c607a",
   "data/research/deckbuilder_1655/card_rulings_1655.jsonl": "18db065ea490c41adfb6772678d2837b485c05ea591c6dcba0cd37369f7851da",
-  "src/commander_lab/studio/castability.py": "bb12302de67881a7f4ce673b3362497193e4a8625d132d16f0f81d5de55b3641",
-  "src/commander_lab/studio/roles.py": "8e0744b7e0ac2b910e077c52be2335f0347bc0e5faf82742e44542ed0e25e831"
+  "src/owner_build_studio/castability.py": "bb12302de67881a7f4ce673b3362497193e4a8625d132d16f0f81d5de55b3641",
+  "src/owner_build_studio/roles.py": "8e0744b7e0ac2b910e077c52be2335f0347bc0e5faf82742e44542ed0e25e831"
  },
  "open_points": {
   "etb_own_draw_on_noncreatures_still_shown": [
