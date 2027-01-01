@@ -123,6 +123,10 @@ def test_observations_and_simulations_follow_the_commander(studio: StudioStore) 
     mine = builder.card_detail(studio, forest, SECOND)
     assert [row["cohort"] for row in mine["observations"]] == ["edhrec:second"]  # type: ignore[union-attr]
     assert len(mine["simulations"]) == 1  # type: ignore[arg-type]
+    assert [run["run_id"] for run in builder.card_simulations(studio, forest, SECOND)] == [
+        "run-second"
+    ]
+    assert builder.card_simulations(studio, forest, FIRST) == []
     other = builder.card_detail(studio, forest, FIRST)
     assert other["observations"] == [] and other["simulations"] == []
     pool = {c["name"]: c for c in builder.pool_cards(studio, FIRST)["cards"]}  # type: ignore[union-attr]

@@ -1579,8 +1579,6 @@ console.log(JSON.stringify({pills, marks}));
         assert marks[name]["text"] == "Herkunft unbekannt", name
 
 
-# -- B2b (#1658): experiment view (experiments.js) ----------------------------------------
-
 _APP_JS = r"""
 const fs = require("fs");
 const app = fs.readFileSync("app.js", "utf8");
@@ -2485,17 +2483,6 @@ def test_builder_strength_summary_and_lazy_card_detail_guards() -> None:
 
     tierliste_js = (STATIC / "tierliste.js").read_text(encoding="utf-8")
     assert 'detail: "summary"' not in tierliste_js
-
-
-# --- #1828 Paket 1: the batch interim is honest in words and in numbers -------------------------
-
-# --- #1852: draws and aborted games are their own classes in the result box and the games table --
-
-
-# --- #1857: a series that replayed failed games says so, in the line and in the status ----------
-
-
-# --- #1828 Paket 3: paired interim per look, partial result, seed pair table ---------------------
 
 
 # the mock num() has an ASCII minus; the real StudioUI.num prints the typographic one

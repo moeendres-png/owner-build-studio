@@ -164,12 +164,9 @@ def test_studio_static_has_zero_inline_styles_and_xss_sinks() -> None:
         lines = text.splitlines()
         assert lines
         for lineno, line in enumerate(lines, start=1):
-            if style_key_re.search(line):
-                # the pilot setting `style` in the JSON that starts a game: the table and the lobby
-                allowed = {"partie.js": "ownStyle.value", "spielen.js": "style: round.ownStyle,"}
-                assert allowed.get(js_path.name, "\n") in line, (
-                    f"CSS style: in {js_path.name}:{lineno}: {line.strip()}"
-                )
+            assert not style_key_re.search(line), (
+                f"CSS style: in {js_path.name}:{lineno}: {line.strip()}"
+            )
 
 
 def test_overview_wiring_css_classes_and_http_serving(tmp_path: Path) -> None:

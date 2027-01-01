@@ -7688,7 +7688,7 @@
   "data/research/chulane_rubric_v2_20261118/data/patterns.jsonl": "c8d7eb41f6817a4a8635ea10d0d44ed414d050069ba0e6bfd7aab69f7b138538",
   "data/research/chulane_rubric_v2_20261118/data/pool_benchmarks.json": "e1618ad8e0c466a498d9e5afc87464613a9292a4f3a4f4ca771955fdf87e2080",
   "data/research/chulane_rubric_v3_20261123/a2_recount_v2.py": "a034dc4d67c4c2767b56c3ad1567a2847cec80e402477486583df6c74c2609c2",
-  "data/research/chulane_rubric_v3_20261123/extract_facts_v2.py": "3422eacf157ccc26f8863758ebbd7899d4f8fe029d45454953d030a313922710",
+  "data/research/chulane_rubric_v3_20261123/extract_facts_v2.py": "33d45248324c8fb0b1e03f712c9cdb56f83903ab140113646a30c5adef1dd753",
   "data/research/chulane_rubric_v3_20261123/extract_patterns_v2.py": "87fe5159aa5e7ab720eeb44c01cd14ed582ee88149e2eb7c3d48f95e3e4df8c3",
   "data/research/chulane_rubric_v3_20261123/face_overrides.json": "f094474b20fa1406ccd9f0c25758cf10c778c4da9f8905dd93bd06eb6a97a2f7",
   "data/research/chulane_rubric_v3_20261123/mechanics_glossary.json": "5d5424256fdfff0915cb926308dc3b14f3495f923a93e92a2e7428cc3ee6c0d9",

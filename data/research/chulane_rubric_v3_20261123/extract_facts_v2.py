@@ -13,7 +13,7 @@ reproducible). Inputs, all in the repository:
   data/cards/pilot_card_knowledge.json                   Oracle text of referenced cards (G9)
   chulane_rubric_v3_20261123/face_overrides.json         back-face power/toughness (G7)
   chulane_rubric_v3_20261123/mechanics_glossary.json     glossary terms detected per card (G6, G10)
-  src/commander_lab/studio/castability.py                castability and land classes (reuse)
+  src/owner_build_studio/castability.py                  castability and land classes (reuse)
 
 Usage (from the repository root):
 

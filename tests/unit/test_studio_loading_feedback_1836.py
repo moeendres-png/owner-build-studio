@@ -142,6 +142,85 @@ console.log(JSON.stringify({{
     assert out["ephemeralAriaBusy"] is None
 
 
+def test_a_failed_load_of_the_data_page_clears_every_busy_card() -> None:
+    node = shutil.which("node")
+    assert node is not None
+    script = f"""
+const fs = require('fs');
+const path = require('path');
+const staticDir = {json.dumps(str(STATIC))};
+const windowObj = {{}};
+const storage = new Map();
+global.window = windowObj;
+global.localStorage = {{ getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) }};
+let nextId = 1;
+const intervals = [];
+const cleared = [];
+global.setInterval = (fn) => {{ const id = nextId++; intervals.push(id); return id; }};
+global.clearInterval = (id) => cleared.push(id);
+
+function mkNode(tag) {{
+  const attrs = {{}};
+  const classes = new Set();
+  return {{
+    tag, nodeType: 1, tagName: String(tag).toUpperCase(), children: [], attrs, disabled: false, isConnected: false,
+    classList: {{ add: (c) => classes.add(c), remove: (c) => classes.delete(c) }},
+    hasAttribute: (k) => k in attrs,
+    setAttribute: (k, v) => {{ attrs[k] = String(v); }},
+    removeAttribute: (k) => {{ delete attrs[k]; }},
+    getAttribute: (k) => attrs[k] ?? null,
+    addEventListener: () => {{}},
+    replaceChildren(...args) {{ this.children = args; }},
+    append(...args) {{ this.children.push(...args); }},
+  }};
+}}
+const els = new Map();
+const getEl = (id) => {{ if (!els.has(id)) els.set(id, mkNode('div')); return els.get(id); }};
+global.document = {{ documentElement: {{ dataset: {{}}, setAttribute: () => {{}} }}, addEventListener: () => {{}}, getElementById: getEl, createTextNode: (t) => String(t), createElement: mkNode }};
+
+const uiCode = fs.readFileSync(path.join(staticDir, 'ui.js'), 'utf8');
+const StudioUI = new Function('window', 'document', 'localStorage', uiCode + '; return StudioUI;')(windowObj, global.document, global.localStorage);
+
+// Test daten.js error cleanup removes all 6 busy cards from sections
+const datenCode = fs.readFileSync(path.join(staticDir, 'daten.js'), 'utf8');
+const dStart = datenCode.indexOf('let loadTicket = 0;');
+const dEnd = datenCode.indexOf('async function init()');
+const loadAllCode = datenCode.slice(dStart, dEnd);
+['data-summary', 'data-bridge', 'data-sources', 'data-collection', 'data-roles', 'data-corpus', 'data-layers'].forEach((id) => getEl(id));
+const cmdSel = Object.assign(getEl('commander-select'), {{ value: 'Chulane', disabled: false }});
+const refBtn = Object.assign(getEl('data-refresh'), {{ disabled: false }});
+let failedMsg = null;
+const fakeUI = Object.assign({{}}, StudioUI, {{
+  request: async () => {{ throw new Error('offline'); }},
+  fail: (m) => {{ failedMsg = m; }},
+  germanError: () => 'Offline',
+}});
+const loadAllFn = new Function('StudioUI', 'StudioCommander', '$', 'h', 'nf', 'renderBridge', 'renderSources', 'renderCollection', 'renderRoles', 'renderCorpus', 'renderLayersAndRecipes', loadAllCode + '; return loadAll;')(
+  fakeUI, {{ current: 'Chulane', shortName: () => 'Chulane' }}, getEl, StudioUI.el, String,
+  () => {{}}, () => {{}}, () => {{}}, () => {{}}, () => {{}}, () => getEl('data-layers').replaceChildren(StudioUI.el('p', {{ class: 'warn' }}, 'offline'))
+);
+(async () => {{
+  await loadAllFn();
+  const stuckBusyAttrs = ['data-bridge', 'data-sources', 'data-collection', 'data-roles', 'data-corpus', 'data-layers']
+    .map((id) => getEl(id).children[0]?.className || '');
+  console.log(JSON.stringify({{
+    stuckBusyAttrs,
+    failedMsg,
+    datenCmdDisabledAfter: cmdSel.disabled,
+    datenRefreshDisabledAfter: refBtn.disabled,
+    summaryTag: getEl('data-summary').textContent,
+  }}));
+}})();
+"""
+    raw = subprocess.check_output([node, "-e", script], text=True)
+    out = json.loads(raw)
+    # Five sections carry the shared error card; data-layers is rendered by this harness's own
+    # fake renderer (its request is caught to null), so it never passes showSectionError.
+    assert out["stuckBusyAttrs"] == ["error-card"] * 5 + ["warn"]
+    assert out["failedMsg"] == "Could not load data health."
+    assert out["datenCmdDisabledAfter"] is False and out["datenRefreshDisabledAfter"] is False
+
+
 def test_every_surface_wire_create_busy_view() -> None:
     expected = {
         "ui.js": ("createBusyView", "setControlsBusy"),

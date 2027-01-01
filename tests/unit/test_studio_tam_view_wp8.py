@@ -231,6 +231,7 @@ def test_banner_counts_for_the_commander_and_names_what_is_store_wide(client: Te
     assert "aus dem Repo-Ordner" in text
     assert "--tam91-dir" in text and "--tam381-dir" in text and "--edhrec78-dir" in text
     assert "nicht aus import-all" in text
+    assert 'OWNER_BUILD_STUDIO_DATA kommt --db "<Datenordner>"' in text
 
 
 def test_banner_of_another_commander_has_no_tam_drive_hint(client: TestClient) -> None:
