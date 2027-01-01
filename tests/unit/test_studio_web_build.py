@@ -110,7 +110,7 @@ def test_storage_locations_are_stripped_and_removed_from_sqlite_bytes(
         json.dumps({"locations": [{"location_id": "location:a_box", "name": "A Box"}]}),
         encoding="utf-8",
     )
-    with pytest.raises(SystemExit, match="[Ss]torage location"):
+    with pytest.raises(SystemExit, match=r"[Ss]torage location"):
         build.verify_no_private_data(out, target, removed)
     (out / "fest" / "antwort-deadbeef.json").write_text(
         json.dumps({"schema": "studio-allocation-1", "locations_known": True, "cards": {}}),
@@ -128,7 +128,7 @@ def test_storage_locations_are_stripped_and_removed_from_sqlite_bytes(
         ),
         encoding="utf-8",
     )
-    with pytest.raises(SystemExit, match="[Ss]torage location"):
+    with pytest.raises(SystemExit, match=r"[Ss]torage location"):
         build.verify_no_private_data(out, target, removed)
     (out / "fest" / "antwort-deadbeef.json").write_text(
         json.dumps({"name": "Geheime Kiste"}, ensure_ascii=True).replace(
@@ -136,13 +136,13 @@ def test_storage_locations_are_stripped_and_removed_from_sqlite_bytes(
         ),
         encoding="utf-8",
     )
-    with pytest.raises(SystemExit, match="[Ss]torage location"):
+    with pytest.raises(SystemExit, match=r"[Ss]torage location"):
         build.verify_no_private_data(out, target, removed)
     (out / "fest" / "antwort-deadbeef.json").write_text(
         json.dumps({"groups": [{"location_id": "box_1"}]}),
         encoding="utf-8",
     )
-    with pytest.raises(SystemExit, match="[Ss]torage location"):
+    with pytest.raises(SystemExit, match=r"[Ss]torage location"):
         build.verify_no_private_data(out, target, removed)
 
 
