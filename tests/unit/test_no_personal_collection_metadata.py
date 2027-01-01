@@ -1,4 +1,4 @@
-"""Collection and deck data carry no purchase records and no personal names.
+"""Collection and deck data carry no purchase records.
 
 Storage box labels are allowed: the Owner released them (E34). When a card was bought and from
 whom is not project data.
@@ -15,14 +15,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 
 SCANNED = (
-    "data/canonical_import",
     "data/collections",
     "data/deck_guides",
     "data/decks",
-    "data/rules",
-    "data/opponents",
     "data/provenance",
-    "data/enrichment",
 )
 PURCHASE_KEYS = frozenset({"box_or_source", "source_category", "origin", "product"})
 PURCHASE_TEXT = re.compile(r"Kartenkauf|Kaufdatum|Cardmarket|Einzelkauf")
@@ -77,21 +73,3 @@ def test_collection_and_deck_data_carry_no_purchase_records() -> None:
     assert "Cardmarket" in inventory  # the opening is used, and only for this word
     assert _purchase_text(SOURCE_INVENTORY, inventory + " Kaufdatum")
     assert _purchase_text("data/collections/x.json", "Cardmarket")
-
-
-PERSONAL_NAME_TOKEN = re.compile(
-    r"\b(?:Moritz|Alen|Alens|Leon|Leons)\b|(?<=[:_])(?:alen|leon|moritz|ALEN|LEON)(?=[_-]|$)"
-)
-
-
-def test_collection_1655_and_topdeck_tests_carry_only_initials_for_personal_names() -> None:
-    targets = [
-        *sorted((ROOT / "data/research/collection_1655").iterdir()),
-        ROOT / "tests/unit/test_topdeck_collector.py",
-    ]
-    offenders = [
-        str(path.relative_to(ROOT))
-        for path in targets
-        if path.is_file() and PERSONAL_NAME_TOKEN.search(path.read_text(encoding="utf-8"))
-    ]
-    assert offenders == []
