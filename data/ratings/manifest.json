@@ -299,11 +299,11 @@
     "rohlesung/20261228.jsonl": {
       "lines": 11805,
       "sha256": "ae52883b0c4b31d149a829054f7c38f77128fbbfe88d3a96df97ed763a0723fc",
-      "note": "Tam 2026-12-28 unaligned raw readings (h_roh) for g1 (3697), g2 (3697; job 4 = Attempt 1 per Owner Option 1), f1 (2424; job 0 = Attempt 1 per Owner Option 1), f2 (106), f_zweit (603), f3_1 (104, Attempt 2), f3_2 (104), g3_tiebreak (153), plus rejected attempts f1_r2_abgewiesen (407), g2_r2_abgewiesen (406), and f3_1_r1_abgewiesen (104). Note: control flags outside g3_tiebreak come from run-scoped key controls dictionaries and may mark a few cards that were controls in another job of the same run. Screening sicht/*.txt files remain absent (UNKNOWN / NOT_RUN)."
+      "note": "Tam 2026-12-28 unaligned raw readings (h_roh) for g1 (3697), g2 (3697; job 4 = Attempt 1 per Owner Option 1), f1 (2424; job 0 = Attempt 1 per Owner Option 1), f2 (106), f_zweit (603), f3_1 (104, Attempt 2), f3_2 (104), g3_tiebreak (153), plus rejected attempts f1_r2_abgewiesen (407), g2_r2_abgewiesen (406), and f3_1_r1_abgewiesen (104). Note: control flags outside g3_tiebreak come from run-scoped key controls dictionaries and may mark a few cards that were controls in another job of the same run. The raw screening answers are not in this repository; their control limit was recounted on 2027-01-02 (628 of 720, PASS)."
     },
     "rohlesung/20270102-planeswalker-paare.jsonl": {
-      "lines": 888,
-      "sha256": "78b7b14d99854716a19aaf4d096c5997cbcb9955440ea91fc020af5e90c64e8c"
+      "lines": 900,
+      "sha256": "3e90fb1763d9e91847f588dc6cbbd3a54f6483b16d0c3ee5c5ab56f91ed6508e"
     },
     "tam/20261228-aufgaben-funde.jsonl": {
       "lines": 2320,
@@ -363,7 +363,7 @@
         "rank_correlation": 0.81
       },
       "owner_adjudication": "Owner Option 1 (2026-12-28, #2608): f1 job 000 uses Attempt 1 (ALL far_share 0.263 vs 0.250, CTL-only PASS distance 9.33, far_share 0.233, rho 0.73). Rejected Attempt 2 also failed (ALL n=38, offset -0.39, distance 11.18, far_share 0.263, rho 0.64; run-scoped CTL n=32, offset -0.62, distance 12.19, far_share 0.281, rho 0.55; raw rows in rohlesung/20261228.jsonl). Controls come from the same earlier model reference (kontrolle/tam.jsonl) and are not an independent validation. Possession gave no bonus and was hidden from readers, but governed which cards below 35 received a second read in f_zweit and the 70 owned cards in 20261228-aufgaben-nachlese.jsonl. Gate thresholds in scripts/card_ratings.py remain unchanged.",
-      "screening_control_threshold": "UNKNOWN / NOT_RUN (raw sicht/*.txt files not present in provided archive)",
+      "screening_control_threshold": "PASS: 628 of 720 control cards kept (87.2 %, limit 85 %), recounted 2027-01-02 from the raw screening answers",
       "held_back_f1_job_000": {
         "cards": 38,
         "offset": -0.13,
@@ -511,9 +511,9 @@
     },
     "tam/20270102-planeswalker-vergleich.jsonl": {
       "lines": 74,
-      "sha256": "9979962f24f86df1d28f64e72dbfa7d4c5c340c1280f245239fa91aeea910de1",
+      "sha256": "d2af0bbda187a4d797752facd1424310fb90dc18d9a5d207cab813e7ea6939e6",
       "guide": "data/ratings/leitfaden/tam-aufgaben.md",
-      "method": "888 blind pair choices by 4 readers, Bradley-Terry order; the 74 previous values were handed out again in that order",
+      "method": "888 blind pair choices by 4 readers, Bradley-Terry order (ridge 0.1, strength not used); three cards won all their pairs and never met, so 4 further readers judged those 3 pairs (12 choices); the 74 previous values were handed out again in that order",
       "split_half_rank_correlation": 0.8,
       "reader_agreement": [
         0.82,
@@ -522,7 +522,7 @@
         0.78
       ],
       "first_named_share": 0.516,
-      "note": "Only h changed (36 of 74 cards, at most 20 points); parts, d4, d8, roles and reasons are the readings of 2026-12-28. Same model family as the readings, no independent validation. Raw choices: rohlesung/20270102-planeswalker-paare.jsonl"
+      "note": "Only h changed (35 of 74 cards, at most 15 points); parts, d4, d8, roles and reasons are the readings of 2026-12-28. Same model family as the readings, no independent validation. Raw choices: rohlesung/20270102-planeswalker-paare.jsonl"
     },
     "tam/aussortiert.jsonl": {
       "lines": 26785,

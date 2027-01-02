@@ -62,7 +62,7 @@ mit der halben Verschiebung dazwischen. Der Wert bleibt in 0 bis 100.
   `x49`-Karten, 2 hoch eingestufte Aussortierte, 70 Besitzkarten mit altem Wert 25/30). Alle `2.177`
   Tam-Karten ab 35 Punkten und alle `802` ab 50 Punkten haben mindestens 2 Lesungen (0 Ausnahmen).
   Alle `319` Planeswalker sind im Datensatz; S-Tier (`3`): Command Tower (100), Sol Ring (90),
-  Oko, Thief of Crowns (90, seit dem Direktvergleich vom 02.01.2027). Am 28.12. galt: von 1.653 Besitzkarten im Tam-Pool sind 550 bewertet (S=2, A=4,
+  The Theorist, Jace Beleren (90). Am 28.12. galt: von 1.653 Besitzkarten im Tam-Pool sind 550 bewertet (S=2, A=4,
   B=22, C=94, D=214, F=214; alle Besitz-Planeswalker und alle Besitzkarten mit früherem Wert ≥ 25)
   und 1.103 weiterhin aussortiert (alle früher 0–20 und in der Sichtung nicht ausgewählt; 0 mit
   früherem Wert ≥ 25).
@@ -105,8 +105,8 @@ Sortierung verfehlen sowohl `f1/000` Versuch 2 als auch `g2/004` Versuch 2 `dist
   (`f1_r2_abgewiesen`, `g2_r2_abgewiesen`, `f3_1_r1_abgewiesen`) liegen jetzt in
   `rohlesung/20261228.jsonl` (`11.805` Zeilen).
 - **Sichtung, Kontrollgrenze erfüllt (nachgerechnet 02.01.2027):** 628 von 720 Kontrollkarten wurden
-  ausgewählt, das sind 87,2 % (Grenze 85 %). Am 28.12. fehlten die rohen Antwortdateien im Archiv; der
-  Beleg steht im Issue #2608 des Labors. Die Kontrollkarten stammen aus derselben Modell-Referenz.
+  ausgewählt, das sind 87,2 % (Grenze 85 %). Die rohen Antwortdateien liegen nicht in diesem Repository,
+  hier ist die Zahl also nicht nachrechenbar; der Beleg steht im Issue #2608 des Labors. Die Kontrollkarten stammen aus derselben Modell-Referenz.
 - Der Tie-Break (`g3_tiebreak`) entschied bei `123` Karten mit `|g1−g2| ≥ 25`: `94` nahe `g2`,
   `23` nahe `g1`, `6` mittig.
 - Blinder Direktvergleich (`158` Spitzenkarten in `15` Aufgaben, ohne Werte): Top-5-Überlappung 4/5 oder
@@ -122,8 +122,15 @@ Anlass: Die Reihenfolge der besten Planeswalker stimmte am 28.12. mit einem klei
 - Alle 74 Planeswalker ab 60 Punkten, 888 verschiedene Paare, jede Karte 24-mal. Vier Leser (je 222
   Paare) sahen nur Kartentext und Deckbeschreibung, keine Werte. Frage: Welche Karte bekommt den letzten
   freien Platz? Alle Urteile: `rohlesung/20270102-planeswalker-paare.jsonl`.
-- Rangfolge nach Bradley-Terry über alle Urteile. Die 74 bisherigen Werte wurden der Größe nach auf diese
-  Rangfolge verteilt, die Zahl der Karten je Stufe bleibt also gleich.
+- Rangfolge nach Bradley-Terry über alle 888 Urteile, mit leichter Glättung (Ridge 0,1; von 0,001 bis 0,1
+  ergeben sich dieselben Werte). Ob ein Leser „knapp“ oder „deutlich“ schrieb, zählt nicht. Die 74 bisherigen
+  Werte wurden der Größe nach auf die Rangfolge verteilt. Am Sechsertisch bleibt die Zahl der Karten je
+  Stufe also gleich; an anderen Tischen verschieben `d4` und `d8` einige Karten (vier Spieler: B 235 auf
+  226, C 839 auf 845, A 35 auf 38).
+- Nachmessung der Spitze: The Theorist, Jace Beleren, Oko, Thief of Crowns und Wrenn and Realmbreaker
+  gewannen alle 24 Vergleiche und trafen nie aufeinander, ihre Reihenfolge war also offen. Nach einem
+  datierten Nachtrag in #19 urteilten vier weitere blinde Leser über diese drei Paare: Jace gewann 8 von 8,
+  Wrenn 3 von 8, Oko 1 von 8. Jace behält die 90, die anderen beiden bekommen 75.
 
 | Prüfung | Grenze | Ergebnis |
 |---|---|---|
@@ -131,7 +138,7 @@ Anlass: Die Reihenfolge der besten Planeswalker stimmte am 28.12. mit einem klei
 | Übereinstimmung jedes Lesers mit der Rangfolge der anderen drei | mindestens 65 % | 82 %, 79 %, 78 %, 78 % |
 | zuerst genannte Karte gewählt | 42 bis 58 % | 51,6 % |
 
-- 36 von 74 Werten ändern sich, höchstens um 20 Punkte; alte und neue Rangfolge: Spearman 0,60. Die Werte
+- 35 von 74 Werten ändern sich, höchstens um 15 Punkte; alte und neue Rangfolge: Spearman 0,60. Die Werte
   stehen in `tam/20270102-planeswalker-vergleich.jsonl`. Teilnoten, `d4`, `d8`, Aufgaben und Begründungen
   sind die vom 28.12.; eine Karte kann deshalb bei schwächeren Teilnoten den höheren Wert haben.
 - Die Leser gehören zur selben Modellfamilie wie die Lesungen. Das zeigt, dass die Reihenfolge wiederholbar
@@ -183,7 +190,7 @@ historisch, ersetzt durch die Tam-Adjudikation oben):
 | `kontrolle/<deck>.jsonl` | `oracle_id`, `name`, `h`, `reason` | Referenzlesung (548 Chulane, 549 Tam, alter Leitfaden): verdeckte Kontrollkarten, Eichkarten, Maßstab der Angleichung |
 | `blindprobe/…jsonl` | `oracle_id`, `name`, `h`, `h_datensatz` | erneute Lesung und der damalige Wert im Datensatz (historischer Beleg) |
 | `rohlesung/…jsonl` | `deck`, `run`, `job`, `control`, `oracle_id`, `name`, `h_roh` | Werte der Leser vom 27.12. (`20261227.jsonl`) und 28.12. (`20261228.jsonl`, inkl. abgewiesener Versuche) vor der Angleichung (historischer Beleg) |
-| `rohlesung/20270102-planeswalker-paare.jsonl` | `deck`, `run`, `pair`, `first`, `second` (je mit `_id`), `chosen_id`, `strength`, `reason` | die 888 Paarurteile vom 02.01.2027 in Lesereihenfolge; `strength` 1 knapp, 2 klar, 3 deutlich |
+| `rohlesung/20270102-planeswalker-paare.jsonl` | `deck`, `run`, `pair`, `first`, `second` (je mit `_id`), `chosen_id`, `strength`, `reason` | die 888 Paarurteile vom 02.01.2027 (`pw0` bis `pw3`) und die 12 der Nachmessung (`spitze0` bis `spitze3`) in Lesereihenfolge; `strength` 1 knapp, 2 klar, 3 deutlich |
 | `reasons_en.json` | deutsche Begründung → englischer Text | Modellübersetzung für die englische Seite, stichprobenweise geprüft, Stand 2027-01-02: alle Karten der Stufen S bis C und alle damals eigenen; ändert sich eine Begründung, gilt ihre Übersetzung nicht mehr |
 | `manifest.json` | je Datei `lines`, `sha256`, teils `control_offset`, `shift`, `held_back`, `held_back_jobs`, `ctl_only_*`, `owner_adjudication`, `screening_control_threshold`, `readings`, `note` | Prüfsummen, Versatz, Adjudikation und Prüfung je Block |
 
