@@ -36,7 +36,14 @@ const TierBoard = (() => {
   const hasTypes = (cards) => cards.some((card) => card.type_line);
   // Start with the own cards, but never with an empty board: a new studio has no collection yet.
   const firstOwner = (data) => (data.counts.owned_rated ? "mine" : "");
-  return { TIERS, KINDS, filter, firstOwner, group, hasTypes, unrated };
+  // Lower bound of each tier, for the scale and the six-player comparison only; the tier of a card comes from the server.
+  const FROM = { S: 90, A: 75, B: 60, C: 45, D: 25, F: 0 };
+  const tierAt = (value) => TIERS.find((tier) => value >= FROM[tier]);
+  const at = (card, shift) => Math.max(0, Math.min(100, card.h6 + shift));
+  // The best other cards for the same task: what you would weigh this card against.
+  const rivals = (cards, card, count) => cards.filter((other) => other.tier && other.role === card.role && other.oracle_id !== card.oracle_id)
+    .sort((a, b) => b.h - a.h || a.name.localeCompare(b.name, "en")).slice(0, count);
+  return { TIERS, KINDS, FROM, at, filter, firstOwner, group, hasTypes, rivals, tierAt, unrated };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TierBoard;
 
@@ -60,10 +67,10 @@ if (typeof document !== "undefined") (() => {
   let players = Number(StudioUI.recall("studio.tierlist.players", "6"));
   if (![4, 5, 6, 7, 8].includes(players)) players = 6;
   let data = null, chosen = null, ticket = 0;
+  let task = "";
   // D and F stay folded: they hold most cards and hardly any decision.
   const shown = { S: PAGE, A: PAGE, B: PAGE, C: PAGE, D: 0, F: 0 };
   const role = (key) => (key ? text((data && data.roles_en && data.roles_en[key]) || ROLES_EN[key] || key, (data && data.roles && data.roles[key]) || key) : "");
-  const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : "±0");
   const button = (label, onclick, props = {}) => h("button", { type: "button", onclick, ...props }, label);
   const rememberCommander = (name) => {
     try { localStorage.setItem("studio-commander", name); } catch (error) { /* private mode */ }
@@ -76,16 +83,17 @@ if (typeof document !== "undefined") (() => {
   }
   function controls() {
     $("decks").replaceChildren(...Object.entries(DECKS).map(([key, name]) => h("a", {
-      class: "chip",
       href: "bewertungen.html?commander=" + encodeURIComponent(name),
+      "data-deck": key,
       "aria-current": key === deck ? "page" : null,
       onclick: () => rememberCommander(name),
-    }, name.split(",")[0])));
+    }, h("img", { src: `/img-name?optional=true&art=true&name=${encodeURIComponent(name)}`, alt: "" }),
+    h("span", {}, h("b", {}, name.split(",")[0]), h("small", {}, name.split(",")[1].trim())))));
     $("usage").href = "tierliste.html?commander=" + encodeURIComponent(DECKS[deck]);
     $("seats").replaceChildren(...[4, 5, 6, 7, 8].map((count) => button(
-      `${count} ${text("players", "Spieler")}`,
+      count === 4 ? text("4 players", "4 Spieler") : String(count),
       () => { players = count; StudioUI.remember("studio.tierlist.players", String(count)); void load(); },
-      { "aria-pressed": String(count === players), "data-players": String(count) })));
+      { "aria-pressed": String(count === players), "aria-label": `${count} ${text("players", "Spieler")}`, "data-players": String(count) })));
   }
   function filterOptions() {
     options($("owner"), [
@@ -98,7 +106,17 @@ if (typeof document !== "undefined") (() => {
       ...TierBoard.KINDS.map((kind) => [kind, text(kind === "Sorcery" ? "Sorceries" : kind + "s", KIND_DE[kind])])]);
     $("kind").disabled = !TierBoard.hasTypes(data.cards);
     $("kind").title = $("kind").disabled ? text("Card types need imported card data", "Kartentypen brauchen importierte Kartendaten") : "";
-    options($("role"), [["", text("All roles", "Alle Aufgaben")], ...Object.keys(data.roles).map((key) => [key, role(key)])]);
+  }
+  // One tap per role, with what the other filters leave in it. Roles without a card are not offered.
+  function roleChips(cards) {
+    const count = {};
+    for (const card of cards) if (card.tier) count[card.role] = (count[card.role] || 0) + 1;
+    const rated = Object.values(count).reduce((sum, n) => sum + n, 0);
+    const chip = (key, label, n) => button([label, h("small", {}, num(n, 0))], () => { task = task === key ? "" : key; render(); },
+      { class: "chip", "data-role": key || "all", "aria-pressed": String(task === key) });
+    $("role").replaceChildren(chip("", text("All roles", "Alle Aufgaben"), rated),
+      ...Object.keys(data.roles).filter((key) => count[key] || key === task)
+        .sort((a, b) => (count[b] || 0) - (count[a] || 0)).map((key) => chip(key, role(key), count[key] || 0)));
   }
 
   function picture(card, side = "image_front") {
@@ -107,20 +125,33 @@ if (typeof document !== "undefined") (() => {
     image.addEventListener("error", () => image.replaceWith(h("span", { class: "noimage" }, card.name)), { once: true });
     return image;
   }
+  const artOf = (card) => card.image_front && card.image_front.replace("/normal/", "/art_crop/");
+  // Where the card would stand at a six-player table, when this table moves it to another tier.
+  function moved(card) {
+    const usual = TierBoard.tierAt(card.h6);
+    if (usual === card.tier) return null;
+    const up = TierBoard.TIERS.indexOf(card.tier) < TierBoard.TIERS.indexOf(usual);
+    const words = text(`${usual} at 6 players`, `${usual} bei 6 Spielern`);
+    return h("span", { class: up ? "up" : "down", title: words, "aria-label": words }, `${up ? "▲" : "▼"} ${usual}`);
+  }
+  // S to B show the whole card, and the better the tier the larger it is. Below that a line is enough.
   function tile(card) {
     const label = `${card.name}, ${card.tier} ${card.h}, ${role(card.role)}` + (card.owned ? text(", owned", ", in der Sammlung") : "");
+    const line = !["S", "A", "B"].includes(card.tier);
     return button([
-      picture(card),
-      h("span", { class: "meta" }, h("b", {}, card.h), h("span", { class: "role" }, role(card.role)),
+      line ? (card.image_front ? h("img", { src: artOf(card), alt: "", loading: "lazy", referrerPolicy: "no-referrer" }) : h("span", {})) : picture(card),
+      h("span", { class: "meta" }, h("b", {}, card.h), line ? h("span", { class: "name" }, card.name) : null,
+        h("span", { class: "role" }, role(card.role)), moved(card),
         card.confidence === "u" ? h("span", { class: "unsure", title: CONFIDENCE.u }, "?") : null,
-        card.owned ? h("span", { class: "mine", title: text("In your collection", "In deiner Sammlung") }, "✓") : null),
+        card.owned && $("owner").value !== "mine" && $("owner").value !== "free"
+          ? h("span", { class: "mine", title: text("In your collection", "In deiner Sammlung") }, "✓") : null),
     ], () => choose(card), { class: "tile", "data-id": card.oracle_id, "aria-label": label, "aria-pressed": String(chosen === card.oracle_id) });
   }
   function tierRow(tier, cards) {
     const visible = cards.slice(0, shown[tier]);
     const more = cards.length - visible.length;
     return h("section", { class: "tier", "data-tier": tier, "aria-label": `Tier ${tier}` },
-      h("h2", {}, tier, h("small", {}, num(cards.length, 0))),
+      h("h2", {}, tier, h("small", {}, `${num(cards.length, 0)} ${cards.length === 1 ? text("card", "Karte") : text("cards", "Karten")}`)),
       h("div", { class: "tiles" }, visible.map(tile),
         more ? button(visible.length ? text(`${num(more, 0)} more`, `${num(more, 0)} weitere`) : text(`Show ${num(cards.length, 0)} cards`, `${num(cards.length, 0)} Karten zeigen`),
           () => { shown[tier] += PAGE; render(); }, { class: "more" }) : null,
@@ -149,13 +180,41 @@ if (typeof document !== "undefined") (() => {
     });
   }
   function render() {
-    const cards = TierBoard.filter(data.cards, { query: $("find").value, owner: $("owner").value, kind: $("kind").value, role: $("role").value });
+    const rest = TierBoard.filter(data.cards, { query: $("find").value, owner: $("owner").value, kind: $("kind").value });
+    roleChips(rest);
+    const cards = TierBoard.filter(rest, { role: task });
+    $("reset").hidden = !(task || $("find").value || $("kind").value);
     const tiers = TierBoard.group(cards);
     const rated = TierBoard.TIERS.reduce((sum, tier) => sum + tiers[tier].length, 0);
     $("count").textContent = text(`${num(rated, 0)} rated cards`, `${num(rated, 0)} bewertete Karten`);
     $("tiers").replaceChildren(...StudioUI.kids(...TierBoard.TIERS.map((tier) => tierRow(tier, tiers[tier])), ...withoutValue(cards)));
   }
 
+  // 0 to 100 with the tier borders. The band is honest about a second reading: it moves a value by 5 to 8 points.
+  function scale(card) {
+    const from = Math.max(0, card.h - 8), to = Math.min(100, card.h + 8);
+    const place = (name, at) => {
+      const mark = h("i", { class: name });
+      for (const [key, value] of Object.entries(at)) mark.style?.setProperty(key, `${value}%`);
+      return mark;
+    };
+    return h("div", { class: "scale", role: "img", "aria-label": text(`Value ${card.h} of 100, tier ${card.tier}. A second reading moves it by 5 to 8 points on average.`, `Wert ${card.h} von 100, Stufe ${card.tier}. Ein zweites Lesen verschiebt ihn im Mittel um 5 bis 8 Punkte.`) },
+      h("div", { class: "steps" }, ...[...TierBoard.TIERS].reverse().map((tier) => h("span", { "data-tier": tier }, tier)),
+        place("band", { left: from, width: to - from }), place("here", { left: card.h })),
+      h("small", {}, text("The box shows how far a second reading can move the value.", "Der Kasten zeigt, wie weit ein zweites Lesen den Wert verschieben kann.")));
+  }
+  function seatsBox(card) {
+    return h("div", { class: "seatvalues" }, [[4, TierBoard.at(card, card.d4)], [6, card.h6], [8, TierBoard.at(card, card.d8)]].map(([count, value]) =>
+      h("span", { "data-tier": TierBoard.tierAt(value), "data-on": count === players ? "1" : null },
+        h("b", {}, value), h("small", {}, `${count} ${text("players", "Spieler")}`))));
+  }
+  function rivalsBox(card) {
+    const pool = TierBoard.filter(data.cards, { owner: $("owner").value });
+    const found = TierBoard.rivals(pool, card, 5);
+    return found.length ? h("div", { class: "rivals" },
+      h("h3", {}, text(`Best others for ${role(card.role)}`, `Die besten anderen für ${role(card.role)}`)),
+      found.map((other) => button([h("b", { "data-tier": other.tier }, other.h), h("span", {}, other.name)], () => choose(other)))) : null;
+  }
   function usage(card) {
     const counts = Object.entries(card.usage).sort(([a], [b]) => a.localeCompare(b));
     if (!counts.length) return null;
@@ -176,7 +235,7 @@ if (typeof document !== "undefined") (() => {
           h("span", { class: "part-val" }, `${formatted}/4`));
       }));
   }
-  function choose(card) {
+  function choose(card, quiet = false) {
     chosen = card.oracle_id;
     for (const item of document.querySelectorAll(".tile")) item.setAttribute("aria-pressed", String(item.dataset.id === chosen));
     const owned = card.owned
@@ -195,36 +254,78 @@ if (typeof document !== "undefined") (() => {
         : null);
     const inspect = addHref
       ? h("a", {
-        class: "button",
+        class: "button primary",
         href: addHref,
         onclick: () => rememberCommander(DECKS[deck]),
-      }, text("Add to deck →", "Ins Deck →"))
+      }, text("Add to deck", "Ins Deck legen"))
       : null;
     $("detail").hidden = false;
     $("detail").replaceChildren(...StudioUI.kids(
       button("×", () => { $("detail").hidden = true; chosen = null; render(); }, { class: "ghost close", "aria-label": text("Close", "Schließen") }),
-      h("div", { class: "faces" }, picture(card), card.image_back ? picture(card, "image_back") : null),
-      h("h2", {}, card.name),
-      h("p", { class: "muted" }, [card.mana_cost, card.type_line].filter(Boolean).join(" · ")),
-      h("p", { class: "value" }, h("b", {}, `${card.tier} · ${card.h}`), ` ${text("at", "bei")} ${players} ${text("players", "Spielern")}`),
+      h("div", { class: "top" },
+        h("div", { class: "faces" }, picture(card), card.image_back ? picture(card, "image_back") : null),
+        h("div", {}, h("p", { class: "value" }, h("b", {}, card.tier), h("span", {}, card.h)),
+          h("h2", {}, card.name),
+          h("p", { class: "muted" }, card.type_line, card.mana_cost ? h("span", {}, text("Mana cost ", "Manakosten ") + card.mana_cost.replace(/[{}]+/g, " ").trim()) : null))),
+      scale(card),
+      h("p", { class: "reason" }, card.reason),
       h("p", { class: "muted" }, text("Model judgement, not a measured win rate.", "Modellurteil, keine gemessene Siegrate.")),
-      h("p", {}, card.reason),
+      inspect ? h("div", { class: "actions" }, inspect) : null,
+      seatsBox(card),
       h("dl", {},
         h("dt", {}, text("Role", "Aufgabe")), h("dd", {}, roleLine),
         ...rankRow,
         h("dt", {}, text("Certainty", "Sicherheit")), h("dd", {}, CONFIDENCE[card.confidence]),
-        h("dt", {}, text("Table size", "Spielerzahl")), h("dd", {}, `4: ${signed(card.d4)} · 6: ${card.h6} · 8: ${signed(card.d8)}`),
         h("dt", {}, text("Collection", "Sammlung")), h("dd", {}, owned),
         h("dt", {}, text("Read on", "Gelesen am")), h("dd", {}, card.date)),
       partsBox(card),
-      usage(card), inspect ? h("div", { class: "actions" }, inspect) : null));
-    $("detail").focus({ preventScroll: true });
+      rivalsBox(card), usage(card)));
+    $("detail").setAttribute("data-tier", card.tier);
+    if (!quiet) $("detail").focus({ preventScroll: true });
+  }
+  const wide = () => typeof matchMedia === "function" && matchMedia("(min-width:1200px)").matches;
+
+  // ---------- a new table size moves the cards to their new place ----------
+  const spots = () => new Map(Array.from(document.querySelectorAll(".tile"))
+    .map((node) => [node.dataset.id, node.getBoundingClientRect()]).filter(([, box]) => box.bottom > 0 && box.top < innerHeight));
+  function glide(before) {
+    if (!before.size || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const node of document.querySelectorAll(".tile")) {
+      const old = before.get(node.dataset.id);
+      if (!old) continue;
+      const box = node.getBoundingClientRect(), x = old.left - box.left, y = old.top - box.top;
+      if (Math.abs(x) + Math.abs(y) < 2) continue;
+      node.animate([{ transform: `translate(${x}px,${y}px) scale(${old.width / box.width})`, zIndex: 2 }, { transform: "none", zIndex: 2 }],
+        { duration: 420, easing: "cubic-bezier(.2,.75,.2,1)" });
+    }
+  }
+  // Arrow keys walk through the cards; with the details open they follow along.
+  function walk(event) {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    const here = event.target.closest && event.target.closest(".tile");
+    if (!step || !here) return;
+    const all = Array.from(document.querySelectorAll(".tile"));
+    let next = all[all.indexOf(here) + step[0]];
+    if (step[1]) {
+      const a = here.getBoundingClientRect(), middle = a.left + a.width / 2;
+      next = all.map((node) => [node, node.getBoundingClientRect()])
+        .filter(([, b]) => (step[1] > 0 ? b.top >= a.bottom - 2 : b.bottom <= a.top + 2))
+        .sort(([, b], [, c]) => step[1] * (b.top - c.top) || Math.abs(b.left + b.width / 2 - middle) - Math.abs(c.left + c.width / 2 - middle))
+        .map(([node]) => node)[0];
+    }
+    if (!next || next === here) return;
+    event.preventDefault();
+    next.focus();
+    if (!$("detail").hidden) choose(data.cards.find((card) => card.oracle_id === next.dataset.id), true);
   }
 
   async function load() {
     const mine = ++ticket;
     controls();
-    $("loading").textContent = text("Loading the tier list …", "Tierliste wird geladen …");
+    // The old list stays readable while a new table size is on its way.
+    const standing = data !== null && $("tiers").children.length > 0;
+    $("tiers").setAttribute("aria-busy", "true");
+    $("loading").textContent = standing ? "" : text("Loading the tier list …", "Tierliste wird geladen …");
     try {
       const answer = await StudioUI.request(`/api/ratings/${deck}?players=${players}`);
       if (mine !== ticket) return;
@@ -233,6 +334,7 @@ if (typeof document !== "undefined") (() => {
       filterOptions();
       if (first) $("owner").value = TierBoard.firstOwner(data);
       $("loading").textContent = "";
+      $("tiers").setAttribute("aria-busy", "false");
       if ($("how-guide")) {
         $("how-guide").textContent = data.by_task && data.deck === "tam"
           ? text(
@@ -254,20 +356,29 @@ if (typeof document !== "undefined") (() => {
       $("coverage").textContent = text(
         `Data as of ${data.updated}${mode}: ${num(c.rated, 0)} cards rated, ${num(c.sorted_out, 0)} excluded, ${num(c.open, 0)} unrated. Of your ${num(c.owned, 0)} cards in this pool, ${num(c.owned_rated, 0)} are rated.`,
         `Stand ${data.updated}${mode}: ${num(c.rated, 0)} Karten gelesen, ${num(c.sorted_out, 0)} aussortiert, ${num(c.open, 0)} noch nicht bewertet. Von deinen ${num(c.owned, 0)} Karten in diesem Kartenpool sind ${num(c.owned_rated, 0)} bewertet.`);
+      const before = first ? new Map() : spots();
       render();
+      if (!first) glide(before);
       const wanted = first ? new URLSearchParams(location.hash.slice(1)).get("focus") : chosen;
       const card = wanted && data.cards.find((item) => item.oracle_id === wanted && item.tier);
-      if (card) choose(card);
+      if (card) choose(card, !first);
+      else if (first && wide()) {
+        const best = TierBoard.group(TierBoard.filter(data.cards, { owner: $("owner").value }));
+        const top = TierBoard.TIERS.flatMap((tier) => best[tier])[0];
+        if (top) choose(top, true);
+      }
     } catch (error) {
       if (mine !== ticket) return;
       $("tiers").replaceChildren();
+      $("tiers").setAttribute("aria-busy", "false");
       $("loading").replaceChildren(h("p", {}, text("The tier list could not be loaded.", "Die Tierliste konnte nicht geladen werden.")),
         button(text("Try again", "Erneut versuchen"), load));
     }
   }
 
-  for (const id of ["owner", "kind", "role"]) $(id).addEventListener("change", render);
+  for (const id of ["owner", "kind"]) $(id).addEventListener("change", render);
   $("find").addEventListener("input", render);
-  $("reset").addEventListener("click", () => { for (const id of ["find", "kind", "role"]) $(id).value = ""; render(); });
+  $("reset").addEventListener("click", () => { task = ""; for (const id of ["find", "kind"]) $(id).value = ""; render(); });
+  $("tiers").addEventListener("keydown", walk);
   void load();
 })();

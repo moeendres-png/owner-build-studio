@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -59,3 +60,14 @@ test("StudioUI.displayDeckNote localizes Repo-Startdeck notes in EN mode only", 
   assert.equal(de("Repo-Startdeck aus chulane_current.txt"), "Repo-Startdeck aus chulane_current.txt");
 });
 
+test("the value scale uses the tier borders of the server and names the best other cards of a role", () => {
+  const python = readFileSync(new URL("../../src/owner_build_studio/ratings.py", import.meta.url), "utf8").match(/TIERS: Final\[[^=]*= \(([\s\S]*?)\n\)/)[1];
+  for (const [, tier, low] of python.matchAll(/\("([SABCDF])", (\d+)\)/g)) assert.equal(T.FROM[tier], Number(low), tier);
+  assert.equal(Object.keys(T.FROM).length, [...python.matchAll(/\("[SABCDF]"/g)].length);
+  assert.equal(T.tierAt(75), "A");
+  assert.equal(T.tierAt(74), "B");
+  assert.equal(T.at({ h6: 97 }, 5), 100);
+  const card = (oracle_id, role, h, tier = "B") => ({ oracle_id, name: oracle_id, role, h, tier });
+  const cards = [card("a", "ramp", 60), card("b", "ramp", 70), card("c", "land", 90), card("d", "ramp", 65), { ...card("e", "ramp", 99), tier: null }];
+  assert.deepEqual(Array.from(T.rivals(cards, cards[0], 5), (other) => other.oracle_id), ["b", "d"]);
+});
