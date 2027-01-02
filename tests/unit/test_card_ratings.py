@@ -415,7 +415,7 @@ def test_without_card_data_no_card_type_is_guessed(tmp_path: Path) -> None:
     board = rating_board.board("chulane", 6, tmp_path)
     cards = board["cards"]
     assert isinstance(cards, list)
-    assert any(card["role"] == "fixing" for card in cards)
+    assert any(card.get("role") == "fixing" for card in cards)
     assert {card["land"] for card in cards} == {None}
 
 
@@ -710,3 +710,24 @@ def test_ui_en_copy_tightened_without_cliches_or_awkward_literals() -> None:
     assert "Draw opening hand" in (static / "tisch.html").read_text(encoding="utf-8")
     assert "Skip to tier list" in (static / "bewertungen.html").read_text(encoding="utf-8")
     assert "function displayDeckNote(" in (static / "ui.js").read_text(encoding="utf-8")
+
+
+def test_english_reasons_belong_to_live_readings_and_cover_the_upper_tiers() -> None:
+    """The English page shows an English reason wherever a card is worth a decision."""
+    english = ratings.reasons_en()
+    live = {r.reason for deck in ratings.DECKS for r in ratings.load(deck).ratings.values()}
+    assert set(english) <= live, "translation of a reason that no reading has any more"
+    for deck in ratings.DECKS:
+        missing = [
+            r.name
+            for r in ratings.load(deck).ratings.values()
+            if ratings.tier_of(r.h) in "SABC" and r.reason not in english
+        ]
+        assert not missing, (deck, missing[:5])
+
+
+def test_board_rows_without_a_reading_stay_small() -> None:
+    body = rating_board.board("tam", 6, "/nonexistent")
+    bare = [row for row in body["cards"] if row["status"] != "rated"]  # type: ignore[attr-defined]
+    assert len(bare) > 20_000
+    assert set(bare[0]) == {"oracle_id", "name", "status", "type_line", "land", "owned", "free"}

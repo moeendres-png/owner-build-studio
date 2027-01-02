@@ -33,6 +33,7 @@ MAX_DELTA: Final = 15
 PARTS: Final = 5
 DATA_DIR: Final = Path(__file__).resolve().parents[2] / "data" / "ratings"
 MANIFEST: Final = "manifest.json"
+REASONS_EN: Final = "reasons_en.json"
 TIERS: Final[tuple[tuple[str, int], ...]] = (
     ("S", 90),
     ("A", 75),
@@ -254,6 +255,23 @@ def _load(deck: str, folder: Path, _stamp: tuple[tuple[str, int, int], ...]) -> 
     )
     # A reading always wins over the rough sorting.
     return RatingSet(deck, ratings, {k: v for k, v in sorted_out.items() if k not in ratings})
+
+
+@lru_cache(maxsize=2)
+def _reasons_en(path: Path, _stamp: tuple[int, int]) -> Mapping[str, str]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path.name}: expected a mapping of German to English reasons")
+    return {_text(key, "reason"): _text(value, "reason_en") for key, value in raw.items()}
+
+
+def reasons_en(folder: Path = DATA_DIR) -> Mapping[str, str]:
+    """English text by German reason. A changed reason loses its translation by itself."""
+    path = folder / REASONS_EN
+    if not path.is_file():
+        return {}
+    stat = path.stat()
+    return _reasons_en(path, (stat.st_mtime_ns, stat.st_size))
 
 
 def load(deck: str, folder: Path = DATA_DIR) -> RatingSet:

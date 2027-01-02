@@ -29,7 +29,7 @@ const TierBoard = (() => {
     const term = query.trim().toLocaleLowerCase();
     return cards.filter((card) => isOwner(card, owner) && isKind(card, kind) &&
       (!role || rolesOf(card).includes(role)) &&
-      (!term || [card.name, card.type_line, card.reason].some((text) => text.toLocaleLowerCase().includes(term))));
+      (!term || [card.name, card.type_line, card.reason, card.reason_en].some((text) => text && text.toLocaleLowerCase().includes(term))));
   }
   // Best first; at the same value the name decides, so the order never hides a second ranking.
   function group(cards) {
@@ -286,7 +286,8 @@ if (typeof document !== "undefined") (() => {
           h("h2", {}, card.name),
           h("p", { class: "muted" }, card.type_line, card.mana_cost ? h("span", {}, text("Mana cost ", "Manakosten ") + card.mana_cost.replace(/[{}]+/g, " ").trim()) : null))),
       scale(card),
-      h("p", { class: "reason" }, card.reason),
+      // A reason without an English text stays German and says so to screen readers.
+      h("p", { class: "reason", lang: text(card.reason_en ? "en" : "de", "de") }, text(card.reason_en || card.reason, card.reason)),
       h("p", { class: "muted" }, text("Model judgement, not a measured win rate.", "Modellurteil, keine gemessene Siegrate.")),
       inspect ? h("div", { class: "actions" }, inspect) : null,
       seatsBox(card),
@@ -382,13 +383,16 @@ if (typeof document !== "undefined") (() => {
       const card = wanted && data.cards.find((item) => item.oracle_id === wanted && item.tier);
       if (card) choose(card, !first);
       else if (first && wide()) {
-        const best = TierBoard.group(TierBoard.filter(data.cards, { owner: $("owner").value }));
+        const best = TierBoard.group(TierBoard.filter(data.cards, { query: $("find").value, owner: $("owner").value, kind: $("kind").value, role: task }));
         const top = TierBoard.TIERS.flatMap((tier) => best[tier])[0];
         if (top) choose(top, true);
       }
     } catch (error) {
       if (mine !== ticket) return;
       data = null;
+      chosen = null;
+      $("count").textContent = "";
+      $("role").replaceChildren();
       $("tiers").replaceChildren();
       $("detail").hidden = true;
       $("tiers").setAttribute("aria-busy", "false");
