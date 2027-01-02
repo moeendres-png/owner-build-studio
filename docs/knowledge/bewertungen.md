@@ -29,8 +29,13 @@
   `CTL`-Mengen stammen aus dem laufweiten `controls`-Wörterbuch (`key_f1.json`/`key_g2.json`) und
   können einzelne Kontrollkarten aus anderen Aufträgen desselben Laufs enthalten. Die
   Kontrollkarten stammen aus derselben früheren Modell-Referenz (`kontrolle/tam.jsonl`) und sind
-  daher **kein** unabhängiger Beleg. Die 85-%-Kontrollgrenze der Sichtung (`sicht/*.txt` fehlend)
-  ist `UNKNOWN / NOT_RUN`.
+  daher **kein** unabhängiger Beleg. Die 85-%-Kontrollgrenze der Sichtung ist
+  erfüllt (628 von 720, 87,2 %, nachgerechnet am 02.01.2027).
+- Die 74 Planeswalker ab 60 Punkten sind seit dem 02.01.2027 nach 888 blinden Paarvergleichen gereiht
+  (#19, Block `20270102-planeswalker-vergleich`, Zahl der Karten je Stufe am Sechsertisch
+  unverändert). Lehre: Der Paarvergleich ist an der Spitze wiederholbar (Halbierung 0,80) und ordnet anders
+  als die Einzelwerte nach Leitfaden (0,60 an denselben 74 Karten). Karten, die alles gewinnen, müssen auch
+  gegeneinander antreten, sonst entscheidet die Glättung der Rechnung über Platz 1.
 - Besitz wirkte nie als Bonus und war für Leser unsichtbar, steuerte bei Tam aber die Auswahl für
   die zweite Lesung unter 35 (`f_zweit` + 70 Besitzkarten 25/30 in `20261228-aufgaben-nachlese.jsonl`),
   was den gemittelten Endwert gegenüber einfach gelesenen Karten verändern kann.

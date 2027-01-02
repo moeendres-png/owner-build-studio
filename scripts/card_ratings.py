@@ -459,7 +459,7 @@ def write_manifest(folder: Path, notes: Mapping[str, Mapping[str, object]] | Non
         name = f"{file.parent.name}/{file.name}"
         note = {k: v for k, v in old.get(name, {}).items() if k not in keep}
         files[name] = {**ratings.file_entry(file), **note, **(notes or {}).get(name, {})}
-    text = json.dumps({"files": files}, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps({"files": files}, ensure_ascii=False, indent=2) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
 
 

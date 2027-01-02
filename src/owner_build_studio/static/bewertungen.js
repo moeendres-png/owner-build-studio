@@ -370,8 +370,8 @@ if (typeof document !== "undefined") (() => {
       if ($("how-guide")) {
         $("how-guide").textContent = data.by_task && data.deck === "tam"
           ? text(
-            "Every card with a value was read for Tam by the same task-based guide (five sub-marks from 0 to 4) and mapped to 0–100 at a six-player table. Cards from 35 points and all 319 Planeswalkers were read at least twice; the mean counts. S from 90, A from 75, B from 60, C from 45, D from 25, otherwise F.",
-            "Jede Karte mit Wert wurde für Tam nach demselben aufgabenbasierten Leitfaden (fünf Teilnoten von 0 bis 4) gelesen und auf 0 bis 100 an einem Tisch mit sechs Spielern abgebildet. Karten ab 35 Punkten sowie alle 319 Planeswalker wurden mindestens zweimal gelesen, gezählt wird das Mittel. S ab 90, A ab 75, B ab 60, C ab 45, D ab 25, sonst F."
+            "Every card with a value was read for Tam by the same task-based guide (five sub-marks from 0 to 4) and mapped to 0–100 at a six-player table. Cards from 35 points and all 319 Planeswalkers were read at least twice; the mean counts. The 74 Planeswalkers from 60 points were then ranked by direct comparison, and their values follow that order. S from 90, A from 75, B from 60, C from 45, D from 25, otherwise F.",
+            "Jede Karte mit Wert wurde für Tam nach demselben aufgabenbasierten Leitfaden (fünf Teilnoten von 0 bis 4) gelesen und auf 0 bis 100 an einem Tisch mit sechs Spielern abgebildet. Karten ab 35 Punkten sowie alle 319 Planeswalker wurden mindestens zweimal gelesen, gezählt wird das Mittel. Die 74 Planeswalker ab 60 Punkten wurden danach direkt verglichen, ihre Werte folgen dieser Reihenfolge. S ab 90, A ab 75, B ab 60, C ab 45, D ab 25, sonst F."
           )
           : data.by_task
             ? text(

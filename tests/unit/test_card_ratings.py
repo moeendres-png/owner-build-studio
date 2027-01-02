@@ -762,3 +762,30 @@ def test_page_and_server_agree_on_every_table_size() -> None:
                 value = ratings.value_at(rating, players)
                 expected.append([value, ratings.tier_of(value), ranks[oracle_id][0]])
             assert rows == expected, (deck, players)
+
+
+def test_walker_comparison_only_reorders_the_values_of_the_first_readings() -> None:
+    def rows(name: str) -> list[dict[str, object]]:
+        text = (ratings.DATA_DIR / "tam" / name).read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.splitlines()]
+
+    before = {
+        row["oracle_id"]: row
+        for part in ("kern", "funde", "nachlese")
+        for row in rows(f"20261228-aufgaben-{part}.jsonl")
+    }
+    after = {row["oracle_id"]: row for row in rows("20270102-planeswalker-vergleich.jsonl")}
+    walkers = {k for k, r in before.items() if r["role"] == "planeswalker" and r["h"] >= 60}
+    assert set(after) == walkers and len(walkers) == 74
+    assert sorted(r["h"] for r in after.values()) == sorted(before[k]["h"] for k in after)
+    assert all({**row, "h": before[k]["h"]} == before[k] for k, row in after.items())
+
+    text = (ratings.DATA_DIR / "rohlesung/20270102-planeswalker-paare.jsonl").read_text("utf-8")
+    pairs = [json.loads(line) for line in text.splitlines()]
+    assert len(pairs) == 900 and all(
+        p["chosen_id"] in (p["first_id"], p["second_id"]) for p in pairs
+    )
+    main = [p for p in pairs if p["run"].startswith("pw")]
+    assert len({frozenset((p["first_id"], p["second_id"])) for p in main}) == len(main) == 888
+    seen = [p[side] for p in main for side in ("first_id", "second_id")]
+    assert {seen.count(card) for card in walkers} == {24}
