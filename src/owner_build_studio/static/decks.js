@@ -260,13 +260,14 @@ function renderBrowser() {
   if (state.label) activeFilters.push(copy(`Label/tag: ${state.label}`, `Label/Tag: ${state.label}`));
   if (state.mustIn.length) activeFilters.push(copy(`Contains: ${joinCardList(state.mustIn)}`, `Enthält: ${joinCardList(state.mustIn)}`));
   if (state.mustOut.length) activeFilters.push(copy(`Excludes: ${joinCardList(state.mustOut)}`, `Ohne: ${joinCardList(state.mustOut)}`));
+  if (state.includeUnowned) activeFilters.push(copy("Also cards outside the collection", "Auch Karten außerhalb der Sammlung"));
   const unknown = data.filters?.unknown_cards || [];
   if (unknown.length) activeFilters.push(copy(`Card not recognized: ${joinCardList(unknown)}`, `Karte nicht erkannt: ${joinCardList(unknown)}`));
 
   $("db-summary").replaceChildren(...kids(
     h("b", {}, copy(`${StudioUI.num(total, 0)} decks match these filters`, `${StudioUI.num(total, 0)} Decks passen zu diesen Filtern`)),
     originBreakdown ? ` (= ${originBreakdown})` : null,
-    activeFilters.length ? copy(`. Filters: ${activeFilters.join(", ")}`, `. Filter: ${activeFilters.join(", ")}`) : null,
+    activeFilters.length ? copy(`. Filters: ${activeFilters.join("; ")}`, `. Filter: ${activeFilters.join("; ")}`) : null,
     " ",
     small ? h("span", { class: "pill low" }, copy(`Small sample (< ${StudioUI.num(data.small_denominator || 30, 0)} decks)`, `Kleine Stichprobe (< ${StudioUI.num(data.small_denominator || 30, 0)} Decks)`)) : null
   ));

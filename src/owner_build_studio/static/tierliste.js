@@ -301,7 +301,8 @@ function activeFilterNames() {
   const base = baseCards();
   if ($("f-free").checked && state.view !== "deck" && base.some((card) => !(card.available > 0))) out.push(tierCopy("Available only", "nur freie"));
   if ($("f-fav").checked) out.push(tierCopy("Favorites", "Favoriten"));
-  if (!$("f-excl").checked && base.some((card) => (state.marks.get(card.card_id) || {}).excluded)) out.push(tierCopy("Excluded cards hidden", "ohne Ausgeschlossene"));
+  if ($("f-excl").checked) out.push(tierCopy("Excluded cards shown", "mit Ausgeschlossenen"));
+  else if (base.some((card) => (state.marks.get(card.card_id) || {}).excluded)) out.push(tierCopy("Excluded cards hidden", "ohne Ausgeschlossene"));
   return out;
 }
 function countLine(shown) {

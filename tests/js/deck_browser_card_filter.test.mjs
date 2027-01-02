@@ -43,6 +43,6 @@ test("repeated ?must= links and one name with a comma arrive unchanged", async (
 test("the filter fields ask for semicolons in both languages", () => {
   const html = read("decks.html");
   assert.doesNotMatch(html, /comma-separated|Komma-getrennt/);
-  assert.equal(html.match(/; Sol Ring|semicolon-separated/g).length, 3);
-  assert.equal(html.match(/Semikolon-getrennt/g).length, 1);
+  assert.equal(html.match(/semicolon-separated/g).length, 2);
+  assert.equal(html.match(/Semikolon-getrennt/g).length, 2);
 });
