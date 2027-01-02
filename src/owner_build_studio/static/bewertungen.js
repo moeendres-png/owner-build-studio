@@ -18,10 +18,17 @@ const TierBoard = (() => {
     if (owner === "missing") return !card.owned;
     return true;
   }
+  const rolesOf = (card) => [...new Set([card.role, card.second_role])].filter(Boolean);
+  // How many rated cards the role filter would leave, per role; a second role counts like the first.
+  function roleCounts(cards) {
+    const count = {};
+    for (const card of cards) if (card.tier) for (const key of rolesOf(card)) count[key] = (count[key] || 0) + 1;
+    return count;
+  }
   function filter(cards, { query = "", owner = "", kind = "", role = "" } = {}) {
     const term = query.trim().toLocaleLowerCase();
     return cards.filter((card) => isOwner(card, owner) && isKind(card, kind) &&
-      (!role || card.role === role || card.second_role === role) &&
+      (!role || rolesOf(card).includes(role)) &&
       (!term || [card.name, card.type_line, card.reason].some((text) => text.toLocaleLowerCase().includes(term))));
   }
   // Best first; at the same value the name decides, so the order never hides a second ranking.
@@ -43,7 +50,7 @@ const TierBoard = (() => {
   // The best other cards for the same task: what you would weigh this card against.
   const rivals = (cards, card, count) => cards.filter((other) => other.tier && other.role === card.role && other.oracle_id !== card.oracle_id)
     .sort((a, b) => b.h - a.h || a.name.localeCompare(b.name, "en")).slice(0, count);
-  return { TIERS, KINDS, FROM, at, filter, firstOwner, group, hasTypes, rivals, tierAt, unrated };
+  return { TIERS, KINDS, FROM, at, filter, firstOwner, group, hasTypes, rivals, roleCounts, tierAt, unrated };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TierBoard;
 
@@ -64,6 +71,11 @@ if (typeof document !== "undefined") (() => {
     Creature: "Kreaturen", Planeswalker: "Planeswalker", Instant: "Spontanzauber", Sorcery: "Hexereien",
     Artifact: "Artefakte", Enchantment: "Verzauberungen", Battle: "Schlachten",
   };
+  // Straight from the card image host: the web version would otherwise start Python for two pictures.
+  const ART = {
+    chulane: "https://cards.scryfall.io/art_crop/front/d/1/d1499a4b-1af1-4913-8e26-57d0707264db.jpg",
+    tam: "https://cards.scryfall.io/art_crop/front/6/5/6529d399-677e-45a6-ac3e-12a0b10f6c37.jpg",
+  };
   let players = Number(StudioUI.recall("studio.tierlist.players", "6"));
   if (![4, 5, 6, 7, 8].includes(players)) players = 6;
   let data = null, chosen = null, ticket = 0;
@@ -81,18 +93,20 @@ if (typeof document !== "undefined") (() => {
     select.replaceChildren(...entries.map(([value, label]) => h("option", { value }, label)));
     if (entries.some(([value]) => value === before)) select.value = before;
   }
+  // A list built anew loses the keyboard focus: give it back to the same control.
+  const refocus = (selector) => document.querySelectorAll(selector)[0]?.focus({ preventScroll: true });
   function controls() {
     $("decks").replaceChildren(...Object.entries(DECKS).map(([key, name]) => h("a", {
       href: "bewertungen.html?commander=" + encodeURIComponent(name),
       "data-deck": key,
       "aria-current": key === deck ? "page" : null,
       onclick: () => rememberCommander(name),
-    }, h("img", { src: `/img-name?optional=true&art=true&name=${encodeURIComponent(name)}`, alt: "" }),
+    }, h("img", { src: ART[key], alt: "", referrerPolicy: "no-referrer" }),
     h("span", {}, h("b", {}, name.split(",")[0]), h("small", {}, name.split(",")[1].trim())))));
     $("usage").href = "tierliste.html?commander=" + encodeURIComponent(DECKS[deck]);
     $("seats").replaceChildren(...[4, 5, 6, 7, 8].map((count) => button(
       count === 4 ? text("4 players", "4 Spieler") : String(count),
-      () => { players = count; StudioUI.remember("studio.tierlist.players", String(count)); void load(); },
+      () => { players = count; StudioUI.remember("studio.tierlist.players", String(count)); void load(); refocus(`[data-players="${count}"]`); },
       { "aria-pressed": String(count === players), "aria-label": `${count} ${text("players", "Spieler")}`, "data-players": String(count) })));
   }
   function filterOptions() {
@@ -109,10 +123,8 @@ if (typeof document !== "undefined") (() => {
   }
   // One tap per role, with what the other filters leave in it. Roles without a card are not offered.
   function roleChips(cards) {
-    const count = {};
-    for (const card of cards) if (card.tier) count[card.role] = (count[card.role] || 0) + 1;
-    const rated = Object.values(count).reduce((sum, n) => sum + n, 0);
-    const chip = (key, label, n) => button([label, h("small", {}, num(n, 0))], () => { task = task === key ? "" : key; render(); },
+    const count = TierBoard.roleCounts(cards), rated = cards.filter((card) => card.tier).length;
+    const chip = (key, label, n) => button([label, h("small", {}, num(n, 0))], () => { task = task === key ? "" : key; render(); refocus(`[data-role="${key || "all"}"]`); },
       { class: "chip", "data-role": key || "all", "aria-pressed": String(task === key) });
     $("role").replaceChildren(chip("", text("All roles", "Alle Aufgaben"), rated),
       ...Object.keys(data.roles).filter((key) => count[key] || key === task)
@@ -127,16 +139,20 @@ if (typeof document !== "undefined") (() => {
   }
   const artOf = (card) => card.image_front && card.image_front.replace("/normal/", "/art_crop/");
   // Where the card would stand at a six-player table, when this table moves it to another tier.
-  function moved(card) {
+  const usualWords = (card) => {
     const usual = TierBoard.tierAt(card.h6);
-    if (usual === card.tier) return null;
+    return usual === card.tier ? "" : text(`${usual} at 6 players`, `${usual} bei 6 Spielern`);
+  };
+  function moved(card) {
+    const words = usualWords(card), usual = TierBoard.tierAt(card.h6);
+    if (!words) return null;
     const up = TierBoard.TIERS.indexOf(card.tier) < TierBoard.TIERS.indexOf(usual);
-    const words = text(`${usual} at 6 players`, `${usual} bei 6 Spielern`);
-    return h("span", { class: up ? "up" : "down", title: words, "aria-label": words }, `${up ? "▲" : "▼"} ${usual}`);
+    return h("span", { class: up ? "up" : "down", title: words }, `${up ? "▲" : "▼"} ${usual}`);
   }
   // S to B show the whole card, and the better the tier the larger it is. Below that a line is enough.
   function tile(card) {
-    const label = `${card.name}, ${card.tier} ${card.h}, ${role(card.role)}` + (card.owned ? text(", owned", ", in der Sammlung") : "");
+    const label = [`${card.name}, ${card.tier} ${card.h}`, role(card.role), card.owned ? text("owned", "in der Sammlung") : "", usualWords(card),
+      card.confidence === "u" ? CONFIDENCE.u : ""].filter(Boolean).join(", ");
     const line = !["S", "A", "B"].includes(card.tier);
     return button([
       line ? (card.image_front ? h("img", { src: artOf(card), alt: "", loading: "lazy", referrerPolicy: "no-referrer" }) : h("span", {})) : picture(card),
@@ -180,6 +196,7 @@ if (typeof document !== "undefined") (() => {
     });
   }
   function render() {
+    if (!data) return;
     const rest = TierBoard.filter(data.cards, { query: $("find").value, owner: $("owner").value, kind: $("kind").value });
     roleChips(rest);
     const cards = TierBoard.filter(rest, { role: task });
@@ -190,7 +207,7 @@ if (typeof document !== "undefined") (() => {
     $("tiers").replaceChildren(...StudioUI.kids(...TierBoard.TIERS.map((tier) => tierRow(tier, tiers[tier])), ...withoutValue(cards)));
   }
 
-  // 0 to 100 with the tier borders. The band is honest about a second reading: it moves a value by 5 to 8 points.
+  // 0 to 100 with the tier borders. The band is the average shift of a second reading, 5 to 8 points.
   function scale(card) {
     const from = Math.max(0, card.h - 8), to = Math.min(100, card.h + 8);
     const place = (name, at) => {
@@ -201,7 +218,7 @@ if (typeof document !== "undefined") (() => {
     return h("div", { class: "scale", role: "img", "aria-label": text(`Value ${card.h} of 100, tier ${card.tier}. A second reading moves it by 5 to 8 points on average.`, `Wert ${card.h} von 100, Stufe ${card.tier}. Ein zweites Lesen verschiebt ihn im Mittel um 5 bis 8 Punkte.`) },
       h("div", { class: "steps" }, ...[...TierBoard.TIERS].reverse().map((tier) => h("span", { "data-tier": tier }, tier)),
         place("band", { left: from, width: to - from }), place("here", { left: card.h })),
-      h("small", {}, text("The box shows how far a second reading can move the value.", "Der Kasten zeigt, wie weit ein zweites Lesen den Wert verschieben kann.")));
+      h("small", {}, text("The box is the average shift of a second reading, up to 8 points. Single cards move further.", "Der Kasten ist die mittlere Abweichung beim zweiten Lesen, bis 8 Punkte. Einzelne Karten weichen stärker ab.")));
   }
   function seatsBox(card) {
     return h("div", { class: "seatvalues" }, [[4, TierBoard.at(card, card.d4)], [6, card.h6], [8, TierBoard.at(card, card.d8)]].map(([count, value]) =>
@@ -213,6 +230,7 @@ if (typeof document !== "undefined") (() => {
     const found = TierBoard.rivals(pool, card, 5);
     return found.length ? h("div", { class: "rivals" },
       h("h3", {}, text(`Best others for ${role(card.role)}`, `Die besten anderen für ${role(card.role)}`)),
+      h("p", { class: "muted" }, $("owner").selectedOptions?.[0]?.textContent),
       found.map((other) => button([h("b", { "data-tier": other.tier }, other.h), h("span", {}, other.name)], () => choose(other)))) : null;
   }
   function usage(card) {
@@ -261,7 +279,7 @@ if (typeof document !== "undefined") (() => {
       : null;
     $("detail").hidden = false;
     $("detail").replaceChildren(...StudioUI.kids(
-      button("×", () => { $("detail").hidden = true; chosen = null; render(); }, { class: "ghost close", "aria-label": text("Close", "Schließen") }),
+      button("×", () => { const last = chosen; $("detail").hidden = true; chosen = null; render(); refocus(`[data-id="${last}"]`); }, { class: "ghost close", "aria-label": text("Close", "Schließen") }),
       h("div", { class: "top" },
         h("div", { class: "faces" }, picture(card), card.image_back ? picture(card, "image_back") : null),
         h("div", {}, h("p", { class: "value" }, h("b", {}, card.tier), h("span", {}, card.h)),
@@ -295,7 +313,7 @@ if (typeof document !== "undefined") (() => {
       if (!old) continue;
       const box = node.getBoundingClientRect(), x = old.left - box.left, y = old.top - box.top;
       if (Math.abs(x) + Math.abs(y) < 2) continue;
-      node.animate([{ transform: `translate(${x}px,${y}px) scale(${old.width / box.width})`, zIndex: 2 }, { transform: "none", zIndex: 2 }],
+      node.animate([{ transform: `translate(${x}px,${y}px) scale(${old.width / box.width})`, transformOrigin: "0 0", zIndex: 2 }, { transform: "none", transformOrigin: "0 0", zIndex: 2 }],
         { duration: 420, easing: "cubic-bezier(.2,.75,.2,1)" });
     }
   }
@@ -332,7 +350,8 @@ if (typeof document !== "undefined") (() => {
       const first = data === null;
       data = answer;
       filterOptions();
-      if (first) $("owner").value = TierBoard.firstOwner(data);
+      if (first && !$("tiers").dataset?.started) $("owner").value = TierBoard.firstOwner(data);
+      if ($("tiers").dataset) $("tiers").dataset.started = "1";
       $("loading").textContent = "";
       $("tiers").setAttribute("aria-busy", "false");
       if ($("how-guide")) {
@@ -369,7 +388,9 @@ if (typeof document !== "undefined") (() => {
       }
     } catch (error) {
       if (mine !== ticket) return;
+      data = null;
       $("tiers").replaceChildren();
+      $("detail").hidden = true;
       $("tiers").setAttribute("aria-busy", "false");
       $("loading").replaceChildren(h("p", {}, text("The tier list could not be loaded.", "Die Tierliste konnte nicht geladen werden.")),
         button(text("Try again", "Erneut versuchen"), load));

@@ -71,3 +71,11 @@ test("the value scale uses the tier borders of the server and names the best oth
   const cards = [card("a", "ramp", 60), card("b", "ramp", 70), card("c", "land", 90), card("d", "ramp", 65), { ...card("e", "ramp", 99), tier: null }];
   assert.deepEqual(Array.from(T.rivals(cards, cards[0], 5), (other) => other.oracle_id), ["b", "d"]);
 });
+
+test("a role chip counts exactly the cards its filter leaves, second roles included", () => {
+  const cards = [card("A", { role: "ramp", second_role: "fixing" }), card("B", { role: "fixing", second_role: "fixing" }),
+    card("C", { role: "land", second_role: null }), card("D", { role: "ramp", tier: null })];
+  const counts = T.roleCounts(cards);
+  assert.deepEqual({ ...counts }, { ramp: 1, fixing: 2, land: 1 });
+  for (const [role, n] of Object.entries(counts)) assert.equal(T.filter(cards, { role }).filter((c) => c.tier).length, n, role);
+});
