@@ -40,7 +40,7 @@ mit der halben Verschiebung dazwischen. Der Wert bleibt in 0 bis 100.
 |---|---|---|
 | Karten mit Wert | 6.892 | 5.791 |
 | davon mindestens zweimal gelesen (`readings` ≥ 2) | 2.266 von 6.892 | 4.014 von 5.791 (`3.891` × 2, `123` × 3, `1.777` × 1) |
-| Zeilen in den Blöcken (mit ersetzten Lesungen) | 9.752 | 5.791 |
+| Zeilen in den Blöcken (mit ersetzten Lesungen) | 9.752 | 5.865 (74 Planeswalker neu gereiht, 02.01.2027) |
 | aussortiert, ohne Wert | 11.789 | 26.785 |
 | Pool gesamt (gelesen + aussortiert) | 18.681 | 32.576 |
 | S / A / B | 5 / 81 / 407 | 3 / 41 / 273 |
@@ -62,7 +62,7 @@ mit der halben Verschiebung dazwischen. Der Wert bleibt in 0 bis 100.
   `x49`-Karten, 2 hoch eingestufte Aussortierte, 70 Besitzkarten mit altem Wert 25/30). Alle `2.177`
   Tam-Karten ab 35 Punkten und alle `802` ab 50 Punkten haben mindestens 2 Lesungen (0 Ausnahmen).
   Alle `319` Planeswalker sind im Datensatz; S-Tier (`3`): Command Tower (100), Sol Ring (90),
-  The Theorist, Jace Beleren (90). Von 1.653 Besitzkarten im Tam-Pool sind 550 bewertet (S=2, A=4,
+  Oko, Thief of Crowns (90, seit dem Direktvergleich vom 02.01.2027). Am 28.12. galt: von 1.653 Besitzkarten im Tam-Pool sind 550 bewertet (S=2, A=4,
   B=22, C=94, D=214, F=214; alle Besitz-Planeswalker und alle Besitzkarten mit früherem Wert ≥ 25)
   und 1.103 weiterhin aussortiert (alle früher 0–20 und in der Sichtung nicht ausgewählt; 0 mit
   früherem Wert ≥ 25).
@@ -104,14 +104,39 @@ Sortierung verfehlen sowohl `f1/000` Versuch 2 als auch `g2/004` Versuch 2 `dist
 - **Rohdaten (28.12.):** Alle unbereinigten Rohwerte (`h_roh`) inkl. der abgewiesenen Versuche
   (`f1_r2_abgewiesen`, `g2_r2_abgewiesen`, `f3_1_r1_abgewiesen`) liegen jetzt in
   `rohlesung/20261228.jsonl` (`11.805` Zeilen).
-- **`UNKNOWN / NOT_RUN`:** Die rohen Sichtungs-Antwortdateien (`sicht/*.txt`) lagen im Archiv nicht vor;
-  die 85-%-Kontrollgrenze der Sichtung ist daher `UNKNOWN / NOT_RUN` und nicht als `PASS` gewertet.
+- **Sichtung, Kontrollgrenze erfüllt (nachgerechnet 02.01.2027):** 628 von 720 Kontrollkarten wurden
+  ausgewählt, das sind 87,2 % (Grenze 85 %). Am 28.12. fehlten die rohen Antwortdateien im Archiv; der
+  Beleg steht im Issue #2608 des Labors. Die Kontrollkarten stammen aus derselben Modell-Referenz.
 - Der Tie-Break (`g3_tiebreak`) entschied bei `123` Karten mit `|g1−g2| ≥ 25`: `94` nahe `g2`,
   `23` nahe `g1`, `6` mittig.
 - Blinder Direktvergleich (`158` Spitzenkarten in `15` Aufgaben, ohne Werte): Top-5-Überlappung 4/5 oder
   5/5 in 12 von 15 Aufgaben (Details in #2608).
 - 15 Owner-Paare (`B+-A-BAAAAABBAA`): 12 Richtungspaare `7 MATCH, 3 TIE, 2 CONFLICT`; 3 Gleichpaare
   `1 EQUAL_OK (+5)`, `2 EQUAL_SPREAD (±15)`. Keine Einzelkarten-Sonderregeln.
+
+## Direktvergleich der besten Planeswalker (Tam, 02.01.2027, #19)
+
+Anlass: Die Reihenfolge der besten Planeswalker stimmte am 28.12. mit einem kleinen Direktvergleich kaum
+überein (Spearman 0,33 an 25 Karten). Plan und Grenzen standen vor dem Lesen in #19.
+
+- Alle 74 Planeswalker ab 60 Punkten, 888 verschiedene Paare, jede Karte 24-mal. Vier Leser (je 222
+  Paare) sahen nur Kartentext und Deckbeschreibung, keine Werte. Frage: Welche Karte bekommt den letzten
+  freien Platz? Alle Urteile: `rohlesung/20270102-planeswalker-paare.jsonl`.
+- Rangfolge nach Bradley-Terry über alle Urteile. Die 74 bisherigen Werte wurden der Größe nach auf diese
+  Rangfolge verteilt, die Zahl der Karten je Stufe bleibt also gleich.
+
+| Prüfung | Grenze | Ergebnis |
+|---|---|---|
+| Rangfolge Leser 1+2 gegen Leser 3+4 (Spearman) | mindestens 0,70 | 0,80 |
+| Übereinstimmung jedes Lesers mit der Rangfolge der anderen drei | mindestens 65 % | 82 %, 79 %, 78 %, 78 % |
+| zuerst genannte Karte gewählt | 42 bis 58 % | 51,6 % |
+
+- 36 von 74 Werten ändern sich, höchstens um 20 Punkte; alte und neue Rangfolge: Spearman 0,60. Die Werte
+  stehen in `tam/20270102-planeswalker-vergleich.jsonl`. Teilnoten, `d4`, `d8`, Aufgaben und Begründungen
+  sind die vom 28.12.; eine Karte kann deshalb bei schwächeren Teilnoten den höheren Wert haben.
+- Die Leser gehören zur selben Modellfamilie wie die Lesungen. Das zeigt, dass die Reihenfolge wiederholbar
+  ist, nicht, dass sie stimmt. Unabhängige Qualifikation bleibt `NOT_RUN`.
+- Nicht verglichen: Planeswalker unter 60 Punkten. Die Grenze zwischen 55 und 60 ist weiter die vom 28.12.
 
 ## Abstand zur Referenzlesung (Chulane-Verlauf, unverändert 27.12.2026)
 
@@ -158,6 +183,7 @@ historisch, ersetzt durch die Tam-Adjudikation oben):
 | `kontrolle/<deck>.jsonl` | `oracle_id`, `name`, `h`, `reason` | Referenzlesung (548 Chulane, 549 Tam, alter Leitfaden): verdeckte Kontrollkarten, Eichkarten, Maßstab der Angleichung |
 | `blindprobe/…jsonl` | `oracle_id`, `name`, `h`, `h_datensatz` | erneute Lesung und der damalige Wert im Datensatz (historischer Beleg) |
 | `rohlesung/…jsonl` | `deck`, `run`, `job`, `control`, `oracle_id`, `name`, `h_roh` | Werte der Leser vom 27.12. (`20261227.jsonl`) und 28.12. (`20261228.jsonl`, inkl. abgewiesener Versuche) vor der Angleichung (historischer Beleg) |
+| `rohlesung/20270102-planeswalker-paare.jsonl` | `deck`, `run`, `pair`, `first`, `second` (je mit `_id`), `chosen_id`, `strength`, `reason` | die 888 Paarurteile vom 02.01.2027 in Lesereihenfolge; `strength` 1 knapp, 2 klar, 3 deutlich |
 | `reasons_en.json` | deutsche Begründung → englischer Text | Modellübersetzung für die englische Seite, stichprobenweise geprüft, Stand 2027-01-02: alle Karten der Stufen S bis C und alle damals eigenen; ändert sich eine Begründung, gilt ihre Übersetzung nicht mehr |
 | `manifest.json` | je Datei `lines`, `sha256`, teils `control_offset`, `shift`, `held_back`, `held_back_jobs`, `ctl_only_*`, `owner_adjudication`, `screening_control_threshold`, `readings`, `note` | Prüfsummen, Versatz, Adjudikation und Prüfung je Block |
 
@@ -174,8 +200,7 @@ historisch, ersetzt durch die Tam-Adjudikation oben):
   einen Wert. Unter dem Rest stehen 283 in der Referenzlesung (6 ab 45, keine ab 60).
 - Tam (28.12.): Aussortiert sind `26.785` Karten, die in der Sichtung nach Aufgaben (`leitfaden/sichtung-aufgaben.md`)
   nicht ausgewählt wurden; `74` ergänzende Karten (u. a. `70` Besitzkarten mit altem Wert 25/30) stehen
-  in `20261228-aufgaben-nachlese.jsonl`. Die rohe 85-%-Sichtungs-Kontrollgrenze bleibt mangels
-  `sicht/*.txt` im Archiv `UNKNOWN / NOT_RUN`.
+  in `20261228-aufgaben-nachlese.jsonl`. Die Kontrollgrenze der Sichtung ist erfüllt (87,2 %, Grenze 85 %).
 - `chulane/20261227-b002-b009` ersetzt zwei Blöcke, die gegen alle Referenzkarten 7,5 (12 Karten) und
   15,5 Punkte (11 Karten) zu niedrig lagen. `chulane/20261227-grenzfaelle` ist die zweite Lesung aller
   übrigen bis dahin einmal gelesenen Karten mit 35 bis 45 Punkten.

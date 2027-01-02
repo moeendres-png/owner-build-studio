@@ -506,15 +506,15 @@ def test_task_based_board_and_pool_expose_ranks_and_parts(tmp_path: Path) -> Non
     assert all(len(labels) == 5 for labels in tam_board["part_labels"].values())
     tam_cards = tam_board["cards"]
     assert isinstance(tam_cards, list)
-    jace = next(c for c in tam_cards if c["name"] == "The Theorist, Jace Beleren")
-    assert (jace["status"], jace["h"], jace["tier"], jace["role"]) == (
+    oko = next(c for c in tam_cards if c["name"] == "Oko, Thief of Crowns")
+    assert (oko["status"], oko["h"], oko["tier"], oko["role"]) == (
         "rated",
         90,
         "S",
         "planeswalker",
     )
-    assert (jace["role_rank"], jace["role_total"]) == (1, 319)
-    assert len(jace["parts"]) == 5
+    assert (oko["role_rank"], oko["role_total"]) == (1, 319)
+    assert len(oko["parts"]) == 5
     # Tied #2 planeswalkers share competition rank 2 and skip to the next rank after the tie group.
     pws = sorted(
         (c for c in tam_cards if c["status"] == "rated" and c["role"] == "planeswalker"),
@@ -532,13 +532,13 @@ def test_task_based_board_and_pool_expose_ranks_and_parts(tmp_path: Path) -> Non
     chulane_rated = [c for c in chulane_board["cards"] if c["status"] == "rated"]  # type: ignore[attr-defined]
     assert all(c["parts"] == [] for c in chulane_rated)
 
-    payload: dict[str, object] = {"cards": [{"oracle_id": jace["oracle_id"]}]}
+    payload: dict[str, object] = {"cards": [{"oracle_id": oko["oracle_id"]}]}
     rating_board.attach_pool_ratings(payload, [ratings.DECKS["tam"]], players=6)
     enriched = payload["cards"][0]  # type: ignore[index]
     assert enriched["rating_role_rank"] == 1
     assert enriched["rating_role_total"] == 319
     assert len(enriched["rating_parts"]) == 5
-    assert enriched["rating_second_role"] == jace["second_role"]
+    assert enriched["rating_second_role"] == oko["second_role"]
 
 
 def test_rating_fields_without_reading_clear_task_fields() -> None:
@@ -762,3 +762,27 @@ def test_page_and_server_agree_on_every_table_size() -> None:
                 value = ratings.value_at(rating, players)
                 expected.append([value, ratings.tier_of(value), ranks[oracle_id][0]])
             assert rows == expected, (deck, players)
+
+
+def test_walker_comparison_only_reorders_the_values_of_the_first_readings() -> None:
+    def rows(name: str) -> list[dict[str, object]]:
+        text = (ratings.DATA_DIR / "tam" / name).read_text(encoding="utf-8")
+        return [json.loads(line) for line in text.splitlines()]
+
+    before = {
+        row["oracle_id"]: row
+        for part in ("kern", "funde", "nachlese")
+        for row in rows(f"20261228-aufgaben-{part}.jsonl")
+    }
+    after = {row["oracle_id"]: row for row in rows("20270102-planeswalker-vergleich.jsonl")}
+    walkers = {k for k, r in before.items() if r["role"] == "planeswalker" and r["h"] >= 60}
+    assert set(after) == walkers and len(walkers) == 74
+    assert sorted(r["h"] for r in after.values()) == sorted(before[k]["h"] for k in after)
+    assert all({**row, "h": before[k]["h"]} == before[k] for k, row in after.items())
+
+    text = (ratings.DATA_DIR / "rohlesung/20270102-planeswalker-paare.jsonl").read_text("utf-8")
+    pairs = [json.loads(line) for line in text.splitlines()]
+    assert len({frozenset((p["first_id"], p["second_id"])) for p in pairs}) == len(pairs) == 888
+    assert all(p["chosen_id"] in (p["first_id"], p["second_id"]) for p in pairs)
+    seen = [p[side] for p in pairs for side in ("first_id", "second_id")]
+    assert {seen.count(card) for card in walkers} == {24}
