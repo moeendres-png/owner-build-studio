@@ -17,18 +17,21 @@
 <header id="brand" class="app-shell" data-title="Tier list" data-de-data-title="Tierliste" data-select="none"></header>
 <script src="shell.js"></script>
 <main id="board">
+  <nav id="decks" aria-label="Commander"></nav>
   <div class="bar">
-    <nav id="decks" aria-label="Commander"></nav>
     <div id="seats" role="group" aria-label="Players at the table" data-de-aria-label="Spieler am Tisch"></div>
-    <a id="usage" href="tierliste.html" data-de-text="Nutzungsdaten">Usage data</a>
-  </div>
-  <div class="bar filters">
-    <input id="find" type="search" autocomplete="off" placeholder="Search name, type or reason" data-de-placeholder="Name, Typ oder Begründung suchen" aria-label="Search cards" data-de-aria-label="Karten suchen">
     <select id="owner" aria-label="Ownership" data-de-aria-label="Besitz"></select>
     <select id="kind" aria-label="Card type" data-de-aria-label="Kartentyp"></select>
-    <select id="role" aria-label="Role" data-de-aria-label="Aufgabe"></select>
-    <button id="reset" type="button" data-de-text="Filter löschen">Clear filters</button>
+    <input id="find" type="search" autocomplete="off" placeholder="Search name, type or reason" data-de-placeholder="Name, Typ oder Begründung suchen" aria-label="Search cards" data-de-aria-label="Karten suchen">
     <span id="count" class="muted" role="status" aria-live="polite"></span>
+    <button id="reset" type="button" class="ghost" data-de-text="Filter löschen">Clear filters</button>
+    <a id="usage" href="tierliste.html" data-de-text="Nutzungsdaten">Usage data</a>
+  </div>
+  <div id="role" role="group" aria-label="Role" data-de-aria-label="Aufgabe"></div>
+  <div id="loading" role="status"></div>
+  <div id="layout">
+    <div id="tiers" tabindex="-1"></div>
+    <aside id="detail" aria-label="Card details" data-de-aria-label="Kartendetails" tabindex="-1" hidden></aside>
   </div>
   <details class="how">
     <summary data-de-text="Wie die Liste entsteht">How this list is made</summary>
@@ -37,11 +40,6 @@
     <p data-de-text="Das ist ein Modellurteil, keine gemessene Siegrate. Besitz, Nutzung und Simulationen ändern es nicht.">This is a model judgement, not a measured win rate. Ownership, usage and simulations never change it.</p>
     <p id="coverage"></p>
   </details>
-  <div id="loading" role="status"></div>
-  <div id="layout">
-    <div id="tiers" tabindex="-1"></div>
-    <aside id="detail" aria-label="Card details" data-de-aria-label="Kartendetails" tabindex="-1" hidden></aside>
-  </div>
 </main>
 <script src="bewertungen.js"></script>
 </body>
