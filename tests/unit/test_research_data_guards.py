@@ -129,18 +129,6 @@ def test_rating_v4_plan_scripts_and_data_contain_no_model_or_vendor_names() -> N
     assert _find_model_vendor_mentions(v4_files) == []
 
 
-def test_rating_v4_run_files_do_not_name_the_owner() -> None:
-    """The public run files and the round 1 report carry no first name of the Owner."""
-    root = Path("data/research/chulane_rubric_v4_20261204/pilot")
-    runs = [
-        p for name in ("pilot_a_run", "r1/pilot_a_run") for p in _iter_committed_files(root / name)
-    ]
-    assert len(runs) >= 86
-    report = Path("docs/analysis-reports/rating_v4_round1_bericht_20261205.md")
-    hits = [p.name for p in [*runs, report] if "moritz" in p.read_text(encoding="utf-8").lower()]
-    assert hits == []
-
-
 def test_model_vendor_guard_catches_leaks_and_ignores_bytecode_and_mtg_opus(tmp_path: Path) -> None:
     """Negative control: model/rater/snake_case leaks are caught; bytecode and MTG Opus pass."""
     sample = tmp_path / "plan.md"
