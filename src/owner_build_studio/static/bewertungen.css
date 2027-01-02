@@ -33,7 +33,6 @@
 /* ---------- the shelves ---------- */
 #layout{display:flex;align-items:flex-start;gap:var(--sp-5)}
 #tiers{flex:1;min-width:0}
-#tiers[aria-busy=true]{opacity:.55;transition:opacity var(--dur) .4s}
 .tier{display:grid;grid-template-columns:clamp(72px,8vw,128px) minmax(0,1fr);gap:0 var(--sp-4);padding:var(--sp-4) 0 var(--sp-5);border-top:3px solid var(--tone)}
 .tier h2{position:sticky;top:var(--sp-3);align-self:start;margin:0;display:grid;color:var(--tone);font-family:var(--font-display);font-stretch:62%;font-weight:900;font-size:clamp(84px,10vw,164px);line-height:.78}
 .tier h2 small{margin-top:var(--sp-3);font:600 var(--fs-m)/1.2 var(--font-body);font-stretch:100%;color:var(--muted)}

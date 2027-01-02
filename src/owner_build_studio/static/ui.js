@@ -753,6 +753,14 @@ const StudioUI = (() => {
     return input;
   }
 
+  // The two commanders straight from the card image host. Asking /img/by-name for them would
+  // make the web version start Python for a picture.
+  const PORTRAITS = {
+    "Chulane, Teller of Tales": "https://cards.scryfall.io/art_crop/front/d/1/d1499a4b-1af1-4913-8e26-57d0707264db.jpg",
+    "Tam, the Possibility": "https://cards.scryfall.io/art_crop/front/6/5/6529d399-677e-45a6-ac3e-12a0b10f6c37.jpg",
+  };
+  const portrait = (name) => PORTRAITS[name] || `/img/by-name?optional=true&art=true&name=${encodeURIComponent(name)}`;
+
   // ---------- area bar ----------
   function mountBar() {
     const page = location.pathname.split("/").pop() || "index.html";
@@ -762,9 +770,9 @@ const StudioUI = (() => {
     const bar = document.getElementById("brand");
     if (bar && typeof StudioCommander !== "undefined" && !document.getElementById("commander-badge")) {
       const badge = el("span", { id: "commander-badge", class: "commander-badge", title: StudioCommander.current }, StudioCommander.shortName(StudioCommander.current));
-      const portrait = el("img", { alt: "", referrerpolicy: "no-referrer", src: `/img/by-name?optional=true&name=${encodeURIComponent(StudioCommander.current)}` });
-      const face = el("span", { class: "commander-face", "aria-hidden": "true" }, portrait);
-      portrait.addEventListener("error", () => { portrait.hidden = true; });
+      const picture = el("img", { alt: "", referrerpolicy: "no-referrer", src: portrait(StudioCommander.current).replace("/art_crop/", "/normal/") });
+      const face = el("span", { class: "commander-face", "aria-hidden": "true" }, picture);
+      picture.addEventListener("error", () => { picture.hidden = true; });
       badge.prepend(face);
       const select = document.getElementById("commander-select");
       const status = bar.querySelector(".shell-status-wrap");
@@ -1320,6 +1328,6 @@ const StudioUI = (() => {
     return match ? `Starter deck from ${match[1]}` : text;
   }
 
-  return { comboNote, recall, remember, el, h: el, kids, toast, fail, germanError, englishError, displayDeckNote, classifyError, renderErrorCard, mapFailureReason, sanitizeTechnicalText, request, api: request, clearSharedCache, busy, loading, skeleton, createBusyView, setControlsBusy, num, pct, numFlex, numSig, simStatusLabel, limitNumber, workspacePageEnglish, workspaceEnglish, workspaceText, withWorkspacePresentation, sourceLayerLabel, dataLayerLabel, importCommandLabel, dataState, effectiveTheme, applyTheme };
+  return { comboNote, portrait, recall, remember, el, h: el, kids, toast, fail, germanError, englishError, displayDeckNote, classifyError, renderErrorCard, mapFailureReason, sanitizeTechnicalText, request, api: request, clearSharedCache, busy, loading, skeleton, createBusyView, setControlsBusy, num, pct, numFlex, numSig, simStatusLabel, limitNumber, workspacePageEnglish, workspaceEnglish, workspaceText, withWorkspacePresentation, sourceLayerLabel, dataLayerLabel, importCommandLabel, dataState, effectiveTheme, applyTheme };
 })();
 

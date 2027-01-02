@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 import sqlite3
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -415,7 +417,7 @@ def test_without_card_data_no_card_type_is_guessed(tmp_path: Path) -> None:
     board = rating_board.board("chulane", 6, tmp_path)
     cards = board["cards"]
     assert isinstance(cards, list)
-    assert any(card["role"] == "fixing" for card in cards)
+    assert any(card.get("role") == "fixing" for card in cards)
     assert {card["land"] for card in cards} == {None}
 
 
@@ -710,3 +712,53 @@ def test_ui_en_copy_tightened_without_cliches_or_awkward_literals() -> None:
     assert "Draw opening hand" in (static / "tisch.html").read_text(encoding="utf-8")
     assert "Skip to tier list" in (static / "bewertungen.html").read_text(encoding="utf-8")
     assert "function displayDeckNote(" in (static / "ui.js").read_text(encoding="utf-8")
+
+
+def test_english_reasons_belong_to_live_readings_and_cover_the_upper_tiers() -> None:
+    """The English page shows an English reason wherever a card is worth a decision."""
+    english = ratings.reasons_en()
+    live = {r.reason for deck in ratings.DECKS for r in ratings.load(deck).ratings.values()}
+    assert set(english) <= live, "translation of a reason that no reading has any more"
+    for deck in ratings.DECKS:
+        missing = [
+            r.name
+            for r in ratings.load(deck).ratings.values()
+            if ratings.tier_of(r.h) in "SABC" and r.reason not in english
+        ]
+        assert not missing, (deck, missing[:5])
+
+
+def test_board_rows_without_a_reading_stay_small() -> None:
+    body = rating_board.board("tam", 6, "/nonexistent")
+    bare = [row for row in body["cards"] if row["status"] != "rated"]  # type: ignore[attr-defined]
+    assert len(bare) > 20_000
+    assert set(bare[0]) == {"name", "status", "type_line", "land", "owned", "free"}
+
+
+def test_page_and_server_agree_on_every_table_size() -> None:
+    """The page works out the other table sizes itself: value, tier and rank must be the server's."""
+    node = shutil.which("node")
+    assert node, "node is part of the test setup"
+    script = Path(rating_board.__file__).parent / "static" / "bewertungen.js"
+    for deck in ratings.DECKS:
+        known = ratings.load(deck)
+        cards = [
+            {"h6": r.h, "d4": r.d4, "d8": r.d8, "role": r.role, "tier": ratings.tier_of(r.h)}
+            for r in known.ratings.values()
+        ]
+        code = (
+            f"const T=require({json.dumps(str(script))});"
+            "const cards=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+            "console.log(JSON.stringify([4,5,6,7,8].map(p=>{T.seat(cards,p);"
+            "return cards.map(c=>[c.h,c.tier,c.role_rank])})))"
+        )
+        done = subprocess.run(
+            [node, "-e", code], input=json.dumps(cards), capture_output=True, text=True, check=True
+        )
+        for players, rows in zip(ratings.PLAYERS, json.loads(done.stdout), strict=True):
+            ranks = rating_board._role_ranks(known, players)
+            expected = []
+            for oracle_id, rating in known.ratings.items():
+                value = ratings.value_at(rating, players)
+                expected.append([value, ratings.tier_of(value), ranks[oracle_id][0]])
+            assert rows == expected, (deck, players)

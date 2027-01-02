@@ -1,5 +1,5 @@
 "use strict";
-// The tier list: one S-F board per commander and table size, read from /api/ratings.
+// The tier list: one S-F board per commander, read once from /api/ratings; the table size is worked out here.
 // The server decides value and tier; this page only filters, groups and shows them.
 
 const TierBoard = (() => {
@@ -29,7 +29,7 @@ const TierBoard = (() => {
     const term = query.trim().toLocaleLowerCase();
     return cards.filter((card) => isOwner(card, owner) && isKind(card, kind) &&
       (!role || rolesOf(card).includes(role)) &&
-      (!term || [card.name, card.type_line, card.reason].some((text) => text.toLocaleLowerCase().includes(term))));
+      (!term || [card.name, card.type_line, card.reason, card.reason_en].some((text) => text && text.toLocaleLowerCase().includes(term))));
   }
   // Best first; at the same value the name decides, so the order never hides a second ranking.
   function group(cards) {
@@ -43,14 +43,29 @@ const TierBoard = (() => {
   const hasTypes = (cards) => cards.some((card) => card.type_line);
   // Start with the own cards, but never with an empty board: a new studio has no collection yet.
   const firstOwner = (data) => (data.counts.owned_rated ? "mine" : "");
-  // Lower bound of each tier, for the scale and the six-player comparison only; the tier of a card comes from the server.
+  // Lower bound of each tier, the same as in ratings.py (a test compares them).
   const FROM = { S: 90, A: 75, B: 60, C: 45, D: 25, F: 0 };
   const tierAt = (value) => TIERS.find((tier) => value >= FROM[tier]);
-  const at = (card, shift) => Math.max(0, Math.min(100, card.h6 + shift));
+// Value at a table size: read at 4, 6 and 8 players, halfway at 5 and 7. The same rule as ratings.value_at.
+  function at(card, players) {
+    const delta = { 4: card.d4, 5: card.d4 / 2, 6: 0, 7: card.d8 / 2, 8: card.d8 }[players];
+    return Math.max(0, Math.min(100, Math.floor(card.h6 + delta + 0.5)));
+  }
+  // Another table size: value, tier and place among the cards of the same role.
+  function seat(cards, players) {
+    const values = {};
+    for (const card of cards) if (card.tier) {
+      card.h = at(card, players);
+      card.tier = tierAt(card.h);
+      (values[card.role] ||= []).push(card.h);
+    }
+    for (const row of Object.values(values)) row.sort((a, b) => b - a);
+    for (const card of cards) if (card.tier) card.role_rank = values[card.role].indexOf(card.h) + 1;
+  }
   // The best other cards for the same task: what you would weigh this card against.
   const rivals = (cards, card, count) => cards.filter((other) => other.tier && other.role === card.role && other.oracle_id !== card.oracle_id)
     .sort((a, b) => b.h - a.h || a.name.localeCompare(b.name, "en")).slice(0, count);
-  return { TIERS, KINDS, FROM, at, filter, firstOwner, group, hasTypes, rivals, roleCounts, tierAt, unrated };
+  return { TIERS, KINDS, FROM, at, filter, firstOwner, group, hasTypes, rivals, roleCounts, seat, tierAt, unrated };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = TierBoard;
 
@@ -71,14 +86,9 @@ if (typeof document !== "undefined") (() => {
     Creature: "Kreaturen", Planeswalker: "Planeswalker", Instant: "Spontanzauber", Sorcery: "Hexereien",
     Artifact: "Artefakte", Enchantment: "Verzauberungen", Battle: "Schlachten",
   };
-  // Straight from the card image host: the web version would otherwise start Python for two pictures.
-  const ART = {
-    chulane: "https://cards.scryfall.io/art_crop/front/d/1/d1499a4b-1af1-4913-8e26-57d0707264db.jpg",
-    tam: "https://cards.scryfall.io/art_crop/front/6/5/6529d399-677e-45a6-ac3e-12a0b10f6c37.jpg",
-  };
   let players = Number(StudioUI.recall("studio.tierlist.players", "6"));
   if (![4, 5, 6, 7, 8].includes(players)) players = 6;
-  let data = null, chosen = null, ticket = 0;
+  let data = null, chosen = null;
   let task = "";
   // D and F stay folded: they hold most cards and hardly any decision.
   const shown = { S: PAGE, A: PAGE, B: PAGE, C: PAGE, D: 0, F: 0 };
@@ -101,12 +111,12 @@ if (typeof document !== "undefined") (() => {
       "data-deck": key,
       "aria-current": key === deck ? "page" : null,
       onclick: () => rememberCommander(name),
-    }, h("img", { src: ART[key], alt: "", referrerPolicy: "no-referrer" }),
+    }, h("img", { src: StudioUI.portrait?.(name), alt: "", referrerPolicy: "no-referrer" }),
     h("span", {}, h("b", {}, name.split(",")[0]), h("small", {}, name.split(",")[1].trim())))));
     $("usage").href = "tierliste.html?commander=" + encodeURIComponent(DECKS[deck]);
     $("seats").replaceChildren(...[4, 5, 6, 7, 8].map((count) => button(
       count === 4 ? text("4 players", "4 Spieler") : String(count),
-      () => { players = count; StudioUI.remember("studio.tierlist.players", String(count)); void load(); refocus(`[data-players="${count}"]`); },
+      () => { players = count; StudioUI.remember("studio.tierlist.players", String(count)); controls(); reseat(); refocus(`[data-players="${count}"]`); },
       { "aria-pressed": String(count === players), "aria-label": `${count} ${text("players", "Spieler")}`, "data-players": String(count) })));
   }
   function filterOptions() {
@@ -221,7 +231,7 @@ if (typeof document !== "undefined") (() => {
       h("small", {}, text("The box is the average shift of a second reading, up to 8 points. Single cards move further.", "Der Kasten ist die mittlere Abweichung beim zweiten Lesen, bis 8 Punkte. Einzelne Karten weichen stärker ab.")));
   }
   function seatsBox(card) {
-    return h("div", { class: "seatvalues" }, [[4, TierBoard.at(card, card.d4)], [6, card.h6], [8, TierBoard.at(card, card.d8)]].map(([count, value]) =>
+    return h("div", { class: "seatvalues" }, [4, 6, 8].map((count) => [count, TierBoard.at(card, count)]).map(([count, value]) =>
       h("span", { "data-tier": TierBoard.tierAt(value), "data-on": count === players ? "1" : null },
         h("b", {}, value), h("small", {}, `${count} ${text("players", "Spieler")}`))));
   }
@@ -286,7 +296,8 @@ if (typeof document !== "undefined") (() => {
           h("h2", {}, card.name),
           h("p", { class: "muted" }, card.type_line, card.mana_cost ? h("span", {}, text("Mana cost ", "Manakosten ") + card.mana_cost.replace(/[{}]+/g, " ").trim()) : null))),
       scale(card),
-      h("p", { class: "reason" }, card.reason),
+      // A reason without an English text stays German and says so to screen readers.
+      h("p", { class: "reason", lang: text(card.reason_en ? "en" : "de", "de") }, text(card.reason_en || card.reason, card.reason)),
       h("p", { class: "muted" }, text("Model judgement, not a measured win rate.", "Modellurteil, keine gemessene Siegrate.")),
       inspect ? h("div", { class: "actions" }, inspect) : null,
       seatsBox(card),
@@ -337,23 +348,25 @@ if (typeof document !== "undefined") (() => {
     if (!$("detail").hidden) choose(data.cards.find((card) => card.oracle_id === next.dataset.id), true);
   }
 
+  // One answer holds every table size, so changing it needs no request.
+  function reseat() {
+    if (!data) return;
+    TierBoard.seat(data.cards, players);
+    const before = spots();
+    render();
+    glide(before);
+    const card = chosen && data.cards.find((item) => item.oracle_id === chosen);
+    if (card) choose(card, true);
+  }
   async function load() {
-    const mine = ++ticket;
     controls();
-    // The old list stays readable while a new table size is on its way.
-    const standing = data !== null && $("tiers").children.length > 0;
-    $("tiers").setAttribute("aria-busy", "true");
-    $("loading").textContent = standing ? "" : text("Loading the tier list …", "Tierliste wird geladen …");
+    $("loading").textContent = text("Loading the tier list …", "Tierliste wird geladen …");
     try {
-      const answer = await StudioUI.request(`/api/ratings/${deck}?players=${players}`);
-      if (mine !== ticket) return;
-      const first = data === null;
-      data = answer;
+      data = await StudioUI.request(`/api/ratings/${deck}?players=6`);
+      TierBoard.seat(data.cards, players);
       filterOptions();
-      if (first && !$("tiers").dataset?.started) $("owner").value = TierBoard.firstOwner(data);
-      if ($("tiers").dataset) $("tiers").dataset.started = "1";
+      $("owner").value = TierBoard.firstOwner(data);
       $("loading").textContent = "";
-      $("tiers").setAttribute("aria-busy", "false");
       if ($("how-guide")) {
         $("how-guide").textContent = data.by_task && data.deck === "tam"
           ? text(
@@ -375,23 +388,17 @@ if (typeof document !== "undefined") (() => {
       $("coverage").textContent = text(
         `Data as of ${data.updated}${mode}: ${num(c.rated, 0)} cards rated, ${num(c.sorted_out, 0)} excluded, ${num(c.open, 0)} unrated. Of your ${num(c.owned, 0)} cards in this pool, ${num(c.owned_rated, 0)} are rated.`,
         `Stand ${data.updated}${mode}: ${num(c.rated, 0)} Karten gelesen, ${num(c.sorted_out, 0)} aussortiert, ${num(c.open, 0)} noch nicht bewertet. Von deinen ${num(c.owned, 0)} Karten in diesem Kartenpool sind ${num(c.owned_rated, 0)} bewertet.`);
-      const before = first ? new Map() : spots();
       render();
-      if (!first) glide(before);
-      const wanted = first ? new URLSearchParams(location.hash.slice(1)).get("focus") : chosen;
+      const wanted = new URLSearchParams(location.hash.slice(1)).get("focus");
       const card = wanted && data.cards.find((item) => item.oracle_id === wanted && item.tier);
-      if (card) choose(card, !first);
-      else if (first && wide()) {
+      if (card) choose(card);
+      else if (wide()) {
         const best = TierBoard.group(TierBoard.filter(data.cards, { owner: $("owner").value }));
         const top = TierBoard.TIERS.flatMap((tier) => best[tier])[0];
         if (top) choose(top, true);
       }
     } catch (error) {
-      if (mine !== ticket) return;
       data = null;
-      $("tiers").replaceChildren();
-      $("detail").hidden = true;
-      $("tiers").setAttribute("aria-busy", "false");
       $("loading").replaceChildren(h("p", {}, text("The tier list could not be loaded.", "Die Tierliste konnte nicht geladen werden.")),
         button(text("Try again", "Erneut versuchen"), load));
     }

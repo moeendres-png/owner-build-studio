@@ -158,6 +158,7 @@ historisch, ersetzt durch die Tam-Adjudikation oben):
 | `kontrolle/<deck>.jsonl` | `oracle_id`, `name`, `h`, `reason` | Referenzlesung (548 Chulane, 549 Tam, alter Leitfaden): verdeckte Kontrollkarten, Eichkarten, Maßstab der Angleichung |
 | `blindprobe/…jsonl` | `oracle_id`, `name`, `h`, `h_datensatz` | erneute Lesung und der damalige Wert im Datensatz (historischer Beleg) |
 | `rohlesung/…jsonl` | `deck`, `run`, `job`, `control`, `oracle_id`, `name`, `h_roh` | Werte der Leser vom 27.12. (`20261227.jsonl`) und 28.12. (`20261228.jsonl`, inkl. abgewiesener Versuche) vor der Angleichung (historischer Beleg) |
+| `reasons_en.json` | deutsche Begründung → englischer Text | Übersetzung für die englische Seite, Stand 2027-01-02: alle Karten der Stufen S bis C und alle damals eigenen; ändert sich eine Begründung, gilt ihre Übersetzung nicht mehr |
 | `manifest.json` | je Datei `lines`, `sha256`, teils `control_offset`, `shift`, `held_back`, `held_back_jobs`, `ctl_only_*`, `owner_adjudication`, `screening_control_threshold`, `readings`, `note` | Prüfsummen, Versatz, Adjudikation und Prüfung je Block |
 
 - `role` ist eine der Aufgaben in `ratings.ROLES`, `second_role` optional eine zweite Aufgabe (nur Tam),

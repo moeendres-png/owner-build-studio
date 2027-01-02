@@ -149,6 +149,7 @@ class PoolCard(_Shape):
     rating_role_total: int | None = None
     rating_confidence: str | None = None
     rating_reason: str | None = None
+    rating_reason_en: str | None = None
     rating_date: str | None = None
     # only with a counted universe or a universe profile / game-changer band
     counted: CountedFigure | None = None

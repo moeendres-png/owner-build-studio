@@ -254,6 +254,7 @@ def rating_fields(
             "role_total": None,
             "confidence": None,
             "reason": "",
+            "reason_en": None,
             "date": None,
         }
     value = ratings.value_at(rating, players)
@@ -271,6 +272,7 @@ def rating_fields(
         "role_total": role_total,
         "confidence": rating.confidence,
         "reason": rating.reason,
+        "reason_en": ratings.reasons_en().get(rating.reason),
         "date": rating.date,
     }
 
@@ -293,13 +295,27 @@ def board(
         name = rating.name if rating else known.sorted_out.get(oracle_id) or str(card["name"])
         type_line = str(card.get("type_line") or "")
         role_rank, role_total = ranks.get(oracle_id, (None, None))
+        if rating is None:
+            # Four of five cards have no reading. The page counts, filters and names them, no more:
+            # with every empty field the answer for Tam grew to 20 MB.
+            rows.append(
+                {
+                    "name": name,
+                    "status": STATUS_SORTED_OUT if oracle_id in known.sorted_out else STATUS_OPEN,
+                    "type_line": type_line,
+                    "land": bool(card["land"]) if card else None,
+                    "owned": bool(card.get("owned")),
+                    "free": card.get("free") or 0,
+                }
+            )
+            continue
         rows.append(
             {
                 "oracle_id": oracle_id,
                 "name": name,
                 **rating_fields(
                     rating,
-                    oracle_id in known.sorted_out,
+                    False,
                     players,
                     role_rank=role_rank,
                     role_total=role_total,
@@ -318,7 +334,7 @@ def board(
                 "usage": usage.get(name, {}),
             }
         )
-    rows.sort(key=lambda row: (str(row["name"]).casefold(), str(row["oracle_id"])))
+    rows.sort(key=lambda row: (str(row["name"]).casefold(), str(row.get("oracle_id"))))
     status = Counter(str(row["status"]) for row in rows)
     return {
         "deck": deck,
@@ -388,6 +404,7 @@ def _sqlite_stamp(db_path: Path) -> tuple[object, ...]:
 def _board_cache_stamp(deck: str, data_dir: Path, mutation_epoch: int) -> tuple[object, ...] | None:
     ratings_folder = ratings.DATA_DIR.resolve()
     manifest_stat = _stat_file(ratings_folder / ratings.MANIFEST)
+    reasons_stat = _stat_file(ratings_folder / ratings.REASONS_EN)
     if manifest_stat is None:
         return None
     deck_dir = ratings_folder / deck
@@ -412,6 +429,7 @@ def _board_cache_stamp(deck: str, data_dir: Path, mutation_epoch: int) -> tuple[
     return (
         str(ratings_folder),
         manifest_stat,
+        reasons_stat,
         tuple(rating_stats),
         overlay_stamp,
         _sqlite_stamp(data_dir / DATABASE_NAME),
