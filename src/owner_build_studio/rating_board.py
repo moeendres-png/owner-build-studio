@@ -300,7 +300,6 @@ def board(
             # with every empty field the answer for Tam grew to 20 MB.
             rows.append(
                 {
-                    "oracle_id": oracle_id,
                     "name": name,
                     "status": STATUS_SORTED_OUT if oracle_id in known.sorted_out else STATUS_OPEN,
                     "type_line": type_line,
@@ -335,7 +334,7 @@ def board(
                 "usage": usage.get(name, {}),
             }
         )
-    rows.sort(key=lambda row: (str(row["name"]).casefold(), str(row["oracle_id"])))
+    rows.sort(key=lambda row: (str(row["name"]).casefold(), str(row.get("oracle_id"))))
     status = Counter(str(row["status"]) for row in rows)
     return {
         "deck": deck,

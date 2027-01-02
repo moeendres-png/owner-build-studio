@@ -152,7 +152,7 @@
       const marks = rated && Array.isArray(rated.rating_parts) && rated.rating_parts.length === 5
         ? ` · ${rated.rating_parts.map(mark => StudioUI.num(mark, mark % 1 ? 1 : 0)).join("/")}` : "";
       rating.hidden = !summary;
-      rating.replaceChildren(h("strong", {}, summary ? `${rated.rating_tier} · ${summary}${marks}` : ""), summary && rated.rating_reason ? ` – ${rated.rating_reason}` : "");
+      rating.replaceChildren(h("strong", {}, summary ? `${rated.rating_tier} · ${summary}${marks}` : ""), summary && rated.rating_reason ? ` – ${buildCopy(rated.rating_reason_en || rated.rating_reason, rated.rating_reason)}` : "");
       minus.disabled = !editable(entry) || qty(entry.card_id) < 1;
       plus.disabled = !editable(entry) || qty(entry.card_id) >= maxCopies(entry);
       more.disabled = !entry;

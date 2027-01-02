@@ -66,7 +66,7 @@ test("the value scale uses the tier borders of the server and names the best oth
   assert.equal(Object.keys(T.FROM).length, [...python.matchAll(/\("[SABCDF]"/g)].length);
   assert.equal(T.tierAt(75), "A");
   assert.equal(T.tierAt(74), "B");
-  assert.equal(T.at({ h6: 97 }, 5), 100);
+  assert.equal(T.at({ h6: 97, d4: 0, d8: 5 }, 8), 100);
   const card = (oracle_id, role, h, tier = "B") => ({ oracle_id, name: oracle_id, role, h, tier });
   const cards = [card("a", "ramp", 60), card("b", "ramp", 70), card("c", "land", 90), card("d", "ramp", 65), { ...card("e", "ramp", 99), tier: null }];
   assert.deepEqual(Array.from(T.rivals(cards, cards[0], 5), (other) => other.oracle_id), ["b", "d"]);

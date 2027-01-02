@@ -3236,7 +3236,7 @@ async function openCard(card) {
     return h("div", { class: "card-rating-detail", id: "card-rating-detail" },
       h("p", { class: "note" }, h("b", {}, header)),
       roleLine ? h("p", { class: "note" }, roleLine) : null,
-      rated.rating_reason ? h("p", { class: "note" }, rated.rating_reason) : null,
+      rated.rating_reason ? h("p", { class: "note" }, buildCopy(rated.rating_reason_en || rated.rating_reason, rated.rating_reason)) : null,
       partsNode);
   })();
   const swapBox = h("div", { id: "swap-helper-box" });
