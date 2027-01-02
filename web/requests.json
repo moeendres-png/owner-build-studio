@@ -16,11 +16,6 @@
  },
  {
   "method": "GET",
-  "target": "/img/by-name?optional=true&name=Chulane%2C%20Teller%20of%20Tales",
-  "body": ""
- },
- {
-  "method": "GET",
   "target": "/api/decks/chulane-current/branches/main/spread",
   "body": ""
  },
@@ -127,11 +122,6 @@
  {
   "method": "GET",
   "target": "/api/deck-browser?commander=Chulane%2C+Teller+of+Tales&origin=source&cohort=all",
-  "body": ""
- },
- {
-  "method": "GET",
-  "target": "/img/by-name?optional=true&name=Tam%2C%20the%20Possibility",
   "body": ""
  },
  {

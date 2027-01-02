@@ -405,19 +405,6 @@ class MarkBody(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
-#: What the card evaluation says when games without a pilot fingerprint name two pilot versions
-#: at one deck state (#1658); a change of the fingerprint gives separate strata since #1687.
-MIXED_PILOT_TEXT = (
-    "Partien ohne Pilot-Fingerabdruck (aus der Zeit vor dem Fingerabdruck) nennen an einem "
-    "Deck-Stand verschiedene Pilot-Versionen. Ohne Fingerabdruck lassen sie sich nicht in "
-    "Schichten je Pilot trennen, und Partien verschiedener Piloten werden nie zusammengezählt. "
-    "Deshalb zeigt die Auswertung für dieses Deck gar keine Zahlen, auch nicht für die Schichten "
-    "mit Fingerabdruck (unbekannt, nicht 0). Ausweg: die älteren Protokolle ohne Fingerabdruck "
-    "aus dem Spiele-Ordner verschieben oder mit dem aktuellen Piloten neu spielen; danach zeigt "
-    "die Auswertung jeden Fingerabdruck als eigene Schicht."
-)
-
-
 class NamesBody(BaseModel):
     names: list[str] = Field(max_length=2000)
 

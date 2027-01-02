@@ -70,7 +70,7 @@ _NETWORK_REFUSAL = (
     "offline, or --allow-network to download the bulk export once. Nothing was requested."
 )
 
-# Size limits, same defaults as scripts/data_wave1/_common.py (MiB, configurable per run).
+# Size limits (MiB, configurable per run).
 MIB = 1 << 20
 DEFAULT_MAX_DOWNLOAD_MB = 1024
 DEFAULT_MAX_UNPACKED_MB = 4096

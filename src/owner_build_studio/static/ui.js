@@ -759,7 +759,7 @@ const StudioUI = (() => {
     "Chulane, Teller of Tales": "https://cards.scryfall.io/art_crop/front/d/1/d1499a4b-1af1-4913-8e26-57d0707264db.jpg",
     "Tam, the Possibility": "https://cards.scryfall.io/art_crop/front/6/5/6529d399-677e-45a6-ac3e-12a0b10f6c37.jpg",
   };
-  const portrait = (name) => PORTRAITS[name] || `/img/by-name?optional=true&art=true&name=${encodeURIComponent(name)}`;
+  const portrait = (name) => PORTRAITS[name] || `/img/by-name?optional=true&name=${encodeURIComponent(name)}`;
 
   // ---------- area bar ----------
   function mountBar() {

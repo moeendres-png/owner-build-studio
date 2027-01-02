@@ -195,6 +195,11 @@ test("the inspector shows a rating with its reason, and nothing for a card witho
   t.fire(t.tile(t.cards.get("a"), t.poolBody), "click");
   await tick();
   assert.match(textOf(t.sidebar), /A · Card rating \(model judgement\) 80 · 3,5\/2\/4\/1\/0 – Flexible removal/);
+  const reason = () => t.sidebar.querySelectorAll("span").find(node => node.getAttribute("lang"));
+  assert.equal(reason().getAttribute("lang"), "de", "a German reason is marked for screen readers");
+  t.cards.get("a").rating_reason_en = "Removes anything";
+  t.refresh();
+  assert.deepEqual([reason().getAttribute("lang"), textOf(reason())], ["en", "Removes anything"]);
   t.cards.get("b").rating_h = null;
   t.fire(t.tile(t.cards.get("b"), t.poolBody), "click");
   await tick();
