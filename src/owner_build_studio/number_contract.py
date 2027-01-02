@@ -455,15 +455,6 @@ _STRATUM_PARTS: tuple[tuple[str, bool, str, str, str], ...] = (
         "Pilot unbekannt (Protokollkopf ohne Pilot-Fingerabdruck)",
     ),
 )
-#: What the strata of one combined table share: one value of every axis that is not pooled.
-_CELL_TEXT = "Deck-Stände einer Tischgröße und eines Pilot-Fingerabdrucks"
-
-
-def _axis_value(table: Mapping[str, object], field: str) -> str | int | None:
-    value = table.get(field)
-    if field == "table_size":
-        return _int_or_none(value)
-    return value if isinstance(value, str) and _text(value) else None
 
 
 def castability_zahlen(payload: Mapping[str, object]) -> list[dict[str, object]]:

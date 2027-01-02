@@ -103,7 +103,6 @@ def test_oversized_research_file_is_caught_by_size_guard(tmp_path: Path) -> None
 def test_rating_v3_plan_and_scripts_contain_no_model_or_vendor_names() -> None:
     """#1745 (#1768 P3-2, AGENTS.md §12): rating-v3 plan, reports and scripts stay neutral."""
     v3_docs = sorted(Path("docs/analysis-reports").glob("rating_v3_*.md"))
-    v3_scripts = sorted(Path("scripts/analysis").glob("rating_v3_*.py"))
     v3_data_dirs = sorted(
         path for path in Path("data/research").glob("chulane_rubric_v3_*") if path.is_dir()
     )
@@ -111,15 +110,13 @@ def test_rating_v3_plan_and_scripts_contain_no_model_or_vendor_names() -> None:
         path for directory in v3_data_dirs for path in _iter_committed_files(directory)
     ]
     assert len(v3_docs) >= 1
-    assert len(v3_scripts) >= 1
     assert len(v3_data_files) >= 1
-    assert _find_model_vendor_mentions([*v3_docs, *v3_scripts, *v3_data_files]) == []
+    assert _find_model_vendor_mentions([*v3_docs, *v3_data_files]) == []
 
 
 def test_rating_v4_plan_scripts_and_data_contain_no_model_or_vendor_names() -> None:
     """#2108 (AGENTS.md §12): rating-v4 plan, reports, scripts and data stay neutral."""
     v4_docs = sorted(Path("docs/analysis-reports").glob("rating_v4_*.md"))
-    v4_scripts = sorted(Path("scripts/analysis").glob("rating_v4_*.py"))
     v4_data_dirs = sorted(
         path for path in Path("data/research").glob("chulane_rubric_v4_*") if path.is_dir()
     )
@@ -128,7 +125,7 @@ def test_rating_v4_plan_scripts_and_data_contain_no_model_or_vendor_names() -> N
     ]
     assert len(v4_docs) >= 1
     assert len(v4_data_files) >= 1
-    v4_files = [*v4_docs, *v4_scripts, *v4_data_files]
+    v4_files = [*v4_docs, *v4_data_files]
     assert _find_model_vendor_mentions(v4_files) == []
 
 

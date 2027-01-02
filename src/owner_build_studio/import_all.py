@@ -104,7 +104,6 @@ class ImportAllResult(TypedDict):
     data_report: dict[str, object]
 
 
-_Action = Callable[[StudioStore], object]
 _RESEARCH = Path(__file__).resolve().parents[2] / "data" / "research"
 FROM_REPO_NEEDS_SCRYFALL = (
     "--from-repo braucht --scryfall <Datei>: die öffentlichen Kartenfakten (Scryfall-Oracle-"

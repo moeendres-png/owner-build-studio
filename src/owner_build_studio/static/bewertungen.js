@@ -1,6 +1,6 @@
 "use strict";
 // The tier list: one S-F board per commander, read once from /api/ratings; the table size is worked out here.
-// The server decides value and tier; this page only filters, groups and shows them.
+// Value, tier and rank follow the rule of ratings.py, and a test compares every card with the server.
 
 const TierBoard = (() => {
   const TIERS = ["S", "A", "B", "C", "D", "F"];
@@ -46,7 +46,7 @@ const TierBoard = (() => {
   // Lower bound of each tier, the same as in ratings.py (a test compares them).
   const FROM = { S: 90, A: 75, B: 60, C: 45, D: 25, F: 0 };
   const tierAt = (value) => TIERS.find((tier) => value >= FROM[tier]);
-// Value at a table size: read at 4, 6 and 8 players, halfway at 5 and 7. The same rule as ratings.value_at.
+  // Value at a table size: read at 4, 6 and 8 players, halfway at 5 and 7. The same rule as ratings.value_at.
   function at(card, players) {
     const delta = { 4: card.d4, 5: card.d4 / 2, 6: 0, 7: card.d8 / 2, 8: card.d8 }[players];
     return Math.max(0, Math.min(100, Math.floor(card.h6 + delta + 0.5)));

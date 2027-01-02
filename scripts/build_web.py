@@ -86,13 +86,6 @@ PRICE_TABLES = (
 )
 
 STARTER_DECK_IDS = frozenset({"chulane-current", "tam-current"})
-STARTER_DECK_NOTES = frozenset(
-    {
-        "",
-        "Repo-Startdeck aus chulane_current.txt",
-        "Repo-Startdeck aus tam_current.txt",
-    }
-)
 KNOWN_LOCATION_MARKERS = (
     "location:a_box",
     "location:l_box",
