@@ -131,14 +131,12 @@ td.cardcell .thumb{width:36px;aspect-ratio:488/680;height:auto;background:var(--
 .chip.on:hover:not(:disabled){background:var(--accent);color:var(--accent-fg)}
 /* the open method panel leaves the table at least its minimum height (desktop layout only) */
 @media (min-width:701px) and (min-height:521px){.method-body{max-height:min(45vh,max(120px,calc(100dvh - 520px)))}}
-#sort{width:600px;max-width:100%} /* the sort list grows when the signals arrive: the select must not */
-/* phone width: the bars reach their loaded height before the data arrives (measured at 390 px) */
-@media (max-width:700px){#top{min-height:195px}#tier-bar{min-height:85px}#filters{min-height:514px}}
-@media (max-width:480px){#filters{min-height:596px}} /* with the ranking toggle in the bar (measured at 390 px) */
-/* desktop: the filter bar and the top bar reach their loaded height from the first paint (measured per width) */
-@media (min-width:701px){#filters{min-height:168px}#top{min-height:71px}}
-@media (min-width:1100px){#filters{min-height:172px}}
-@media (min-width:1700px){#filters{min-height:156px}#top{min-height:39px}} /* with the ranking toggle in the bar (measured at 1366 and 1920 px) */
+#sort{width:320px;max-width:100%} /* the sort list grows when the signals arrive: the select must not */
+/* the bars have their loaded height from the first paint (measured at 390, 820, 1180, 1440 and 1920 px) */
+#top{min-height:47px}#filters{min-height:86px}
+@media (max-width:1180px){#filters{min-height:108px}}
+@media (max-width:1000px){#top{min-height:77px}}
+@media (max-width:700px){#top{min-height:115px}#filters{min-height:199px}}
 
 .search-help-wrap{position:relative;display:inline-flex;align-items:center}
 .search-help-btn{min-width:28px;padding:var(--sp-1) var(--sp-2);font-weight:700}

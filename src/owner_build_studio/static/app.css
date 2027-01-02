@@ -8,6 +8,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 #filters{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;padding:var(--s2) var(--s4);border-bottom:1px solid var(--line);background:var(--panel)}
 #filters label{display:inline-flex;gap:var(--s1);align-items:center;color:var(--muted)}
 #filters-more{display:contents}
+/* second-level filters: one line until somebody needs them */
+.more-filters{flex:0 0 auto}
+.more-filters>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:30px;color:var(--muted);font-weight:600}
+.more-filters>summary::after{content:"";width:6px;height:6px;margin-left:var(--sp-2);border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-fast) var(--ease)}
+.more-filters>summary::-webkit-details-marker{display:none}
+.more-filters[open]{flex:1 0 100%}
+.more-filters[open]>summary{color:var(--text)}
+.more-filters[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.more-body{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);padding:var(--sp-2) 0}
 #filters-more[hidden]{display:none}
 #filter-toggle .pill{margin-left:var(--s1);padding:0 var(--s2);font-size:var(--fs-s)}
 #column-menu{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);padding:var(--s2) var(--s4);background:var(--panel2);border-bottom:1px solid var(--line)}
@@ -97,7 +106,6 @@ td.text{max-width:360px;font-size:var(--fs-s);color:var(--muted);white-space:pre
 .badge.status-PARTIAL{border-color:var(--warn);color:var(--warn)}
 .badge.status-MISSING{border-color:var(--bad);color:var(--bad)}
 .usage-mark{display:inline-block;text-align:center;border-radius:var(--radius-1);font-size:var(--fs-s);line-height:18px;padding:0 var(--sp-1);color:var(--muted);background:var(--panel2);border:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-.usage-mark.corner{position:absolute;top:6px;right:8px;box-shadow:0 0 3px var(--ink-void)}
 .group .row .usage-mark{margin-right:var(--sp-2)}
 .badge-neutral{display:inline-block;padding:1px var(--s2);border-radius:var(--radius-s);border:1px dashed var(--muted);color:var(--muted);background:var(--panel2);font-size:var(--fs-s);white-space:nowrap;cursor:help}
 details.datastate{border:1px solid var(--warn);border-radius:var(--radius);padding:var(--s2) var(--s3);margin:var(--s2) var(--s4);background:var(--panel2)}

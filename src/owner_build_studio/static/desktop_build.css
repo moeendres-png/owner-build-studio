@@ -124,6 +124,8 @@ body.build-studio #draft-review .dr-unchanged { padding:var(--sp-4) 0; }
 
 @media (min-width: 1500px) and (min-height: 901px) {
   body.build-studio.wb-mode-build main { --wb-deck-default:clamp(530px,32vw,820px); }
+}
+@media (min-width: 901px) {
   body.build-studio.wb-mode-build #deck { container-type:inline-size; }
   body.build-studio.wb-mode-build #deck-body > .commander {
     align-items:center;

@@ -23,15 +23,15 @@
 /* ---------- tokens: dark is the default, light is the true counterpart ---------- */
 :root{color-scheme:dark;
  /* surfaces: five steps. ink-0 badge wells, ink-1 canvas/playmat, ink-2 panels and seat plates, ink-3 raised, ink-4 overlays */
- --ink-0:#08100e;--ink-1:#0e1916;--ink-2:#152420;--ink-3:#1d302a;--ink-4:#284039;
- --line:#28403a;--line-strong:#42625a;--text:#eef3ef;--muted:#a3b8b0;--faint:#6f897f;
- /* brand: a neutral ivory mark; interactive accent: a cool blue distinct from the seat-1 sky blue */
- --brand:#efe9da;--brand-hi:#ffffff;--brand-fg:#0e1916;--brand-soft:#efe9da14;
- --accent:#86a9ff;--accent-fg:#071330;--accent-soft:#86a9ff24;--focus:#bccfff;
+ --ink-0:#0a1626;--ink-1:#0f2036;--ink-2:#162c48;--ink-3:#1e3a5c;--ink-4:#284a70;
+ --line:#2b4868;--line-strong:#54799f;--text:#f2f1e6;--muted:#b0c5d8;--faint:#86a0b8;
+ /* one accent: mark, chosen area and main button share it */
+ --brand:#f1d58a;--brand-hi:#fff1c4;--brand-fg:#1b1606;--brand-soft:#f1d58a1f;
+ --accent:#f1d58a;--accent-fg:#1b1606;--accent-soft:#f1d58a26;--focus:#ffe9ae;
  /* semantic; --lethal and --gold are reserved single-meaning colours (see below) */
  --good:#2fbf86;--boost:#34d399;--warn:#e8913a;--bad:#ec7f88;--lethal:#f24c4c;--good-fg:#04150c;--bad-fg:#190604;
  --gold:#f5b82e;--gold-fg:#1c1500;
- --pill-bg:#08100e;--tip-bg:#0f131a;--tip-fg:#f8fafc;--tip-line:#ffffff1f;
+ --pill-bg:#0a1626;--tip-bg:#0f131a;--tip-fg:#f8fafc;--tip-line:#ffffff1f;
  --zebra:#ffffff06;--scrim:#05070bcc;--shadow-tint:#000;
  --shadow-1:0 1px 2px #0008;--shadow-2:0 6px 18px #0009;--shadow-3:0 18px 48px #000c;
  --t-s:#e8b53a;--t-a:#47b878;--t-b:#5b8def;--t-c:#ab8ce2;--t-d:#9aa3b2;--t-fg:#10131a;
@@ -59,13 +59,13 @@
  --bg:var(--ink-1);--panel:var(--ink-2);--panel2:var(--ink-3);--panel3:var(--ink-4);--shadow:var(--shadow-3);
  --info:var(--accent)}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){color-scheme:light;
- --ink-0:#d3ded7;--ink-1:#e3ebe5;--ink-2:#fafcfa;--ink-3:#edf3ee;--ink-4:#dde7df;
- --line:#c9d6cd;--line-strong:#9fb3a7;--text:#10201a;--muted:#3e5249;--faint:#748a7f;
- --brand:#17332a;--brand-hi:#0b1f18;--brand-fg:#fafcfa;--brand-soft:#17332a14;
- --accent:#2450c4;--accent-fg:#fff;--accent-soft:#2450c417;--focus:#2450c4;
+ --ink-0:#d1dcea;--ink-1:#e4ebf4;--ink-2:#fbfcfe;--ink-3:#eef3f9;--ink-4:#dbe5f0;
+ --line:#c5d2e2;--line-strong:#8fa5bf;--text:#0f2036;--muted:#3a506d;--faint:#637a97;
+ --brand:#1d4678;--brand-hi:#0f2f58;--brand-fg:#ffffff;--brand-soft:#1d46781f;
+ --accent:#1d4678;--accent-fg:#ffffff;--accent-soft:#1d467826;--focus:#1d4678;
  --good:#126b41;--boost:#0e8a5c;--warn:#a85a00;--bad:#a82d25;--lethal:#d92d2d;--good-fg:#fff;--bad-fg:#fff;
  --gold:#c78a00;--gold-fg:#1c1500;
- --pill-bg:#d3ded7;--tip-bg:#0f131a;--tip-fg:#f8fafc;
+ --pill-bg:#d1dcea;--tip-bg:#0f131a;--tip-fg:#f8fafc;
  --zebra:#0a3a2608;--scrim:#0a1f1799;--shadow-tint:#0a2a1d;
  --shadow-1:0 1px 2px #0a2a1d1f;--shadow-2:0 6px 18px #0a2a1d26;--shadow-3:0 18px 48px #0a2a1d33;
  --t-s:#b98700;--t-a:#18864d;--t-b:#2d5fd0;--t-c:#7650c2;--t-d:#6b7585;--t-fg:#fff;
@@ -75,13 +75,13 @@
  --pip-ink:#17130a;--veil:#fffc;--glow-bad:#b04a3055;--glow-warn:#a85a0066;--glow-block:#2d5fd066;--glow-target:#d92d2d66;
  --hint-bg:#e5ecf6;--err-text:#9a2a20;--err-hi:#b0332a}}
 :root[data-theme="light"]{color-scheme:light;
- --ink-0:#d3ded7;--ink-1:#e3ebe5;--ink-2:#fafcfa;--ink-3:#edf3ee;--ink-4:#dde7df;
- --line:#c9d6cd;--line-strong:#9fb3a7;--text:#10201a;--muted:#3e5249;--faint:#748a7f;
- --brand:#17332a;--brand-hi:#0b1f18;--brand-fg:#fafcfa;--brand-soft:#17332a14;
- --accent:#2450c4;--accent-fg:#fff;--accent-soft:#2450c417;--focus:#2450c4;
+ --ink-0:#d1dcea;--ink-1:#e4ebf4;--ink-2:#fbfcfe;--ink-3:#eef3f9;--ink-4:#dbe5f0;
+ --line:#c5d2e2;--line-strong:#8fa5bf;--text:#0f2036;--muted:#3a506d;--faint:#637a97;
+ --brand:#1d4678;--brand-hi:#0f2f58;--brand-fg:#ffffff;--brand-soft:#1d46781f;
+ --accent:#1d4678;--accent-fg:#ffffff;--accent-soft:#1d467826;--focus:#1d4678;
  --good:#126b41;--boost:#0e8a5c;--warn:#a85a00;--bad:#a82d25;--lethal:#d92d2d;--good-fg:#fff;--bad-fg:#fff;
  --gold:#c78a00;--gold-fg:#1c1500;
- --pill-bg:#d3ded7;--tip-bg:#0f131a;--tip-fg:#f8fafc;
+ --pill-bg:#d1dcea;--tip-bg:#0f131a;--tip-fg:#f8fafc;
  --zebra:#0a3a2608;--scrim:#0a1f1799;--shadow-tint:#0a2a1d;
  --shadow-1:0 1px 2px #0a2a1d1f;--shadow-2:0 6px 18px #0a2a1d26;--shadow-3:0 18px 48px #0a2a1d33;
  --t-s:#b98700;--t-a:#18864d;--t-b:#2d5fd0;--t-c:#7650c2;--t-d:#6b7585;--t-fg:#fff;
@@ -90,6 +90,12 @@
  --notice-bg:#f6e8bd;--notice-fg:#5a3f00;--alert-bg:#f8d9d3;--alert-fg:#6a1a12;--danger-bg:#b0332a;--danger-hi:#962a22;
  --pip-ink:#17130a;--veil:#fffc;--glow-bad:#b04a3055;--glow-warn:#a85a0066;--glow-block:#2d5fd066;--glow-target:#d92d2d66;
  --hint-bg:#e5ecf6;--err-text:#9a2a20;--err-hi:#b0332a}
+
+/* The room takes its colour from the chosen commander's card art: blue night and lamp gold for Chulane (the
+   values above), plum and copper for Tam. ui.js names the commander on <html> before the first paint. */
+:root[data-commander="tam"]{--ink-0:#1d0f1e;--ink-1:#291629;--ink-2:#381f36;--ink-3:#492a45;--ink-4:#5c3757;--line:#553450;--line-strong:#8a6081;--text:#f8efe9;--muted:#d6bacb;--faint:#ad8ca2;--brand:#ffb58a;--brand-hi:#ffd9c0;--brand-fg:#2a1006;--brand-soft:#ffb58a1f;--accent:#ffb58a;--accent-fg:#2a1006;--accent-soft:#ffb58a26;--focus:#ffd0b2;--pill-bg:#1d0f1e}
+@media (prefers-color-scheme: light){:root[data-commander="tam"]:not([data-theme="dark"]){--ink-0:#e5d5df;--ink-1:#f3e9ef;--ink-2:#fefbfd;--ink-3:#f8eff5;--ink-4:#ecdee7;--line:#dccad6;--line-strong:#b08fa5;--text:#2c1428;--muted:#62435c;--faint:#8a6a82;--brand:#8a2f63;--brand-hi:#651c45;--brand-fg:#ffffff;--brand-soft:#8a2f631f;--accent:#8a2f63;--accent-fg:#ffffff;--accent-soft:#8a2f6326;--focus:#8a2f63;--pill-bg:#e5d5df}}
+:root[data-commander="tam"][data-theme="light"]{--ink-0:#e5d5df;--ink-1:#f3e9ef;--ink-2:#fefbfd;--ink-3:#f8eff5;--ink-4:#ecdee7;--line:#dccad6;--line-strong:#b08fa5;--text:#2c1428;--muted:#62435c;--faint:#8a6a82;--brand:#8a2f63;--brand-hi:#651c45;--brand-fg:#ffffff;--brand-soft:#8a2f631f;--accent:#8a2f63;--accent-fg:#ffffff;--accent-soft:#8a2f6326;--focus:#8a2f63;--pill-bg:#e5d5df}
 
 /* ---------- base ---------- */
 *{box-sizing:border-box}
@@ -247,7 +253,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media (min-width:901px){
  body:has(>#brand):not(:has(>#game)){padding-left:92px}
  :where(body:not(:has(>#game))) #brand{position:fixed;left:0;top:0;bottom:0;width:92px;flex-flow:column nowrap;align-items:stretch;gap:var(--sp-2);padding:var(--sp-3) var(--sp-2);background:var(--ink-0);border-bottom:0;border-right:1px solid var(--line)}
- :where(body:not(:has(>#game))) #brand::after{left:auto;right:-1px;top:0;bottom:0;width:3px;height:auto;background:var(--wb-identity-rail,linear-gradient(180deg,var(--accent),transparent 60%));opacity:.85}
+ :where(body:not(:has(>#game))) #brand::after{left:auto;right:-1px;top:0;bottom:0;width:3px;height:auto;background:var(--wb-identity-rail,none);opacity:.85}
  :where(body:not(:has(>#game))) #brand .brand-h1{justify-content:center}
  :where(body:not(:has(>#game))) #brand .logo{flex-direction:column;gap:var(--sp-1);margin:0;text-align:center}
  :where(body:not(:has(>#game))) #brand .brand-mark{width:34px;height:34px}

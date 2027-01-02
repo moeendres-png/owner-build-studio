@@ -57,16 +57,15 @@
     return node;
   };
 
-  // brand mark: a table seen from above (ring) with a four-pointed seat star in the middle
+  // brand mark: a deck laid out as three stacks of cards, the way the table shows it
   const mark = svg("svg", { class: "brand-mark", viewBox: "0 0 32 32", "aria-hidden": "true", focusable: "false" });
-  mark.append(
-    svg("circle", { cx: "16", cy: "16", r: "13.5", fill: "none", stroke: "currentColor", "stroke-width": "2" }),
-    svg("path", { d: "M16 7.5l2.6 5.9 5.9 2.6-5.9 2.6L16 24.5l-2.6-5.9L7.5 16l5.9-2.6z", fill: "currentColor" }),
-  );
+  for (const d of ["M3 17h7M3 20h7v8H3z", "M12.5 7h7M12.5 10.5h7M12.5 14h7M12.5 17.5h7v10.5h-7z", "M22 12h7M22 15.5h7M22 19h7v9h-7z"]) {
+    mark.append(svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  }
   const title = document.documentElement.lang === "de"
     ? shell.getAttribute("data-de-data-title") || shell.dataset.title || ""
     : shell.dataset.title || "";
-  const logo = make("a", { class: "logo", href: "tisch.html" }, mark, make("span", { class: "brand-word" }, "Commander Studio"));
+  const logo = make("a", { class: "logo", href: "tisch.html" }, mark, make("span", { class: "brand-word" }, "Build Studio"));
   const heading = make("h1", { class: "brand-h1" }, logo);
   if (title) heading.append(make("span", { class: "visually-hidden" }, ` – ${title}`));
 

@@ -3,7 +3,7 @@ body.build-studio #finder-focus {
   flex: none;
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(110deg, var(--accent-soft), transparent 68%), var(--panel);
+  background: var(--panel);
 }
 body.build-studio #finder-focus :is(.focus-row, .focus-line, .focus-group) {
   display: flex;
@@ -33,8 +33,8 @@ body.build-studio #finder-focus button:hover {
   background: var(--panel2);
 }
 body.build-studio #finder-focus button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--accent-soft);
+  border-color: var(--accent);
   font-weight: 700;
 }
 body.build-studio #finder-focus :focus-visible {
@@ -68,7 +68,6 @@ body.build-studio #finder-focus .focus-summary {
 }
 /* phones: the filter chips stay one scrolling row, and two cards fit side by side */
 @media (max-width: 600px) {
-  body.build-studio #pool-bar > a,
   body.build-studio #finder-focus a { display: none; }
   body.build-studio #finder-focus .focus-row { flex-wrap: nowrap; overflow-x: auto; }
   body.build-studio #finder-focus .focus-group { flex: none; flex-wrap: nowrap; }

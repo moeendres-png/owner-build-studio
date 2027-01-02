@@ -73,4 +73,4 @@ def test_finder_and_tam_dialog_offer_a_separate_source_view() -> None:
         text = (STATIC / name).read_text(encoding="utf-8")
         assert text.count("theme_sources.html") == 1
         assert anchor in text and "curated_view/index.html" in text
-        assert "Deckideen · Quellen" in text and "Deck ideas · sources" in text
+        assert "Quellen für Deckideen" in text and "Sources for deck ideas" in text

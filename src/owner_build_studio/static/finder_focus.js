@@ -73,8 +73,8 @@ const StudioFinderFocus = (() => {
       href: "curated_view/index.html#idea-" + (commander === "Tam, the Possibility" ? "tam" : "chulane"),
       target: "_blank", rel: "noopener noreferrer",
     }, commander === "Tam, the Possibility"
-      ? copy("Compare mana sources · B3 / 6 seats ↗", "Manaquellen vergleichen · B3 / 6 Spieler ↗")
-      : copy("Compare landfall · B3 / 6 seats ↗", "Landfall vergleichen · B3 / 6 Spieler ↗"));
+      ? copy("Compare mana sources", "Manaquellen vergleichen")
+      : copy("Compare landfall cards", "Landfall-Karten vergleichen"));
     host.replaceChildren(
       h("div", { class: "focus-row" },
         group(copy("Collection", "Sammlung"), stock),
@@ -95,9 +95,8 @@ const StudioFinderFocus = (() => {
       }
       summary.textContent = invalid ? copy("Check your search", "Suche prüfen")
         : missing ? copy("No confirmed copies · budget unverified", "Kein Bestand belegt · Budget ungeprüft")
-        : copy("Matches by role, type or Oracle text", "Treffer nach Rolle, Typ oder Oracle-Text");
-      advice.textContent = invalid ? "" : active.note || copy("Explore alternatives even with a full deck.",
-        "Auch bei vollem Deck kannst du Alternativen finden.");
+        : active === all ? "" : copy("Matches by role, type or Oracle text", "Treffer nach Rolle, Typ oder Oracle-Text");
+      advice.textContent = invalid ? "" : active.note || "";
       return selected;
     }
     return {

@@ -27,6 +27,11 @@ const StudioUI = (() => {
   // a page may name the scheme it starts with (the game table is dark) until the person chooses one
   applyTheme(recall(THEME_KEY, "") || document.documentElement.dataset.startTheme || "");
 
+  // the chosen commander colours the page (base.css); same order of sources as commander.js
+  let wanted = recall("studio-commander", "") || "";
+  try { wanted = new URLSearchParams(location.search).get("commander") || wanted; } catch (error) { /* no address */ }
+  document.documentElement.dataset.commander = wanted.split(",")[0].trim().toLowerCase();
+
   // ---------- small helpers ----------
   // A name/chip that opens something on click must be reachable and operable by keyboard too.
   const NATIVE_CONTROLS = new Set(["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "SUMMARY"]);

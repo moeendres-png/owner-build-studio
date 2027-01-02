@@ -231,6 +231,16 @@ async function loadCohorts() {
   }
 }
 
+// The corpus writes its own import marks as labels; the table already has columns for what they say.
+const ownLabels = (deck) => (deck.labels || []).filter((label) => !/^(bracket|sum-main|sum-total):/.test(label));
+const PLATFORMS = { archidekt: "Archidekt", moxfield: "Moxfield", edhrec: "EDHREC", topdeck: "TopDeck", edhtop16: "EDHTop16" };
+const platformName = (name) => Object.hasOwn(PLATFORMS, name) ? PLATFORMS[name] : name;
+// "archidekt:10067980" is an address, not a name: say what it is.
+function deckName(deck) {
+  const found = /^([a-z0-9]+):(\d+)$/.exec(deck.name || "");
+  return found ? `${platformName(found[1])} ${found[2]}` : deck.name;
+}
+
 function renderBrowser() {
   const data = state.data;
   if (!data) return;
@@ -256,7 +266,7 @@ function renderBrowser() {
   $("db-summary").replaceChildren(...kids(
     h("b", {}, copy(`${StudioUI.num(total, 0)} decks match these filters`, `${StudioUI.num(total, 0)} Decks passen zu diesen Filtern`)),
     originBreakdown ? ` (= ${originBreakdown})` : null,
-    activeFilters.length ? ` · Filter: ${activeFilters.join(" · ")}` : copy(" · all matching decks", " · alle passenden Decks"),
+    activeFilters.length ? copy(`. Filters: ${activeFilters.join(", ")}`, `. Filter: ${activeFilters.join(", ")}`) : null,
     " ",
     small ? h("span", { class: "pill low" }, copy(`Small sample (< ${StudioUI.num(data.small_denominator || 30, 0)} decks)`, `Kleine Stichprobe (< ${StudioUI.num(data.small_denominator || 30, 0)} Decks)`)) : null
   ));
@@ -266,27 +276,29 @@ function renderBrowser() {
   if (!decks.length) {
     decksBox.replaceChildren(h("p", { class: "muted" }, copy("No decks match these filters.", "Keine Decks passen zu den gewählten Filtern.")));
   } else {
+    const oneCommander = decks.every((d) => d.commander === state.commander);
+    const labelled = decks.some((d) => ownLabels(d).length);
     const tbl = h("div", { class: "table-wrap" }, h("table", { id: "deck-browser-table" },
       h("thead", {}, h("tr", {},
-        h("th", {}, copy("Deck / ID", "Deck / Kennung")),
-        h("th", {}, "Commander"),
-        h("th", {}, copy("Origin / platform", "Herkunft / Plattform")),
-        h("th", {}, copy("Cohort / bracket", "Gruppe / Bracket")),
-        h("th", {}, copy("Labels / tags", "Marken / Tags")),
+        h("th", {}, "Deck"),
+        oneCommander ? null : h("th", {}, "Commander"),
+        h("th", {}, copy("Source", "Herkunft")),
+        h("th", {}, copy("Group", "Gruppe")),
+        labelled ? h("th", {}, copy("Labels", "Marken")) : null,
         h("th", { class: "num" }, copy("Cards", "Karten")),
         h("th", {}, copy("Date", "Datum")),
         h("th", {}, ""))),
       h("tbody", {}, decks.map((d) => h("tr", {},
-        h("td", { class: "name", onclick: () => openDeckDetail(d) }, d.name),
-        h("td", {}, d.commander || "–"),
-        h("td", {}, d.origin === "saved" ? copy("Saved (Studio)", "Gespeichert (Studio)") : (d.platform || copy("Source deck", "Quelldeck"))),
-        h("td", {}, d.bracket || (d.cohort ? formatCohortLabel(d.cohort) : "–")),
-        h("td", {}, (d.labels || []).length ? d.labels.slice(0, 4).join(", ") : "–"),
+        h("td", { class: "name", onclick: () => openDeckDetail(d) }, deckName(d)),
+        oneCommander ? null : h("td", {}, d.commander || "–"),
+        h("td", {}, d.origin === "saved" ? copy("Saved (Studio)", "Gespeichert (Studio)") : (platformName(d.platform) || copy("Source deck", "Quelldeck"))),
+        h("td", {}, d.bracket ? formatCohortLabel(d.bracket) : (d.cohort ? formatCohortLabel(d.cohort) : "–")),
+        labelled ? h("td", {}, ownLabels(d).slice(0, 4).join(", ") || "–") : null,
         h("td", { class: "num" }, d.cards === null || d.cards === undefined ? "–" : StudioUI.num(d.cards, 0)),
         h("td", {}, d.deck_date || "–"),
         h("td", {}, h("button", { type: "button", class: "small", onclick: () => openDeckDetail(d) }, copy("View", "Ansehen"))))))));
     decksBox.replaceChildren(
-      h("h3", {}, copy(`Filtered decks (showing ${StudioUI.num(decks.length, 0)} of ${StudioUI.num(total, 0)})`, `Gefilterte Decks (${StudioUI.num(decks.length, 0)} von ${StudioUI.num(total, 0)} angezeigt)`)),
+      h("h3", {}, copy(`First ${StudioUI.num(decks.length, 0)} of ${StudioUI.num(total, 0)} decks`, `Die ersten ${StudioUI.num(decks.length, 0)} von ${StudioUI.num(total, 0)} Decks`)),
       tbl
     );
   }
@@ -329,7 +341,7 @@ function renderBrowser() {
     : h("p", { class: "muted" }, copy("No additional cards in these matching decks.", "Keine weiteren Karten in dieser Filtermenge gefunden."));
 
   coBox.replaceChildren(...kids(
-    h("h3", {}, copy(`Card co-occurrence (denominator: ${StudioUI.num(total, 0)} decks)`, `Karten-Kookkurrenz (Nenner: ${StudioUI.num(total, 0)} Decks)`)),
+    h("h3", {}, copy(`Cards in these ${StudioUI.num(total, 0)} decks`, `Karten in diesen ${StudioUI.num(total, 0)} Decks`)),
     originBreakdown ? h("p", { class: "note" }, copy(`${StudioUI.num(total, 0)} decks = ${originBreakdown}. Both groups are included here. Select “Source decks only” to isolate the corpus.`, `${StudioUI.num(total, 0)} Decks = ${originBreakdown}. Beide Gruppen sind enthalten. „Nur Quelldecks“ beschränkt die Ansicht auf den Korpus.`)) : null,
     small ? h("p", { class: "pill low" }, copy(`Small sample: only ${StudioUI.num(total, 0)} matching decks (< ${StudioUI.num(data.small_denominator || 30, 0)}).`, `Kleine Stichprobe: nur ${StudioUI.num(total, 0)} passende Decks (< ${StudioUI.num(data.small_denominator || 30, 0)}).`)) : null,
     h("p", { class: "note" }, copy("Counts only for the current filters: how many matching decks contain each card (n of N and percentage). Select “+ Filter” to keep only decks containing that card.", "Reine Zählung für die aktuelle Filtermenge: Wie viele passende Decks enthalten die jeweilige Karte (n von N und Prozent)? Mit „+ Filter“ bleiben nur Decks mit dieser Karte.")),

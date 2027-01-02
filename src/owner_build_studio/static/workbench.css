@@ -722,7 +722,14 @@ body.build-studio .menu-item {
   font-weight: 400;
 }
 
-body.build-studio .menu-panel button[role="menuitem"] {
+body.build-studio .menu-panel a[role="menuitem"] {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-2);
+  text-decoration: none;
+}
+
+body.build-studio .menu-panel [role="menuitem"] {
   width: 100%;
   min-height: 34px;
   text-align: left;
@@ -734,9 +741,9 @@ body.build-studio .menu-panel button[role="menuitem"] {
 }
 
 body.build-studio .menu-item:hover:not(:disabled),
-body.build-studio .menu-panel button[role="menuitem"]:hover:not(:disabled),
+body.build-studio .menu-panel [role="menuitem"]:hover:not(:disabled),
 body.build-studio .menu-item:focus-visible,
-body.build-studio .menu-panel button[role="menuitem"]:focus-visible {
+body.build-studio .menu-panel [role="menuitem"]:focus-visible {
   background: var(--panel2);
   outline: 2px solid var(--focus);
   outline-offset: -2px;
@@ -1515,8 +1522,6 @@ body.build-studio #wb-route button[aria-current] {
 
 body.build-studio #wb-route #wb-tools-open {
   margin-left: auto;
-  color: var(--accent-fg);
-  background: var(--accent);
 }
 
 body.build-studio #wb-current {
@@ -1685,7 +1690,7 @@ body.build-studio #wb-tools-dialog .wb-tool-icon {
   body.build-studio #top #branch-select { width: 112px; min-width: 0; }
   body.build-studio .top-status { flex: 0 1 auto; min-width: 0; }
   body.build-studio .top-status #counter { flex: none; }
-  body.build-studio .top-status #check-pill { flex: 0 1 auto; min-width: 84px; max-width: 190px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.build-studio .top-status #check-pill { flex: 0 1 auto; display: block; min-width: 84px; max-width: 220px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.build-studio .top-status #save-state { flex: 0 20 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (min-width: 901px) and (max-width: 1320px) {
@@ -1693,9 +1698,8 @@ body.build-studio #wb-tools-dialog .wb-tool-icon {
   body.build-studio #top #branch-select { width: 88px; }
 }
 
-/* The count and the usage mark sit on the art, below the printed name and mana cost. */
-body.build-studio .tile .qty-badge,
-body.build-studio .tile .usage-mark.corner {
+/* The count sits on the art, below the printed name and mana cost. */
+body.build-studio .tile .qty-badge {
   top: 0;
   margin-top: 17%;
 }
