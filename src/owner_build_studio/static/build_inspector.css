@@ -152,17 +152,32 @@ body.build-studio .tam-finder-shell > .tam-payability {
 
   html:not([data-studio-pane="simulate"]) body.build-studio #pool > #filters {
     flex: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
     width: auto;
     min-height: 0;
-    max-height: 29vh;
+    max-height: 34vh;
     overflow-y: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
-  html:not([data-studio-pane="simulate"]) body.build-studio #pool.filters-collapsed > #filters {
+  html:not([data-studio-pane="simulate"]) body.build-studio #filters-more {
+    grid-column: 1 / -1;
+  }
+
+  html:not([data-studio-pane="simulate"]) body.build-studio .fs-selects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html:not([data-studio-pane="simulate"]) body.build-studio #pool.filters-collapsed #filter-toggle {
     flex-direction: row;
-    align-items: center;
+  }
+
+  html:not([data-studio-pane="simulate"]) body.build-studio #pool.filters-collapsed .ft-label {
+    display: inline;
   }
 
   html:not([data-studio-pane="simulate"]) body.build-studio #pool.filters-collapsed .fs-search {

@@ -127,9 +127,9 @@ def test_reserved_single_meaning_colours_and_neutral_brand() -> None:
     base = _text("base.css")
     dark = base.split(":root{color-scheme:dark;", 1)[1].split("@media (prefers-color-scheme", 1)[0]
     for token, value in (
-        ("--ink-1", "#0e1916"),
-        ("--ink-2", "#152420"),
-        ("--pill-bg", "#08100e"),
+        ("--ink-1", "#0f2036"),
+        ("--ink-2", "#162c48"),
+        ("--pill-bg", "#0a1626"),
         ("--gold", "#f5b82e"),
         ("--lethal", "#f24c4c"),
         ("--seat-1", "#38bdf8"),
@@ -156,3 +156,52 @@ def test_reserved_single_meaning_colours_and_neutral_brand() -> None:
     assert ".tnum" in base and "letter-spacing:var(--track-micro)" in base
     for path in STATIC.glob("*.css"):
         assert "will-change" not in _strip_comments(path.read_text(encoding="utf-8")), path.name
+
+
+def _palette(block: str) -> dict[str, str]:
+    return dict(re.findall(r"--([a-z0-9-]+):(#[0-9a-f]{6})\b", block))
+
+
+def _contrast(one: str, two: str) -> float:
+    def light(value: str) -> float:
+        parts = [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    high, low = sorted((light(one), light(two)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def test_each_commander_colours_the_page_and_stays_readable() -> None:
+    base = _text("base.css")
+    chulane = _palette(base.split(":root{color-scheme:dark;", 1)[1].split("@media", 1)[0])
+    chulane_light = _palette(
+        base.split(':root[data-theme="light"]{color-scheme:light;', 1)[1].split("}", 1)[0]
+    )
+    tam = _palette(base.split(':root[data-commander="tam"]{', 1)[1].split("}", 1)[0])
+    tam_light = _palette(
+        base.split(':root[data-commander="tam"][data-theme="light"]{', 1)[1].split("}", 1)[0]
+    )
+    # the system's light scheme and the chosen one are the same colours
+    system = base.split(':root[data-commander="tam"]:not([data-theme="dark"]){', 1)[1]
+    assert _palette(system.split("}", 1)[0]) == tam_light
+    system = base.split(':root:not([data-theme="dark"]){color-scheme:light;', 1)[1]
+    assert _palette(system.split("}", 1)[0]) == chulane_light
+    assert tam["ink-1"] != chulane["ink-1"] and tam["accent"] != chulane["accent"]
+    for name, colours in {
+        "chulane": chulane,
+        "chulane light": chulane_light,
+        "tam": tam,
+        "tam light": tam_light,
+    }.items():
+        for ground in ("ink-1", "ink-2", "ink-3"):
+            for ink in ("text", "muted", "accent"):
+                ratio = _contrast(colours[ink], colours[ground])
+                assert ratio >= 4.5, (name, ink, ground, round(ratio, 2))
+        assert _contrast(colours["accent-fg"], colours["accent"]) >= 4.5, name
+    ui = _text("ui.js")
+    assert "document.documentElement.dataset.commander =" in ui
+    for page in STATIC.glob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        if 'id="brand"' in text:  # the colour is set before the first paint
+            assert text.index("ui.js") < text.index("</head>"), page.name

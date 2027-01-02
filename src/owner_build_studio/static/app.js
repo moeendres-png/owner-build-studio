@@ -354,13 +354,13 @@ function tile(card) {
     h("div", { class: "tile-media" },
       face,
       count ? h("span", { class: "qty-badge", title: `${count}${buildCopy("× in deck", "× im Deck")}` }, `${count}×`) : null,
-      tierMark(card, " corner"),
       h("div", { class: "tile-overlay" },
         h("button", { type: "button", class: "tile-name", title: card.name, onclick: () => openCard(card) }, card.favorite ? h("span", { class: "star", title: buildCopy("Favorite", "Favorit") }, "★ ") : null, card.name),
         h("div", { class: "tile-row" },
           h("span", { class: "freq" + (lowSample ? " low" : ""), title: (activeScope() ? `${activeScope().label}: decks with this card` : state.countedUniverse ? `${countedName()}: decks with this card` : "Decks in this cohort with this card") + subsetTitle + (lowSample ? buildCopy(" · small sample", " · kleine Stichprobe") : "") },
             f.filter ? buildCopy("Filter card", "Filterkarte") : f.hits === null ? buildCopy("Decks: not counted", "Decks: nicht gezählt") : f.total ? `${StudioUI.num(f.hits, 0)}/${StudioUI.num(f.total, 0)}` : "–",
             lowSample ? h("span", { class: "visually-hidden" }, buildCopy(" (small sample)", " (kleine Stichprobe)")) : null),
+          tierMark(card),
           h("span", { class: "tile-actions" },
             h("button", { class: "small", type: "button", title: buildCopy("Remove from deck", "aus dem Deck"), "aria-label": `${buildCopy("Remove ", "")}${card.name}${buildCopy(" from deck", " aus dem Deck")}`, disabled: !count, onclick: () => remove(card) }, "−"),
             h("b", { class: "count", title: buildCopy("Copies in deck", "Kopien im Deck") }, count ? count + "×" : "0×"),
@@ -518,7 +518,7 @@ function setFiltersOpen(open) {
   if ($("pool")) $("pool").classList.toggle("filters-collapsed", !open);
 }
 function setupFilterToggle() {
-  const small = window.matchMedia && window.matchMedia("(max-height: 800px), (max-width: 1400px)").matches;
+  const small = window.matchMedia && window.matchMedia("(max-height: 800px), (max-width: 1500px)").matches;
   const stored = StudioUI.recall(FILTER_OPEN_KEY, "");
   setFiltersOpen(stored === "1" || stored === "0" ? stored === "1" : !small);
   $("filter-toggle").addEventListener("click", () => {

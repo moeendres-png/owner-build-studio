@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-de-text="Commander Studio — Deck-Browser">Commander Studio — Deck Browser</title>
+<title data-de-text="Build Studio: Deck-Browser">Build Studio: Deck Browser</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="app.css">
@@ -14,13 +14,8 @@
 <header id="brand" class="app-shell" data-title="Deck Browser" data-de-data-title="Deck-Browser"></header>
 <script src="shell.js"></script>
 <header id="top">
-  <input id="db-q" aria-label="Search decks" type="search" placeholder="Search deck names, IDs, platforms, and labels …" autocomplete="off" data-de-aria-label="Decks suchen" data-de-placeholder="Suche in Deckname, Kennung, Plattform, Marken …">
-  <label data-de-prefix="Herkunft ">Origin <select id="db-origin">
-    <option value="source" data-de-text="Nur Quelldecks (Korpus)">Source decks only (corpus)</option>
-    <option value="saved" data-de-text="Nur gespeicherte Studio-Decks">Saved Studio decks only</option>
-    <option value="all" data-de-text="Gespeicherte &amp; Quelldecks (gemischt)">Saved and source decks (mixed)</option>
-  </select></label>
-  <label data-de-prefix="Gruppe / Bracket ">Cohort / bracket <select id="db-cohort">
+  <input id="db-q" aria-label="Search decks" type="search" placeholder="Search decks" autocomplete="off" data-de-aria-label="Decks suchen" data-de-placeholder="Decks suchen">
+  <label data-de-prefix="Gruppe ">Group <select id="db-cohort">
     <option value="all" data-de-text="alle">All</option>
     <option value="bracket:1">Bracket 1</option>
     <option value="bracket:2">Bracket 2</option>
@@ -30,12 +25,22 @@
     <option value="tuned">Brackets 4 + 5 (Tuned)</option>
     <option value="turnier_cedh" data-de-text="Turnier / cEDH">Tournament / cEDH</option>
   </select></label>
-  <input id="db-label" aria-label="Archetype label or tag" type="search" placeholder="Archetype label / tag" autocomplete="off" data-de-aria-label="Archetyp-Marke oder Tag" data-de-placeholder="Archetyp-Marke / Tag">
-  <input id="db-must-in" aria-label="Cards the deck must contain" type="search" placeholder="Contains cards (semicolon-separated, e.g. Koma)" autocomplete="off" data-de-aria-label="Karten, die das Deck enthalten muss" data-de-placeholder="Enthält Karten (Semikolon-getrennt, z. B. Koma)">
-  <input id="db-must-out" aria-label="Cards the deck must not contain" type="search" placeholder="Excludes cards (semicolon-separated)" autocomplete="off" data-de-aria-label="Karten, die das Deck nicht enthalten darf" data-de-placeholder="Ohne Karten (Semikolon-getrennt)">
-  <label title="Include cards not in your collection in the co-occurrence analysis." data-de-title="Blendet in der Kookkurrenz-Auswertung auch Karten ein, die nicht in deiner Sammlung sind." data-de-suffix=" Karten außerhalb der Sammlung zeigen"><input id="db-unowned" type="checkbox"> Show cards outside the collection</label>
+  <input id="db-must-in" aria-label="Cards the deck must contain, semicolon-separated" title="Separate several cards with a semicolon" type="search" placeholder="Contains cards, e.g. Koma; Sol Ring" autocomplete="off" data-de-aria-label="Karten, die das Deck enthalten muss, Semikolon-getrennt" data-de-title="Mehrere Karten mit Semikolon trennen" data-de-placeholder="Enthält Karten, z. B. Koma; Sol Ring">
   <button id="db-apply" type="button" class="primary" data-de-text="Filtern">Apply filters</button>
   <button id="db-reset" type="button" data-de-text="Zurücksetzen">Reset</button>
+  <details id="more-filters" class="more-filters">
+    <summary data-de-text="Weitere Filter">More filters</summary>
+    <div class="more-body">
+      <label data-de-prefix="Herkunft ">Origin <select id="db-origin">
+    <option value="source" data-de-text="Nur Quelldecks (Korpus)">Source decks only (corpus)</option>
+    <option value="saved" data-de-text="Nur gespeicherte Studio-Decks">Saved Studio decks only</option>
+    <option value="all" data-de-text="Gespeicherte &amp; Quelldecks (gemischt)">Saved and source decks (mixed)</option>
+  </select></label>
+      <input id="db-label" aria-label="Archetype label or tag" type="search" placeholder="Archetype label / tag" autocomplete="off" data-de-aria-label="Archetyp-Marke oder Tag" data-de-placeholder="Archetyp-Marke / Tag">
+      <input id="db-must-out" aria-label="Cards the deck must not contain" type="search" placeholder="Excludes cards (semicolon-separated)" autocomplete="off" data-de-aria-label="Karten, die das Deck nicht enthalten darf" data-de-placeholder="Ohne Karten (Semikolon-getrennt)">
+      <label title="Include cards not in your collection in the co-occurrence analysis." data-de-title="Blendet in der Kookkurrenz-Auswertung auch Karten ein, die nicht in deiner Sammlung sind." data-de-suffix=" Karten außerhalb der Sammlung zeigen"><input id="db-unowned" type="checkbox"> Show cards outside the collection</label>
+    </div>
+  </details>
 </header>
 <div id="data-state"></div>
 <main class="browser">

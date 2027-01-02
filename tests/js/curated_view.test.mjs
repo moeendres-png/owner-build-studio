@@ -87,8 +87,8 @@ test('BUILD, Tam Finder and Tier List link to the same isolated viewer without s
   for (const name of ['index.html', 'tierliste.html', 'tam_abilities.js']) {
     const source = await readFile(new URL(name, local), 'utf8');
     assert.match(source, /href(?:=|: )"curated_view\/index.html",? target(?:=|: )"_blank",? rel(?:=|: )"noopener noreferrer"/);
-    assert.match(source, /Local research · read only/);
-    assert.match(source, /Lokale Forschung · nur lesen/);
+    assert.match(source, /Card research/);
+    assert.match(source, /Kartenrecherche/);
   }
 });
 
